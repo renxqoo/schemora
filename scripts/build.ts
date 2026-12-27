@@ -1,0 +1,110 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+
+const ENTRYPOINTS = [
+  "src/index.ts",
+  "src/schema/index.ts",
+  "src/runtime/index.ts",
+  "src/ref/index.ts",
+  "src/async/index.ts",
+  "src/errors/index.ts",
+  "src/audit/index.ts",
+  "src/json-schema/index.ts",
+  "src/standard/index.ts",
+  "src/compiler/index.ts",
+  "src/driver/bun-plugin.ts",
+  "src/driver/unplugin.ts",
+  "src/driver/worker.ts",
+  "src/cli.ts",
+];
+
+const DIST_DIR = path.resolve("dist");
+
+async function walkJsFiles(dir: string): Promise<string[]> {
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  const files: string[] = [];
+  for (const e of entries) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      files.push(...(await walkJsFiles(full)));
+    } else if (e.isFile() && e.name.endsWith(".js")) {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+async function main(): Promise<void> {
+  await fs.rm(DIST_DIR, { recursive: true, force: true });
+
+  const result = await Bun.build({
+    entrypoints: ENTRYPOINTS,
+    root: "src",
+    outdir: DIST_DIR,
+    target: "node",
+    format: "esm",
+    splitting: true,
+    sourcemap: "linked",
+    external: ["bun"],
+  });
+
+  if (!result.success) {
+    for (const log of result.logs) {
+      console.error(log);
+    }
+    process.exit(1);
+  }
+
+  // Ensure CLI has executable permissions
+  const cliPath = path.join(DIST_DIR, "cli.js");
+  await fs.chmod(cliPath, 0o755);
+
+  // Emit strict TypeScript declaration files (.d.ts)
+  const tscProc = Bun.spawnSync(["./node_modules/.bin/tsc", "-p", "tsconfig.build.json"], {
+    stdout: "inherit",
+    stderr: "inherit",
+  });
+  if (tscProc.exitCode !== 0) {
+    console.error(`tsc declaration emit failed with code ${tscProc.exitCode}`);
+    process.exit(tscProc.exitCode);
+  }
+
+  // Zero-eval, zero-new-Function & browser-safe root audit across ALL emitted JS files
+  const jsFiles = await walkJsFiles(DIST_DIR);
+  const violations: string[] = [];
+  for (const file of jsFiles) {
+    const content = await fs.readFile(file, "utf8");
+    if (/\bnew\s+Function\b/.test(content) || /\beval\s*\(/.test(content)) {
+      violations.push(`eval/new Function in ${path.relative(process.cwd(), file)}`);
+    }
+  }
+
+  // A split entry may be a one-line re-export. Follow its actual emitted
+  // imports before claiming a browser-safe or interpreter-free package.
+  const scanner = new Bun.Transpiler({ loader: "js" });
+  for (const entry of ["index.js", "schema/index.js", "runtime/index.js"]) {
+    const pending = new Set([path.join(DIST_DIR, entry)]);
+    for (const file of pending) {
+      const content = await fs.readFile(file, "utf8");
+      const label = path.relative(DIST_DIR, file);
+      if (entry === "schema/index.js" && /\b(?:refDecode|refIs|refIsNode)\b/.test(content)) {
+        violations.push(`interpreter leaked into ${entry} via ${label}`);
+      }
+      for (const { path: spec } of scanner.scanImports(content)) {
+        if (spec.startsWith("node:")) violations.push(`${spec} imported by ${entry} via ${label}`);
+        if (spec.startsWith(".")) pending.add(path.resolve(path.dirname(file), spec));
+      }
+    }
+  }
+
+  if (violations.length > 0) {
+    console.error(`CSP/AOT/Browser audit failed:\n  - ${violations.join("\n  - ")}`);
+    process.exit(1);
+  }
+
+  console.log(
+    `Built ${result.outputs.length} bundle outputs + .d.ts declarations into dist/ (${jsFiles.length} JS files audited: 0 eval / 0 new Function / browser-safe root).`,
+  );
+}
+
+await main();

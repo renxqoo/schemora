@@ -1,0 +1,99 @@
+{
+  "name": "schemora",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "schemora": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./internal/schema": {
+      "types": "./dist/schema/index.d.ts",
+      "import": "./dist/schema/index.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "import": "./dist/runtime/index.js"
+    },
+    "./ref": {
+      "types": "./dist/ref/index.d.ts",
+      "import": "./dist/ref/index.js"
+    },
+    "./async": {
+      "types": "./dist/async/index.d.ts",
+      "import": "./dist/async/index.js"
+    },
+    "./errors": {
+      "types": "./dist/errors/index.d.ts",
+      "import": "./dist/errors/index.js"
+    },
+    "./audit": {
+      "types": "./dist/audit/index.d.ts",
+      "import": "./dist/audit/index.js"
+    },
+    "./json-schema": {
+      "types": "./dist/json-schema/index.d.ts",
+      "import": "./dist/json-schema/index.js"
+    },
+    "./standard": {
+      "types": "./dist/standard/index.d.ts",
+      "import": "./dist/standard/index.js"
+    },
+    "./compiler": {
+      "types": "./dist/compiler/index.d.ts",
+      "import": "./dist/compiler/index.js"
+    },
+    "./bun-plugin": {
+      "types": "./dist/driver/bun-plugin.d.ts",
+      "import": "./dist/driver/bun-plugin.js"
+    },
+    "./unplugin": {
+      "types": "./dist/driver/unplugin.d.ts",
+      "import": "./dist/driver/unplugin.js"
+    }
+  },
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "gen:fixtures": "bun run scripts/gen-fixtures.ts",
+    "test": "bun test",
+    "test:integration": "bun scripts/integration.ts",
+    "test:rebuild": "bun bench/rebuilds.ts && node --expose-gc bench/rebuilds.ts",
+    "test:soak": "bun bench/stability.ts && node --expose-gc bench/stability.ts",
+    "test:aot": "bun test --aot --aot-allow-code-from-disk",
+    "check": "bun check --no-script",
+    "check:aot": "bun check --no-script --aot src/*.ts src/*/*.ts src/compiler/*/*.ts",
+    "lint": "bun lint --no-script src scripts test/conformance test/fixtures bench",
+    "lint:fix": "bun lint --no-script --fix src scripts test/conformance test/fixtures bench",
+    "fmt": "bun fmt --no-script src scripts test/conformance test/fixtures bench",
+    "fmt:check": "bun fmt --no-script --check src scripts test/conformance test/fixtures bench",
+    "bench:idioms:bun": "bun run bench/idioms.ts",
+    "bench:idioms:node": "node bench/idioms.ts",
+    "bench": "bun run bench/run.ts",
+    "bench:experience": "bun run bench/experience.ts",
+    "bench:compare:bun": "bun run bench/compare.ts",
+    "bench:compare:node": "node bench/compare.ts",
+    "bench:stringify:bun": "bun run bench/stringify.ts",
+    "bench:stringify:node": "node bench/stringify.ts",
+    "bench:deep:bun": "bun run bench/probe-deep.ts",
+    "bench:deep:node": "node bench/probe-deep.ts",
+    "bench:deopt": "node --trace-deopt bench/deopt-check.ts"
+  },
+  "devDependencies": {
+    "@sinclair/typebox": "^0.34.52",
+    "@types/bun": "^1.5.0",
+    "arktype": "^3.0.11",
+    "effect": "^4.2.2",
+    "fast-json-stringify": "^8.0.3",
+    "tinybench": "^6.2.6",
+    "typescript": "^7.1.2",
+    "valibot": "^1.6.0",
+    "zod": "^4.6.7"
+  }
+}

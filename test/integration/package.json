@@ -1,0 +1,13 @@
+{
+  "name": "schemora-integration",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "hono": "4.13.28",
+    "react": "19.3.1",
+    "react-hook-form": "7.94.0",
+    "@hookform/resolvers": "5.9.2",
+    "esbuild": "0.28.2",
+    "vite": "8.4.4"
+  }
+}

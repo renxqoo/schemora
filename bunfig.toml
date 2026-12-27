@@ -1,0 +1,8 @@
+[fmt]
+printWidth = 100
+
+[lint]
+typeAware = true
+
+[lint.rules]
+"eqeqeq" = ["error", "smart"]
