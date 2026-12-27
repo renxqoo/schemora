@@ -1,12 +1,51 @@
 # Schemora
 
-Schemora validates TypeScript data, converts between wire and application values, and generates validators at build time. The same schema runs directly in Bun, Node and browser bundles. A build plugin is optional.
+[![CI](https://github.com/renxqoo/schemora/actions/workflows/ci.yml/badge.svg)](https://github.com/renxqoo/schemora/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Zero eval / CSP-safe](https://img.shields.io/badge/CSP-zero%20eval%20%2F%20new%20Function-brightgreen.svg)](#compile-for-production)
+[![Standard Schema v1](https://img.shields.io/badge/Standard%20Schema-v1-informational.svg)](#handle-errors-and-asynchronous-work)
 
-## First request
+Schemora validates TypeScript data, converts bidirectionally between wire and domain values, and optionally compiles schemas ahead-of-time (AOT) into zero-`eval` JavaScript modules. The same schema runs directly in Bun, Node.js, browsers, and strict-CSP edge runtimes.
 
-For a local checkout, run `bun install --frozen-lockfile`, `bun run build` and `bun pm pack`. In your application install the resulting tarball with `npm install ./schemora-0.1.0.tgz` or `bun add ./schemora-0.1.0.tgz`.
+## Highlights
 
-Start with `decode`. It accepts unknown input and returns either a typed value or a list of issues. You can use the same schema in a form and an HTTP handler with no build plugin.
+- **Zero `eval` / zero `new Function`**: Safe under strict CSP, Cloudflare Workers, and browsers—audited on every build.
+- **Fast without a build plugin, faster with AOT**: Cached closure execution in Ref mode, plus optional build-time AOT (`1.1 KB` gzip per order decoder, `< 1 ms` cold start).
+- **Bidirectional codecs**: Built-in `s.codec.*` (`intString`, `isoDateTime`, `bigintString`, `jsonString`) and custom `s.codec(...)` with symmetric `decode`, `encode`, and checked `validateStringify`.
+- **Full ecosystem interop**: Native [Standard Schema v1](https://standardschema.dev/) (`~standard`), JSON Schema Draft 2020-12 / 2019-09 import & export, async pipelines, and static schema auditing / breaking-change diffing.
+- **Hardened by design**: Own-property enforcement (rejects prototype-inherited keys and arrays masquerading as objects), null-prototype error maps, and structural recursion depth budgets.
+
+## Benchmark snapshot
+
+3-round alternating medians on Apple M4 (Node `26.9` / Bun `1.5`), plus 4-field browser bundle size (`bench:experience`). Lower is better. See [bench/RESULTS.md](./bench/RESULTS.md) for all 17 workloads and HTTP throughput.
+
+| Metric | Schemora AOT | Schemora Ref | ArkType | Zod | Valibot |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Browser bundle (gzip) | **1.1 KB** | 22.0 KB | 130.8 KB | 24.6 KB | 1.8 KB |
+| Cold start (Node / Bun) | **0.31 / 0.86 ms** | 2.30 / 2.43 ms | 14.58 / 16.66 ms | 4.07 / 5.06 ms | 0.60 / 1.19 ms |
+| `order.decode` (Node / Bun) | **26.9 / 20.0 ns** | 107.9 / 43.2 ns | 37.9 / 27.3 ns | 187.4 / 105.5 ns | 169.2 / 127.6 ns |
+| `checkout.decode` (Node / Bun) | **71.9 / 69.1 ns** | 841.1 / 304.5 ns | 229.5 / 105.2 ns | 2,618 / 1,554 ns | 2,240 / 1,683 ns |
+| `checkout.reject` (Node / Bun) | **182 / 125 ns** | 3,283 / 1,957 ns | 483 / 178 ns | 3,162 / 1,726 ns | 2,361 / 1,707 ns |
+
+## Installation & first request
+
+```sh
+npm install schemora
+# or
+bun add schemora
+```
+
+<details>
+<summary>Installing from a local checkout</summary>
+
+```sh
+bun install --frozen-lockfile && bun run build && bun pm pack
+npm install ./schemora-0.1.0.tgz   # or: bun add ./schemora-0.1.0.tgz
+```
+
+</details>
+
+Start with `decode`. It accepts unknown input and returns either a typed value or a list of issues. You can use the same schema in a form and an HTTP handler with no build plugin. See [examples/](./examples/README.md) for runnable end-to-end scripts.
 
 ```ts
 import { s, flattenIssues } from "schemora";
@@ -248,3 +287,28 @@ bun run test:soak
 [Invariants and counterexamples](./INVARIANTS.md) records the conditions behind the optimizations and the limits of the tests. The [consumer fixture](./test/fixtures/consumer.mts) exercises strict TypeScript inference. Run `bun run bench 5` for five alternating Bun and Node rounds or `bun run bench:experience` to measure the single-order browser bundles. See [business workloads and measurement scope](./bench/README.md) for the inputs, assertions and interpretation.
 
 `s.email()` checks ASCII address syntax including quoted local parts, single-label hosts and bracketed IPv4 or IPv6 addresses. It retains the 254-character mailbox limit. `s.templateLiteral` evaluates each part with its own flags, captures, format checks, text constraints and numeric bounds. A JSON Schema projection can lose part-local backreferences or format-specific checks.
+
+## Migrating from Zod / Valibot
+
+| Concept | Zod | Valibot | Schemora |
+| --- | --- | --- | --- |
+| Safe parse (no throw) | `schema.safeParse(x)` | `v.safeParse(schema, x)` | `schema.decode(x)` (`result.ok` / `result.value` / `result.issues`) |
+| Throwing parse | `schema.parse(x)` | `v.parse(schema, x)` | `schema.parse(x)` (throws `ValidationError`) |
+| Domain type guard | — | `v.is(schema, x)` | `schema.is(x)` |
+| Bidirectional conversion | `.codec(...)` / `.transform(...)` | `v.transform(...)` | `s.codec.*` / `s.codec({ wire, domain, decode, encode })` |
+| Checked one-way transform | `.transform(fn)` | `v.pipe(..., v.transform(fn))` | `.transform(outputSchema, fn)` |
+| String bounds & trim | `z.string().min(1).trim()` | `v.pipe(v.string(), v.minLength(1), v.trim())` | `s.string({ min: 1 }).trim()` |
+| Strict / passthrough object | `z.strictObject(...)` | `v.strictObject(...)` | `s.object(...).strict()` / `.passthrough()` |
+| Missing vs explicit `undefined` | `.optional()` accepts both | `v.optional(...)` accepts both | `.optional()` = missing key; `.undefinable()` = explicit `undefined` |
+| Safe integer (money/counts) | `z.int()` | `v.pipe(v.number(), v.safeInteger())` | `s.safeInt({ min: 0 })` |
+| Inferred input / output types | `z.input<T>` / `z.output<T>` | `v.InferInput<T>` / `v.InferOutput<T>` | `InferIn<T>` / `InferOut<T>` |
+
+## Examples & community
+
+- **Runnable examples**: [examples/README.md](./examples/README.md) (basic validation, codecs & events, async & audit, CLI AOT, bundler AOT)
+- **Benchmarks & stability**: [bench/RESULTS.md](./bench/RESULTS.md) and [bench/STABILITY.md](./bench/STABILITY.md)
+- **Correctness invariants**: [INVARIANTS.md](./INVARIANTS.md)
+- **Contributing**: [CONTRIBUTING.md](./CONTRIBUTING.md)
+- **Changelog**: [CHANGELOG.md](./CHANGELOG.md)
+- **Security policy**: [SECURITY.md](./SECURITY.md)
+- **License**: [MIT](./LICENSE)

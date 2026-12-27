@@ -1,0 +1,22 @@
+name: Feature Request
+description: Propose a new schema primitive, codec, compiler optimization, or integration.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What problem does this solve? Include a concrete example.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API / Behavior
+      description: Sketch how you would expect to write and use this feature.
+      render: ts
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Alternatives & Compatibility Considerations
+      description: Mention any impact on bundle size, Ref/AOT parity, JSON Schema projection, or zero-eval constraints.

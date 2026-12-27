@@ -1,10 +1,42 @@
 {
   "name": "schemora",
   "version": "0.1.0",
+  "description": "TypeScript schema validator, bidirectional codec, and zero-eval build-time AOT compiler.",
+  "license": "MIT",
+  "author": "wangrenren <wangrenren611@gmail.com>",
+  "homepage": "https://github.com/renxqoo/schemora#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/renxqoo/schemora.git"
+  },
+  "bugs": {
+    "url": "https://github.com/renxqoo/schemora/issues"
+  },
+  "keywords": [
+    "schema",
+    "validation",
+    "typescript",
+    "aot",
+    "compiler",
+    "codec",
+    "json-schema",
+    "standard-schema",
+    "zero-eval",
+    "csp",
+    "serialization"
+  ],
   "type": "module",
   "sideEffects": false,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "bin": {
     "schemora": "./dist/cli.js"
@@ -61,6 +93,7 @@
   },
   "scripts": {
     "build": "bun run scripts/build.ts",
+    "prepublishOnly": "bun run build && bun run check && bun test && bun run test:integration",
     "gen:fixtures": "bun run scripts/gen-fixtures.ts",
     "test": "bun test",
     "test:integration": "bun scripts/integration.ts",
@@ -68,6 +101,7 @@
     "test:soak": "bun bench/stability.ts && node --expose-gc bench/stability.ts",
     "test:aot": "bun test --aot --aot-allow-code-from-disk",
     "check": "bun check --no-script",
+    "check:tsc": "tsc --noEmit",
     "check:aot": "bun check --no-script --aot src/*.ts src/*/*.ts src/compiler/*/*.ts",
     "lint": "bun lint --no-script src scripts test/conformance test/fixtures bench",
     "lint:fix": "bun lint --no-script --fix src scripts test/conformance test/fixtures bench",

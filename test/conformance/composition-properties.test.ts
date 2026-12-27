@@ -924,3 +924,47 @@ test("I42: fallback factories can remove an accepted input by throwing", () => {
     expect(diffSchemas(before, after).compatible).toBe(false);
   }
 });
+
+test("I9 / I12: required field refinements never run on inherited keys or array containers", async () => {
+  let calls = 0;
+  const checked = s.string().refine((v) => {
+    calls++;
+    return v.length > 0;
+  }, "non-empty");
+  const Single = s.object({ a: checked });
+  const Quad = s.object({ a: checked, b: s.int(), c: s.int(), d: s.int() });
+  const Tagged = s.discriminatedUnion("kind", [
+    s.object({ kind: s.literal("a"), a: checked, b: s.int() }),
+    s.object({ kind: s.literal("b"), a: s.int(), b: s.int() }),
+  ]);
+  const { mod, cleanup } = await compileAndLoadAot({ Single, Quad, Tagged });
+  try {
+    const inheritedSingle: unknown = Object.create({ a: "inherited" });
+    const arraySingle: unknown = Object.assign([], { a: "attached" });
+    const inheritedQuad: unknown = Object.create({ a: "inherited", b: 1, c: 2, d: 3 });
+    const arrayQuad: unknown = Object.assign([], { a: "attached", b: 1, c: 2, d: 3 });
+    const inheritedTagged: unknown = Object.create({ kind: "a", a: "inherited", b: 1 });
+    const arrayTagged: unknown = Object.assign([], { kind: "a", a: "attached", b: 1 });
+    const cases: [string, typeof Single | typeof Quad | typeof Tagged, unknown][] = [
+      ["Single", Single, inheritedSingle],
+      ["Single", Single, arraySingle],
+      ["Quad", Quad, inheritedQuad],
+      ["Quad", Quad, arrayQuad],
+      ["Tagged", Tagged, inheritedTagged],
+      ["Tagged", Tagged, arrayTagged],
+    ];
+    for (const [name, schema, input] of cases) {
+      calls = 0;
+      expect(schema.is(input)).toBe(false);
+      expect(calls).toBe(0);
+      expect(schema.decode(input).ok).toBe(false);
+      expect(calls).toBe(0);
+      expect((mod["is" + name] as (v: unknown) => boolean)(input)).toBe(false);
+      expect(calls).toBe(0);
+      expect((mod["decode" + name] as (v: unknown) => Result<unknown>)(input).ok).toBe(false);
+      expect(calls).toBe(0);
+    }
+  } finally {
+    await cleanup();
+  }
+});

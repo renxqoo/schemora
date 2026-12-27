@@ -24,6 +24,61 @@ const decCache = new WeakMap<IRNode, CodecFn | null>();
 const encCache = new WeakMap<IRNode, CodecFn | null>();
 const strCache = new WeakMap<IRNode, StrFn | null>();
 
+function containsUserCallback(node: IRNode): boolean {
+  switch (node.kind) {
+    case "refine":
+    case "custom":
+    case "lazy":
+      return true;
+    case "codec":
+      return (
+        node.builtin === undefined ||
+        containsUserCallback(node.wire) ||
+        containsUserCallback(node.domain)
+      );
+    case "transform":
+      return (
+        node.builtin === undefined ||
+        containsUserCallback(node.inner) ||
+        containsUserCallback(node.output)
+      );
+    case "default":
+    case "catch":
+      return node.isFactory || containsUserCallback(node.inner);
+    case "optional":
+    case "nullable":
+    case "undefinable":
+    case "readonly":
+      return containsUserCallback(node.inner);
+    case "object":
+      return node.props.some((p) => containsUserCallback(p.schema));
+    case "array":
+    case "set":
+      return containsUserCallback(node.item);
+    case "tuple":
+      return (
+        node.items.some(containsUserCallback) ||
+        (node.rest !== undefined && containsUserCallback(node.rest))
+      );
+    case "record":
+    case "map":
+      return containsUserCallback(node.key) || containsUserCallback(node.value);
+    case "union":
+    case "xor":
+      return node.options.some(containsUserCallback);
+    case "intersection":
+      return containsUserCallback(node.left) || containsUserCallback(node.right);
+    case "conditional":
+      return (
+        containsUserCallback(node.condition) ||
+        (node.thenBranch !== undefined && containsUserCallback(node.thenBranch)) ||
+        (node.elseBranch !== undefined && containsUserCallback(node.elseBranch))
+      );
+    default:
+      return false;
+  }
+}
+
 function compileObjectIs(node: ObjectNode, skipKey?: string): GuardFn | null {
   if (node.extraKeys === "reject" || node.minProps !== undefined || node.maxProps !== undefined) {
     return null;
@@ -34,6 +89,7 @@ function compileObjectIs(node: ObjectNode, skipKey?: string): GuardFn | null {
   const optKeys: string[] = [];
   const optFns: GuardFn[] = [];
   const ownKeys: string[] = skipKey !== undefined ? [skipKey] : [];
+  let hasReqCallback = false;
   if (skipKey !== undefined && !isSafePlainKey(skipKey)) return null;
 
   for (let i = 0; i < props.length; i++) {
@@ -46,6 +102,7 @@ function compileObjectIs(node: ObjectNode, skipKey?: string): GuardFn | null {
       reqKeys.push(p.key);
       reqFns.push(fn);
       ownKeys.push(p.key);
+      if (containsUserCallback(p.schema)) hasReqCallback = true;
     } else {
       optKeys.push(p.key);
       optFns.push(fn);
@@ -59,6 +116,36 @@ function compileObjectIs(node: ObjectNode, skipKey?: string): GuardFn | null {
     }
     return true;
   };
+
+  if (hasReqCallback) {
+    const rn = reqKeys.length;
+    const on = optKeys.length;
+    return (v: unknown): boolean => {
+      if (typeof v !== "object" || v === null) return false;
+      const o = v as Record<string, unknown>;
+      const plain = Object.getPrototypeOf(o) === Object.prototype;
+      if (!plain && ownKeys.length > 0 && !checkOwnAll(o)) return false;
+      if (Array.isArray(o)) return false;
+      for (let i = 0; i < rn; i++) {
+        const val = o[reqKeys[i]!];
+        if (val === undefined || !reqFns[i]!(val)) return false;
+      }
+      for (let i = 0; i < on; i++) {
+        const k = optKeys[i]!;
+        if (plain) {
+          const val = o[k];
+          if (val !== undefined) {
+            if (!optFns[i]!(val)) return false;
+          } else if (k in o) {
+            return false;
+          }
+        } else if (Object.hasOwn(o, k)) {
+          if (!optFns[i]!(o[k])) return false;
+        }
+      }
+      return true;
+    };
+  }
 
   if (optKeys.length === 0) {
     const n = reqKeys.length;
@@ -512,6 +599,7 @@ function compileObjectConversion(
   if (skipKey !== undefined && !isSafePlainKey(skipKey)) return null;
 
   let allReqNoDefault = true;
+  let hasReqCallback = false;
   const ownKeys: string[] = skipKey !== undefined ? [skipKey] : [];
   const fns: (CodecFn | null)[] = new Array<CodecFn | null>(props.length);
   const kinds: number[] = new Array<number>(props.length); // 0=req, 1=opt, 2=default, 3=skipKey
@@ -539,6 +627,7 @@ function compileObjectConversion(
       kinds[i] = 0;
       fns[i] = fn;
       ownKeys.push(p.key);
+      if (containsUserCallback(p.schema)) hasReqCallback = true;
     } else {
       if (canAcceptUndefined(p.schema, side)) return null;
       const fn = compileChild(p.schema);
@@ -557,7 +646,7 @@ function compileObjectConversion(
     return true;
   };
 
-  if (allReqNoDefault && props.length === 4) {
+  if (!hasReqCallback && allReqNoDefault && props.length === 4) {
     const k0 = props[0]!.key,
       k1 = props[1]!.key,
       k2 = props[2]!.key,
@@ -588,7 +677,7 @@ function compileObjectConversion(
     };
   }
 
-  if (props.length === 3 && kinds[0] === 3 && kinds[1] === 0 && kinds[2] === 0) {
+  if (!hasReqCallback && props.length === 3 && kinds[0] === 3 && kinds[1] === 0 && kinds[2] === 0) {
     const k0 = props[0]!.key,
       k1 = props[1]!.key,
       k2 = props[2]!.key;
@@ -626,7 +715,9 @@ function compileObjectConversion(
       if (kind === 3) {
         out[k] = o[k];
       } else if (kind === 0) {
-        const d = fns[i]!(o[k]);
+        const raw = o[k];
+        if (raw === undefined) return REF_FAIL;
+        const d = fns[i]!(raw);
         if (d === REF_FAIL) return REF_FAIL;
         out[k] = d;
       } else if (kind === 2) {

@@ -20,14 +20,14 @@ const ENTRYPOINTS = [
 
 const DIST_DIR = path.resolve("dist");
 
-async function walkJsFiles(dir: string): Promise<string[]> {
+async function walkFiles(dir: string, suffix: string): Promise<string[]> {
   const entries = await fs.readdir(dir, { withFileTypes: true });
   const files: string[] = [];
   for (const e of entries) {
     const full = path.join(dir, e.name);
     if (e.isDirectory()) {
-      files.push(...(await walkJsFiles(full)));
-    } else if (e.isFile() && e.name.endsWith(".js")) {
+      files.push(...(await walkFiles(full, suffix)));
+    } else if (e.isFile() && e.name.endsWith(suffix)) {
       files.push(full);
     }
   }
@@ -69,9 +69,25 @@ async function main(): Promise<void> {
     process.exit(tscProc.exitCode);
   }
 
-  // Zero-eval, zero-new-Function & browser-safe root audit across ALL emitted JS files
-  const jsFiles = await walkJsFiles(DIST_DIR);
+  // Rewrite relative .ts/.mts/.cts specifiers in emitted .d.ts files to .js/.mjs/.cjs
+  // so TypeScript 5.x consumers under NodeNext / Node16 / Bundler resolve declarations cleanly.
+  const dtsFiles = await walkFiles(DIST_DIR, ".d.ts");
   const violations: string[] = [];
+  const relativeTsImportRe = /(from\s+|import\s*\()(["']\.\.?\/[^"']*?)\.([cm]?)ts(["'])/g;
+  const residualTsImportRe = /(?:from\s+|import\s*\()\s*["']\.\.?\/[^"']*?\.[cm]?ts["']/;
+  for (const file of dtsFiles) {
+    const original = await fs.readFile(file, "utf8");
+    const rewritten = original.replace(relativeTsImportRe, "$1$2.$3js$4");
+    if (rewritten !== original) {
+      await fs.writeFile(file, rewritten, "utf8");
+    }
+    if (residualTsImportRe.test(rewritten)) {
+      violations.push(`residual .ts specifier in ${path.relative(process.cwd(), file)}`);
+    }
+  }
+
+  // Zero-eval, zero-new-Function & browser-safe root audit across ALL emitted JS files
+  const jsFiles = await walkFiles(DIST_DIR, ".js");
   for (const file of jsFiles) {
     const content = await fs.readFile(file, "utf8");
     if (/\bnew\s+Function\b/.test(content) || /\beval\s*\(/.test(content)) {
@@ -103,7 +119,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `Built ${result.outputs.length} bundle outputs + .d.ts declarations into dist/ (${jsFiles.length} JS files audited: 0 eval / 0 new Function / browser-safe root).`,
+    `Built ${result.outputs.length} bundle outputs + ${dtsFiles.length} .d.ts declarations into dist/ (${jsFiles.length} JS files audited: 0 eval / 0 new Function / browser-safe root / clean .js d.ts imports).`,
   );
 }
 

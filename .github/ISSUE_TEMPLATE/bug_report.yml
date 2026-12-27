@@ -1,0 +1,38 @@
+name: Bug Report
+description: Report incorrect validation, Ref/AOT mismatch, type inference bug, or build plugin issue.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Execution Mode
+      options:
+        - Ref (direct schema call)
+        - AOT (s.compile with bundler plugin)
+        - AOT (CLI generated module)
+        - Both Ref and AOT
+        - TypeScript type inference only
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "schemora 0.1.0, Node 22.x / Bun 1.x, TypeScript 5.8, macOS/Linux/Windows"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      description: Paste a self-contained schema and input payload that reproduces the issue.
+      render: ts
+    validations:
+      required: true
