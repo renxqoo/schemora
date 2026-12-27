@@ -100,7 +100,7 @@ describe("AI-First & Human-Reviewable DX Architecture (Unified API, Audit, Diff,
         refRes.issues.map((i) => [i.path, i.message]),
       );
 
-      const flat = flattenIssues(aotRes.issues, "zh-CN");
+      const flat = flattenIssues(aotRes.issues);
       expect(flat.fieldErrors.id).toEqual(["订单 ID 必须为合法 UUID"]);
       expect(flat.fieldErrors.email).toEqual(["请输入合法邮箱地址"]);
       expect(flat.fieldErrors.quantity).toEqual(["购买数量必须在 1 到 9999 之间"]);
@@ -129,8 +129,8 @@ describe("AI-First & Human-Reviewable DX Architecture (Unified API, Audit, Diff,
     expect(aUsBad.ok).toBe(false);
     if (!rUsBad.ok && !aUsBad.ok) {
       expect(aUsBad.issues).toEqual(rUsBad.issues);
-      expect(summarizeIssues(aUsBad.issues, "zh-CN")).toContain("state 美国州代码需为 2 位");
-      expect(summarizeIssues(aUsBad.issues, "zh-CN")).toContain("zip 美国邮编需为 5 位数字");
+      expect(summarizeIssues(aUsBad.issues)).toContain("state 美国州代码需为 2 位");
+      expect(summarizeIssues(aUsBad.issues)).toContain("zip 美国邮编需为 5 位数字");
     }
 
     // s.recursive: zero-boilerplate self-referencing schema

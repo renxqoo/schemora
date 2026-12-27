@@ -89,6 +89,7 @@ A checked serializer validates the domain and checks JSON syntax. A direct seria
 - `.default(value)` supplies an output value for missing or undefined input. An outer refinement or transformation still runs. `.partial()` removes field defaults so an empty patch stays empty. With exact optional property types, a patch accepts explicit `undefined` only when the remaining field schema accepts it.
 - `.pick()`, `.omit()`, `.extend()` and `.merge()` derive new object schemas. Replacing or removing the last one-way field restores `encode`. A record with enum keys permits a subset of those keys. If two keys convert to the same name, decoding, encoding and serialization reject the record to prevent data loss.
 - An intersection recursively combines compatible projections. Conflicting values produce an issue at the conflicting path. Use `.merge()` to explicitly override a field definition.
+- Web binary and upload payloads have first-class builders: `s.file({ minSize, maxSize, mime })`, `s.blob({ minSize, maxSize, mime })`, and `s.uint8Array({ min, max, length })`. MIME rules accept exact types (`"image/png"`), wildcards (`"image/*"`), or arrays of rules, matching `Blob.type` case-insensitively and ignoring optional parameters when the rule has none.
 
 ```ts
 import { s } from "schemora";
@@ -131,7 +132,7 @@ if (!response.ok) console.log(formatIssues(response.issues));
 
 `asyncSchema` accepts a schema or a compiled decoder. Failed input validation skips asynchronous work. Each step can `refine` or `transform` its predecessor. Await `decode` or `parse`. Sync schemas, async schemas and compiled decoders also expose Standard Schema validation through `~standard`.
 
-Issues retain string and numeric path segments. `formatIssues`, `summarizeIssues`, `flattenIssues` and `treeifyIssues` accept English, Simplified Chinese or custom formatters. Paths such as `rows[0]["x.y"]` keep literal dots distinct from nested fields.
+Issues retain string and numeric path segments. `formatIssues`, `summarizeIssues`, `flattenIssues` and `treeifyIssues` default to English messages (honoring inline `message` overrides) and accept custom formatters. Paths such as `rows[0]["x.y"]` keep literal dots distinct from nested fields.
 
 ## Report a form error at the right field
 
@@ -142,14 +143,14 @@ import { s, flattenIssues, formatIssues } from "schemora";
 
 const Checkout = s.object({
   items: s.array(s.object({
-    qty: s.codec.intString({ min: 1, message: "数量必须为正整数" }),
+    qty: s.codec.intString({ min: 1, message: "Quantity must be a positive integer" }),
   }), { min: 1 }),
 });
 const result = Checkout.decode({ items: [{ qty: "2" }, { qty: "x" }] });
 if (!result.ok) {
-  const { fieldErrors } = flattenIssues(result.issues, "zh-CN");
-  console.log(fieldErrors["items[1].qty"]); // ["数量必须为正整数"]
-  console.log(formatIssues(result.issues, "zh-CN")); // ["items[1].qty 数量必须为正整数"]
+  const { fieldErrors } = flattenIssues(result.issues);
+  console.log(fieldErrors["items[1].qty"]); // ["Quantity must be a positive integer"]
+  console.log(formatIssues(result.issues)); // ["items[1].qty Quantity must be a positive integer"]
 }
 ```
 
@@ -185,7 +186,7 @@ export const vitePlugin = schemoraVitePlugin({ strictAot: true });
 export const esbuildPlugin = schemoraEsbuildPlugin({ strictAot: true });
 ```
 
-Use the matching plugin in the bundler's `plugins` array. Vite and Rollup share an implementation. A module-level initializer or direct default export can be compiled. A runtime factory may capture different values per call. Use `strictAot` to fail the build if a detected call cannot be compiled. Use immutable configuration and side-effect-free module initializers. Local mutable bindings and detected property assignments prevent static evaluation. Build only trusted schema modules. Generated validators use no runtime `eval` or `new Function`. Custom callbacks still require their original dependencies. A callback that uses schema methods such as `parse` keeps the executable runtime in the bundle.
+Use the matching plugin in the bundler's `plugins` array. Vite and Rollup share an implementation. For a standalone Bun native executable with both Schemora AOT and Bun AOT active, pass `compile: { outfile, aot: true }` and `plugins: [schemoraBunPlugin({ strictAot: true })]` to `Bun.build(...)` (the `bun compile` CLI alone does not execute JS plugins; when invoking `bun compile` directly, pre-generate `.gen.ts` with the `schemora` CLI first). A module-level initializer or direct default export can be compiled. A runtime factory may capture different values per call. Use `strictAot` to fail the build if a detected call cannot be compiled. Use immutable configuration and side-effect-free module initializers. Local mutable bindings and detected property assignments prevent static evaluation. Build only trusted schema modules. Generated validators use no runtime `eval` or `new Function`. Custom callbacks still require their original dependencies. A callback that uses schema methods such as `parse` keeps the executable runtime in the bundle.
 
 For a separate generated module, export schemas from `order.schema.ts` and run the installed CLI. It uses Node by default. In a Bun-only project, run `bun run --bun schemora order.schema.ts order.gen.ts --bun`. The runtime flag before the command chooses the executable. The trailing `--bun` or `--v8` selects the target for generated code. An exported `Order` or `OrderSchema` produces functions such as `isOrder`, `decodeOrder` and `parseOrder`. Bundler plugins also support `./order.schema.ts?aot`.
 
@@ -249,7 +250,7 @@ The [vendored test selection](./test/conformance/json-schema-official.test.ts) r
 | --- | --- |
 | `schemora` | Schemas, codecs, inference, results, errors, JSON Schema and Standard Schema |
 | `schemora/async` | Asynchronous validation and conversion |
-| `schemora/errors` | Localization and structured error formatting |
+| `schemora/errors` | Structured error formatting and custom formatters |
 | `schemora/json-schema` | Import and project JSON Schema |
 | `schemora/standard` | Framework adapters |
 | `schemora/audit` | `auditSchema` and `diffSchemas` |

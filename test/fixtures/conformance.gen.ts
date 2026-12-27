@@ -20,6 +20,7 @@ import {
   shareUnchanged as _shareUnchanged,
   testPredicate as _testPredicate,
   validateEmailDomain as _validateEmailDomain,
+  validateHttpUrl as _validateHttpUrl,
   validateIsoCalendarDate as _validateIsoCalendarDate,
   validateIsoDateTime as _validateIsoDateTime,
 } from "schemora/runtime";
@@ -1146,7 +1147,7 @@ const _FormatsAndNumeric_fmt_email =
 const _FormatsAndNumeric_fmt_iso_date = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
 const _FormatsAndNumeric_fmt_iso_datetime =
   /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])[Tt](?:[01]\d|2[0-3]):[0-5]\d:(?:[0-5]\d|60)(?:\.\d+)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
-const _FormatsAndNumeric_fmt_url = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
+const _FormatsAndNumeric_fmt_url = /^https?:\/\/[^/\\?#\s][^\\\s]*$/i;
 const _FormatsAndNumeric_fmt_uuid =
   /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
@@ -1274,7 +1275,7 @@ function _FormatsAndNumeric_cold_5(
     return false;
   }
   let _ok34 = true;
-  if (!_FormatsAndNumeric_fmt_url.test(v)) {
+  if (!_FormatsAndNumeric_fmt_url.test(v) || !_validateHttpUrl(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "url" });
     _ok34 = false;
   }
@@ -1472,7 +1473,8 @@ function _FormatsAndNumeric_is_root(v: unknown): boolean {
   )
     return false;
   const _p10 = _o0.url;
-  if (typeof _p10 !== "string" || !_FormatsAndNumeric_fmt_url.test(_p10)) return false;
+  if (typeof _p10 !== "string" || !_FormatsAndNumeric_fmt_url.test(_p10) || !_validateHttpUrl(_p10))
+    return false;
   const _p11 = _o0.asciiId;
   if (
     typeof _p11 !== "string" ||
@@ -1531,7 +1533,8 @@ function _FormatsAndNumeric_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _r22 = _o12.url;
-  if (typeof _r22 !== "string" || !_FormatsAndNumeric_fmt_url.test(_r22)) return _FAIL;
+  if (typeof _r22 !== "string" || !_FormatsAndNumeric_fmt_url.test(_r22) || !_validateHttpUrl(_r22))
+    return _FAIL;
   const _r23 = _o12.asciiId;
   if (
     typeof _r23 !== "string" ||

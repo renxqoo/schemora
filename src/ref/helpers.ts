@@ -65,6 +65,19 @@ function* compareObjects(a: object, b: object): Comparison {
     return a.source === b.source && a.flags === b.flags;
   }
 
+  if (a instanceof Uint8Array || b instanceof Uint8Array) {
+    if (!(a instanceof Uint8Array) || !(b instanceof Uint8Array)) return false;
+    if (a.byteLength !== b.byteLength) return false;
+    for (let i = 0; i < a.byteLength; i++) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+
+  if (typeof Blob === "function" && (a instanceof Blob || b instanceof Blob)) {
+    return a === b;
+  }
+
   if (a instanceof Set || b instanceof Set) {
     if (!(a instanceof Set) || !(b instanceof Set)) return false;
     if (a.size !== b.size) return false;
@@ -275,7 +288,8 @@ export function mergeIntersect(
       } else if (!(
         ((a instanceof Date && b instanceof Date) ||
           (a instanceof Map && b instanceof Map) ||
-          (a instanceof Set && b instanceof Set)) &&
+          (a instanceof Set && b instanceof Set) ||
+          (a instanceof Uint8Array && b instanceof Uint8Array)) &&
         deepEqual(a, b)
       )) {
         issues?.push({ path: prefix, code: "custom", message: "Conflicting intersection results" });
@@ -309,6 +323,36 @@ export function stringifyJsonWire(value: unknown): string {
   const text = JSON.stringify(value);
   if (text === undefined) throw new TypeError("Value cannot be represented as JSON");
   return escStr(text);
+}
+
+// Module-level constant regex (Bun AOT safe): RFC 9110 concrete MIME essence `type/subtype`.
+const MIME_ESSENCE_RE = /^[!#$%&'*+\-.^_`|~0-9a-z]+\/[!#$%&'*+\-.^_`|~0-9a-z]+$/;
+
+export function matchesMime(actual: string, allowed: readonly string[]): boolean {
+  const parts = actual.split(";");
+  const essence = parts[0]!.trim().toLowerCase();
+  if (!MIME_ESSENCE_RE.test(essence)) return false;
+  let normalized: string | undefined;
+  for (let i = 0; i < allowed.length; i++) {
+    const rule = allowed[i]!;
+    if (rule === "*/*") {
+      return true;
+    } else if (rule.endsWith("/*")) {
+      if (essence.startsWith(rule.slice(0, -1))) return true;
+    } else if (rule.includes(";")) {
+      if (normalized === undefined) {
+        const params = parts
+          .slice(1)
+          .map((p) => p.trim().toLowerCase())
+          .filter((p) => p.length > 0);
+        normalized = params.length > 0 ? `${essence};${params.join(";")}` : essence;
+      }
+      if (normalized === rule) return true;
+    } else if (essence === rule) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function describeType(v: unknown): string {

@@ -98,14 +98,17 @@ function walkAudit(
       node.kind === "symbol" ||
       node.kind === "map" ||
       node.kind === "set" ||
+      node.kind === "blob" ||
+      node.kind === "uint8array" ||
       node.kind === "instanceof" ||
       node.kind === "undefined"
     ) {
+      const label = node.kind === "blob" ? (node.file ? "File" : "Blob") : node.kind;
       findings.push({
         severity: "warn",
         code: "llm_unsupported_type",
         path: loc,
-        message: `Type '${node.kind}' is not natively representable in LLM JSON Structured Outputs`,
+        message: `Type '${label}' is not natively representable in LLM JSON Structured Outputs`,
         suggestion:
           node.kind === "bigint"
             ? "Use s.codec.bigintString() to serialize bigint over JSON"
@@ -559,7 +562,7 @@ function createBranchKey() {
       case "tuple":
         return `tup:[${node.items.map((it) => key(it)).join(",")}|${node.rest ? key(node.rest) : ""}]`;
       case "record":
-        return `rec:<${key(node.key)},${key(node.value)}>`;
+        return `rec${node.plainObject ? ":plain" : ""}:<${key(node.key)},${key(node.value)}>`;
       case "map":
         return `map:<${key(node.key)},${key(node.value)}>`;
       case "set":
@@ -575,6 +578,10 @@ function createBranchKey() {
         return `codec:${node.name}(${key(node.wire)}->${key(node.domain)})`;
       case "instanceof":
         return `inst:${node.name}`;
+      case "blob":
+        return `blob:${node.file ? "file" : "blob"}`;
+      case "uint8array":
+        return "uint8array";
       case "custom":
         return `custom:${node.name}`;
       case "lazy":
@@ -1039,6 +1046,82 @@ function compareNodes(
       compareMaxBound(before.max, a.max, loc, "maxDate", out);
       return;
     }
+    case "blob": {
+      const a = after as typeof before;
+      if (before.file !== a.file) {
+        out.push({
+          severity: a.file ? "breaking" : "safe",
+          path: loc,
+          code: a.file ? "narrowed_blob_to_file" : "widened_file_to_blob",
+          message: a.file ? "Narrowed Blob to require File" : "Widened File to accept any Blob",
+        });
+      }
+      compareMinBound(before.minSize, a.minSize, loc, "minSize", out);
+      compareMaxBound(before.maxSize, a.maxSize, loc, "maxSize", out);
+      if (before.mime === undefined && a.mime !== undefined) {
+        out.push({
+          severity: "breaking",
+          path: loc,
+          code: "added_mime_restriction",
+          message: `Added MIME restriction (${a.mime.join(", ")})`,
+        });
+      } else if (before.mime !== undefined && a.mime === undefined) {
+        out.push({
+          severity: "safe",
+          path: loc,
+          code: "removed_mime_restriction",
+          message: "Removed MIME restriction",
+        });
+      } else if (before.mime !== undefined && a.mime !== undefined) {
+        const covered = (rule: string, allowed: readonly string[]): boolean => {
+          if (allowed.includes(rule)) return true;
+          const semi = rule.indexOf(";");
+          const essence = semi === -1 ? rule : rule.slice(0, semi);
+          const slash = essence.indexOf("/");
+          const hasValidSlash =
+            slash > 0 &&
+            slash < essence.length - 1 &&
+            essence.indexOf("/", slash + 1) === -1 &&
+            !/\s/.test(essence);
+          if (!hasValidSlash) return false;
+          if (allowed.includes("*/*")) return true;
+          if (rule === "*/*") return false;
+          if (semi !== -1 && allowed.includes(essence)) return true;
+          if (!essence.endsWith("/*")) {
+            const prefix = essence.slice(0, slash);
+            if (prefix !== "*" && allowed.includes(`${prefix}/*`)) return true;
+          }
+          return false;
+        };
+        for (const m of before.mime) {
+          if (!covered(m, a.mime)) {
+            out.push({
+              severity: "breaking",
+              path: loc,
+              code: "removed_mime_type",
+              message: `Removed allowed MIME type ${JSON.stringify(m)}`,
+            });
+          }
+        }
+        for (const m of a.mime) {
+          if (!covered(m, before.mime)) {
+            out.push({
+              severity: "safe",
+              path: loc,
+              code: "added_mime_type",
+              message: `Added allowed MIME type ${JSON.stringify(m)}`,
+            });
+          }
+        }
+      }
+      return;
+    }
+    case "uint8array": {
+      const a = after as typeof before;
+      compareMinBound(before.min, a.min, loc, "min", out);
+      compareMaxBound(before.max, a.max, loc, "max", out);
+      return;
+    }
     case "literal": {
       const a = after as typeof before;
       if (before.value !== a.value) {
@@ -1256,6 +1339,18 @@ function compareNodes(
     }
     case "record": {
       const a = after as typeof before;
+      if (Boolean(before.plainObject) !== Boolean(a.plainObject)) {
+        out.push({
+          severity: a.plainObject ? "breaking" : "safe",
+          path: loc,
+          code: a.plainObject
+            ? "narrowed_record_to_plain_object"
+            : "widened_record_from_plain_object",
+          message: a.plainObject
+            ? "Narrowed record to accept only plain objects"
+            : "Widened plain-object record to accept any non-array object",
+        });
+      }
       compareMinBound(before.minProps, a.minProps, loc, "minProps", out);
       compareMaxBound(before.maxProps, a.maxProps, loc, "maxProps", out);
       diffNodes(

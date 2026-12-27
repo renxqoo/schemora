@@ -45,7 +45,7 @@ const server = createServer((req, res) => {
       deepStrictEqual(a, r);
       if (!r!.ok) {
         res.statusCode = 422;
-        res.end(JSON.stringify(flattenIssues(r!.issues, "zh-CN").fieldErrors));
+        res.end(JSON.stringify(flattenIssues(r!.issues).fieldErrors));
         return;
       }
       const order = r!.value;
@@ -92,7 +92,7 @@ try {
       deepStrictEqual(
         JSON.parse(text),
         bad
-          ? { [rejected]: ["不能小于 1"] }
+          ? { [rejected]: ["must be at least 1"] }
           : taken
             ? { requestId: ["Reserved"] }
             : { ...nestedPool[row], requestId },

@@ -24,6 +24,7 @@ import {
   checkRecordKeyCount,
   claimRecordKey,
   describeType,
+  matchesMime,
   escStr,
   stringifyJsonWire,
   hasUniqueItems,
@@ -192,6 +193,23 @@ export function refIsNode(
       if (node.max !== undefined && ms > node.max) return false;
       return true;
     }
+    case "blob": {
+      if (node.file) {
+        if (typeof File !== "function" || !(value instanceof File)) return false;
+      } else if (typeof Blob !== "function" || !(value instanceof Blob)) {
+        return false;
+      }
+      if (node.minSize !== undefined && value.size < node.minSize) return false;
+      if (node.maxSize !== undefined && value.size > node.maxSize) return false;
+      if (node.mime !== undefined && !matchesMime(value.type, node.mime)) return false;
+      return true;
+    }
+    case "uint8array": {
+      if (!(value instanceof Uint8Array)) return false;
+      if (node.min !== undefined && value.byteLength < node.min) return false;
+      if (node.max !== undefined && value.byteLength > node.max) return false;
+      return true;
+    }
     case "symbol":
       return typeof value === "symbol";
     case "null":
@@ -275,6 +293,10 @@ export function refIsNode(
     }
     case "record": {
       if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+      if (node.plainObject) {
+        const proto: unknown = Object.getPrototypeOf(value);
+        if (proto !== Object.prototype && proto !== null) return false;
+      }
       const obj = value as Record<string, unknown>;
       const keys = Object.keys(obj);
       if (node.minProps !== undefined && keys.length < node.minProps) return false;
@@ -582,7 +604,12 @@ function convertContainer(
       return { ok, value: out };
     }
     case "record": {
-      if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      let invalidType = typeof value !== "object" || value === null || Array.isArray(value);
+      if (!invalidType && node.plainObject) {
+        const proto: unknown = Object.getPrototypeOf(value);
+        invalidType = proto !== Object.prototype && proto !== null;
+      }
+      if (invalidType) {
         issues.push({
           path: [...path],
           code: "invalid_type",
@@ -853,6 +880,61 @@ function decodeNodeInner(
           code: "too_big",
           expected: `<= ${new Date(node.max).toISOString()}`,
         });
+        ok = false;
+      }
+      return { ok, value };
+    }
+    case "blob": {
+      const label = node.file ? "File" : "Blob";
+      const validInst = node.file
+        ? typeof File === "function" && value instanceof File
+        : typeof Blob === "function" && value instanceof Blob;
+      if (!validInst) {
+        issues.push({
+          path: [...path],
+          code: "invalid_type",
+          expected: label,
+          received: describeType(value),
+        });
+        return { ok: false, value };
+      }
+      const b = value as Blob;
+      let ok = true;
+      if (node.minSize !== undefined && b.size < node.minSize) {
+        issues.push({ path: [...path], code: "too_small", expected: `>= ${node.minSize} bytes` });
+        ok = false;
+      }
+      if (node.maxSize !== undefined && b.size > node.maxSize) {
+        issues.push({ path: [...path], code: "too_big", expected: `<= ${node.maxSize} bytes` });
+        ok = false;
+      }
+      if (node.mime !== undefined && !matchesMime(b.type, node.mime)) {
+        issues.push({
+          path: [...path],
+          code: "custom",
+          expected: `mime: ${node.mime.join(", ")}`,
+        });
+        ok = false;
+      }
+      return { ok, value };
+    }
+    case "uint8array": {
+      if (!(value instanceof Uint8Array)) {
+        issues.push({
+          path: [...path],
+          code: "invalid_type",
+          expected: "Uint8Array",
+          received: describeType(value),
+        });
+        return { ok: false, value };
+      }
+      let ok = true;
+      if (node.min !== undefined && value.byteLength < node.min) {
+        issues.push({ path: [...path], code: "too_small", expected: `>= ${node.min} bytes` });
+        ok = false;
+      }
+      if (node.max !== undefined && value.byteLength > node.max) {
+        issues.push({ path: [...path], code: "too_big", expected: `<= ${node.max} bytes` });
         ok = false;
       }
       return { ok, value };
@@ -1144,6 +1226,8 @@ function encodeNodeInner(
     case "boolean":
     case "bigint":
     case "date":
+    case "blob":
+    case "uint8array":
     case "symbol":
     case "null":
     case "undefined":
@@ -1284,6 +1368,10 @@ export function refStringifyNode(
       throw new TypeError("Cannot JSON-stringify bare bigint without a codec (use bigintString)");
     case "date":
       return '"' + (value as Date).toISOString() + '"';
+    case "blob":
+      throw new TypeError("Cannot JSON-stringify File/Blob without a codec");
+    case "uint8array":
+      throw new TypeError("Cannot JSON-stringify bare Uint8Array without a codec");
     case "symbol":
       return "null";
     case "unknown":

@@ -10,7 +10,9 @@ import path from "node:path";
 import { emitSchemaFragments } from "../compiler/codegen/emit.ts";
 import { emitLocalTypes, sanitizeIdent } from "../compiler/codegen/utils.ts";
 import { toJsonSchema } from "../json-schema/to-json-schema.ts";
+import { type IRNode } from "../ir/nodes.ts";
 import { isSchemaValue } from "../ir/schema-value.ts";
+import { hasPropertyDefault } from "../ir/walk.ts";
 import { loadFreshSchemaModule, type AotCompileOptions, type AotDiagnostic } from "./shared.ts";
 import { generateSourceMap, type SourceMapV3, type TextEdit } from "./sourcemap.ts";
 
@@ -286,15 +288,25 @@ function skipTrivia(src: string, i: number) {
 }
 function detectCompileBindings(
   imports: ModuleImport[],
+  sourceDir: string,
   coreImport?: string,
 ): ImportCompileBindings {
   const sNames = new Set<string>();
   const namespaceNames = new Set<string>();
+  const resolvedCore =
+    coreImport !== undefined && (coreImport.startsWith(".") || path.isAbsolute(coreImport))
+      ? path.resolve(coreImport)
+      : undefined;
 
   for (const { full, clause, spec } of imports) {
     if (/^\s*import\s+type\s+/.test(full)) continue;
     const isSchemoraImport =
-      spec === coreImport || spec === "schemora" || spec === "schemora/internal/schema";
+      spec === coreImport ||
+      spec === "schemora" ||
+      spec === "schemora/internal/schema" ||
+      (resolvedCore !== undefined &&
+        (spec.startsWith(".") || path.isAbsolute(spec)) &&
+        path.resolve(sourceDir, spec) === resolvedCore);
     if (!isSchemoraImport) continue;
 
     const nsMatch = /\*\s+as\s+([A-Za-z_$][A-Za-z0-9_$]*)/.exec(clause);
@@ -786,7 +798,202 @@ function inferPureSchemaImport(opts: InFileTransformOptions): string {
   if (opts.coreImport !== undefined && /[/\\]src[/\\]index\.ts$/.test(opts.coreImport)) {
     return opts.coreImport.replace(/[/\\]src[/\\]index\.ts$/, "/src/schema/index.ts");
   }
+  if (opts.coreImport !== undefined && /[/\\]dist[/\\]index\.js$/.test(opts.coreImport)) {
+    return opts.coreImport.replace(/[/\\]dist[/\\]index\.js$/, "/dist/schema/index.js");
+  }
   return "schemora/internal/schema";
+}
+
+function literalToTs(value: string | number | boolean | bigint): string {
+  if (typeof value === "bigint") return `${value}n`;
+  if (typeof value === "number" && !Number.isFinite(value)) return "number";
+  return JSON.stringify(value);
+}
+
+function isFiniteKeyNode(node: IRNode, side: "in" | "out", seen = new Set<IRNode>()): boolean {
+  switch (node.kind) {
+    case "literal":
+    case "enum":
+      return true;
+    case "optional":
+    case "readonly":
+    case "refine":
+    case "default":
+      return isFiniteKeyNode(node.inner, side, seen);
+    case "union":
+    case "xor":
+      return node.options.length > 0 && node.options.every((o) => isFiniteKeyNode(o, side, seen));
+    case "codec":
+      return isFiniteKeyNode(side === "in" ? node.wire : node.domain, side, seen);
+    case "transform":
+      return isFiniteKeyNode(side === "in" ? node.inner : node.output, side, seen);
+    case "lazy": {
+      if (seen.has(node)) return false;
+      const next = new Set(seen);
+      next.add(node);
+      return isFiniteKeyNode(node.getter().__ir, side, next);
+    }
+    default:
+      return false;
+  }
+}
+
+function isRecordKeySafe(node: IRNode, side: "in" | "out", seen = new Set<IRNode>()): boolean {
+  switch (node.kind) {
+    case "string":
+    case "number":
+    case "symbol":
+    case "never":
+      return true;
+    case "literal":
+      return typeof node.value === "string" || typeof node.value === "number";
+    case "enum":
+      return true;
+    case "optional":
+    case "readonly":
+    case "refine":
+      return isRecordKeySafe(node.inner, side, seen);
+    case "union":
+    case "xor":
+      return node.options.every((o) => isRecordKeySafe(o, side, seen));
+    case "codec":
+      if (side === "in" && node.builtin === "jsonString") return true;
+      return isRecordKeySafe(side === "in" ? node.wire : node.domain, side, seen);
+    case "transform":
+      return isRecordKeySafe(side === "in" ? node.inner : node.output, side, seen);
+    case "lazy": {
+      if (seen.has(node)) return false;
+      const next = new Set(seen);
+      next.add(node);
+      return isRecordKeySafe(node.getter().__ir, side, next);
+    }
+    default:
+      return false;
+  }
+}
+
+function irToTsType(node: IRNode, side: "in" | "out", seen = new Set<IRNode>()): string {
+  switch (node.kind) {
+    case "string":
+      return "string";
+    case "number":
+      return "number";
+    case "boolean":
+      return "boolean";
+    case "bigint":
+      return "bigint";
+    case "date":
+      return "Date";
+    case "blob":
+      return node.file ? "File" : "Blob";
+    case "uint8array":
+      return "Uint8Array";
+    case "symbol":
+      return "symbol";
+    case "null":
+      return "null";
+    case "undefined":
+      return "undefined";
+    case "unknown":
+    case "instanceof":
+    case "custom":
+      return "unknown";
+    case "conditional":
+      if (node.thenBranch !== undefined && node.elseBranch !== undefined) {
+        return `(${irToTsType(node.thenBranch, side, seen)} | ${irToTsType(node.elseBranch, side, seen)})`;
+      }
+      return "unknown";
+    case "never":
+      return "never";
+    case "literal":
+      return literalToTs(node.value);
+    case "enum":
+      return node.values.length === 0 ? "never" : `(${node.values.map(literalToTs).join(" | ")})`;
+    case "optional":
+    case "refine":
+      return irToTsType(node.inner, side, seen);
+    case "nullable":
+      return `(${irToTsType(node.inner, side, seen)} | null)`;
+    case "undefinable":
+      return `(${irToTsType(node.inner, side, seen)} | undefined)`;
+    case "default":
+      return side === "in"
+        ? `(${irToTsType(node.inner, side, seen)} | undefined)`
+        : irToTsType(node.inner, side, seen);
+    case "catch":
+      return side === "in" ? "unknown" : irToTsType(node.inner, side, seen);
+    case "readonly":
+      return side === "out"
+        ? `Readonly<${irToTsType(node.inner, side, seen)}>`
+        : irToTsType(node.inner, side, seen);
+    case "object": {
+      const members = node.props.map((p) => {
+        const hasDef = hasPropertyDefault(p.schema);
+        const opt = side === "in" ? p.optional || hasDef : p.optional && !hasDef;
+        return `${JSON.stringify(p.key)}${opt ? "?" : ""}: ${irToTsType(p.schema, side, seen)}`;
+      });
+      return `{ ${members.join("; ")} }`;
+    }
+    case "array":
+      return `(${irToTsType(node.item, side, seen)})[]`;
+    case "tuple": {
+      const items = node.items.map((it) => irToTsType(it, side, seen));
+      if (node.rest !== undefined) items.push(`...(${irToTsType(node.rest, side, seen)})[]`);
+      return `[${items.join(", ")}]`;
+    }
+    case "record": {
+      const safeKey = isRecordKeySafe(node.key, side, seen);
+      const k = safeKey ? irToTsType(node.key, side, seen) : "string";
+      const v = irToTsType(node.value, side, seen);
+      return safeKey && isFiniteKeyNode(node.key, side, seen)
+        ? `Partial<Record<${k}, ${v}>>`
+        : `Record<${k}, ${v}>`;
+    }
+    case "map":
+      return `Map<${irToTsType(node.key, side, seen)}, ${irToTsType(node.value, side, seen)}>`;
+    case "set":
+      return `Set<${irToTsType(node.item, side, seen)}>`;
+    case "union":
+    case "xor":
+      return node.options.length === 0
+        ? "never"
+        : `(${node.options.map((o) => irToTsType(o, side, seen)).join(" | ")})`;
+    case "intersection":
+      return `(${irToTsType(node.left, side, seen)} & ${irToTsType(node.right, side, seen)})`;
+    case "codec":
+      if (side === "in" && node.builtin !== undefined) {
+        switch (node.builtin) {
+          case "jsonString":
+            return "string";
+          case "stringBool":
+            return "(string | boolean)";
+          case "coerceInt":
+          case "coerceNumber":
+            return "(number | string)";
+          case "coerceBigInt":
+            return "(bigint | number | string)";
+          case "coerceBoolean":
+            return "(boolean | string | number)";
+          case "coerceDate":
+            return "(Date | string | number)";
+          case "coerceString":
+            return "(string | number | boolean | bigint)";
+        }
+      }
+      return side === "in"
+        ? irToTsType(node.wire, "in", seen)
+        : irToTsType(node.domain, "out", seen);
+    case "transform":
+      return side === "in"
+        ? irToTsType(node.inner, "in", seen)
+        : irToTsType(node.output, "out", seen);
+    case "lazy": {
+      if (seen.has(node)) return "unknown";
+      const next = new Set(seen);
+      next.add(node);
+      return irToTsType(node.getter().__ir, side, next);
+    }
+  }
 }
 
 function reportDiagnostic(
@@ -815,14 +1022,14 @@ export async function transformInFileCompile(
 ): Promise<InFileTransformResult | null> {
   if (!mayContainCompileCall(source)) return null;
 
+  const absFile = path.resolve(filePath);
+  const sourceDir = path.dirname(absFile);
   const { imports, writes } = moduleFacts(source);
-  const bindings = detectCompileBindings(imports, opts.coreImport);
+  const bindings = detectCompileBindings(imports, sourceDir, opts.coreImport);
   const calls = findCompileCalls(source, bindings);
   if (calls.length === 0) return null;
 
   const diagnostics: AotDiagnostic[] = [];
-  const absFile = path.resolve(filePath);
-  const sourceDir = path.dirname(absFile);
   const isTs = filePath.endsWith(".ts") || filePath.endsWith(".tsx") || filePath.endsWith(".mts");
   const watched = new Set<string>();
   const tsPaths = await loadTsConfigPaths(sourceDir, watched);
@@ -938,9 +1145,11 @@ export async function transformInFileCompile(
   const intrinsics = [
     "Array",
     "BigInt",
+    "Blob",
     "Boolean",
     "Date",
     "Error",
+    "File",
     "Infinity",
     "JSON",
     "Map",
@@ -954,6 +1163,7 @@ export async function transformInFileCompile(
     "String",
     "Symbol",
     "TypeError",
+    "Uint8Array",
     "undefined",
   ].filter((name) => names.has(name));
   const replacements: TextEdit[] = [];
@@ -990,6 +1200,8 @@ export async function transformInFileCompile(
     usedNames.add(uniqueName);
 
     const options = evalRes.opts;
+    const outTypeExpr = isTs ? irToTsType(maybeSchema.__ir, "out") : "unknown";
+    const inTypeExpr = isTs ? irToTsType(maybeSchema.__ir, "in") : "unknown";
     const frag = emitSchemaFragments(maybeSchema, {
       name: uniqueName,
       scopePrefix: `__schemora_${uniqueName}_`,
@@ -999,6 +1211,8 @@ export async function transformInFileCompile(
       ...(opts.maxDepth !== undefined ? { maxDepth: opts.maxDepth } : {}),
       ...(opts.rejectReDoS !== undefined ? { rejectReDoS: opts.rejectReDoS } : {}),
       tsTypes: isTs,
+      outTypeExpr,
+      inTypeExpr,
       exportFns: false,
     });
 
@@ -1009,8 +1223,14 @@ export async function transformInFileCompile(
     const helpers = new Set(frag.usedHelpers);
     if (frag.fnNames.bindDeps !== undefined) usedHelpers.add("extractDeps");
     if (frag.fnNames.decode !== undefined) helpers.add("makeStandard");
-    const fields: string[] = ['mode: "aot"'];
-    if (frag.fnNames.is !== undefined) fields.push(`is: ${frag.fnNames.is}`);
+    const fields: string[] = [isTs ? 'mode: "aot" as const' : 'mode: "aot"'];
+    if (frag.fnNames.is !== undefined) {
+      fields.push(
+        isTs
+          ? `is: ${frag.fnNames.is} as (value: unknown) => value is ${outTypeExpr}`
+          : `is: ${frag.fnNames.is}`,
+      );
+    }
     if (frag.fnNames.decode !== undefined) fields.push(`decode: ${frag.fnNames.decode}`);
     if (frag.fnNames.parse !== undefined) fields.push(`parse: ${frag.fnNames.parse}`);
     if (selectedMethods(options).has("encode"))
@@ -1019,6 +1239,7 @@ export async function transformInFileCompile(
     if (frag.fnNames.validateStringify !== undefined) {
       fields.push(`validateStringify: ${frag.fnNames.validateStringify}`);
     }
+    const stdTypeArgs = isTs ? `<${inTypeExpr}, ${outTypeExpr}>` : "";
     if (options?.jsonSchema && frag.fnNames.decode !== undefined) {
       // Pre-compute static JSON Schemas at build time — ZERO runtime toJsonSchema cost!
       const json = (side: "domain" | "wire", target: "draft-2020-12" | "llm-strict") => {
@@ -1032,10 +1253,10 @@ export async function transformInFileCompile(
       const domDraft = json("domain", "draft-2020-12");
       const domLlm = json("domain", "llm-strict");
       fields.push(
-        `"~standard": { ..._makeStandard(${frag.fnNames.decode}), jsonSchema: { input: (o${isTs ? ": { readonly target: string }" : ""}) => (_jsonTarget(o.target) === "llm-strict" ? ${wireLlm} : ${wireDraft}), output: (o${isTs ? ": { readonly target: string }" : ""}) => (_jsonTarget(o.target) === "llm-strict" ? ${domLlm} : ${domDraft}) } }`,
+        `"~standard": { ..._makeStandard${stdTypeArgs}(${frag.fnNames.decode}), jsonSchema: { input: (o${isTs ? ": { readonly target: string }" : ""}) => (_jsonTarget(o.target) === "llm-strict" ? ${wireLlm} : ${wireDraft}), output: (o${isTs ? ": { readonly target: string }" : ""}) => (_jsonTarget(o.target) === "llm-strict" ? ${domLlm} : ${domDraft}) } }`,
       );
     } else if (frag.fnNames.decode !== undefined) {
-      fields.push(`"~standard": _makeStandard(${frag.fnNames.decode})`);
+      fields.push(`"~standard": _makeStandard${stdTypeArgs}(${frag.fnNames.decode})`);
     }
     const valueExpr = `({ ${fields.join(", ")} })`;
 

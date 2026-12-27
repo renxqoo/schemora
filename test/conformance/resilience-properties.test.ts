@@ -195,13 +195,13 @@ test("form defaults explain constraints and never display internal patterns", as
       const r = Form.decode(input);
       expect((mod.decodeForm as Run)(input)).toEqual(r);
       if (r.ok) throw Error("expected invalid");
-      expect(formatIssues(r.issues, "zh-CN")).toEqual([
-        "email 请输入有效的邮箱地址",
-        "name 至少需要 3 个字符",
-        "count 请输入整数",
-        "age 请输入整数",
-        "sku 格式不正确",
-        "qty 不能小于 2",
+      expect(formatIssues(r.issues)).toEqual([
+        "email must be a valid email address",
+        "name must contain at least 3 characters",
+        "count must be an integer",
+        "age must be an integer",
+        "sku has an invalid format",
+        "qty must be at least 2",
       ]);
       expect(formatIssues(r.issues).join(" ")).not.toMatch(/sku-|\\d|custom validation|>=/);
     }
@@ -360,16 +360,6 @@ test("all coercions identify the expected value without exposing codec names", a
         "big must be an integer",
         "number must be a number",
         "json must be valid JSON",
-      ]);
-      expect(formatIssues(r.issues, "zh-CN")).toEqual([
-        "boolean 请输入布尔值",
-        "date 请输入日期",
-        "text 请输入文本",
-        "flag 请输入布尔值",
-        "int 请输入整数",
-        "big 请输入整数",
-        "number 请输入数字",
-        "json 请输入有效的 JSON",
       ]);
     }
   } finally {

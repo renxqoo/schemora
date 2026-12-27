@@ -102,6 +102,8 @@ export function classifyRootTags(node: IRNode, side: "wire" | "domain", depth = 
       return [];
     case "map":
     case "set":
+    case "blob":
+    case "uint8array":
     case "instanceof":
     case "intersection":
     case "unknown":

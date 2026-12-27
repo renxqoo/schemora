@@ -429,7 +429,7 @@ describe("Production Features Conformance (Ref === Compiled AOT)", () => {
     if (!errRes.ok) expect(errRes.issues[0]?.message).toBe("db timeout");
   });
 
-  test("error formatting & i18n (en, zh-CN, custom catalog, flattenIssues, treeifyIssues)", () => {
+  test("error formatting (default en, custom formatter/map, flattenIssues, treeifyIssues)", () => {
     const res = AOT.decodeNestedEncodeError({
       orderId: "not-a-uuid",
       createdAt: "bad-date",
@@ -439,11 +439,9 @@ describe("Production Features Conformance (Ref === Compiled AOT)", () => {
     expect(res.ok).toBe(false);
     if (res.ok) return;
 
-    const enLines = formatIssues(res.issues, "en");
-    const zhLines = formatIssues(res.issues, "zh-CN");
+    const enLines = formatIssues(res.issues);
     expect(enLines.length).toBeGreaterThan(0);
-    expect(zhLines.length).toBe(enLines.length);
-    expect(zhLines).toContain("orderId 请输入有效的 UUID");
+    expect(enLines).toContain("orderId must be a valid uuid");
 
     const customMsg = formatIssue(
       { path: ["age"], code: "too_small", expected: ">= 18" },
@@ -451,10 +449,39 @@ describe("Production Features Conformance (Ref === Compiled AOT)", () => {
     );
     expect(customMsg).toBe("Min failed: >= 18");
 
-    const flat = flattenIssues(res.issues, "en");
+    // Partial map honors explicit inline issue.message; function formatter has full control
+    expect(
+      formatIssue(
+        { path: ["age"], code: "too_small", expected: ">= 18", message: "Must be adult" },
+        { too_small: (i) => `Min failed: ${i.expected}` },
+      ),
+    ).toBe("Must be adult");
+    expect(
+      formatIssue(
+        { path: ["age"], code: "too_small", expected: ">= 18", message: "Must be adult" },
+        (i) => `[${i.code}] ${i.message ?? i.expected ?? ""}`,
+      ),
+    ).toBe("[too_small] Must be adult");
+    // Unmapped code falls back to default English, and inherited properties are ignored
+    expect(
+      formatIssue({ path: ["age"], code: "missing_key" }, { too_small: () => "too small" }),
+    ).toBe("is required");
+    const nullProtoFmt = Object.assign(
+      Object.create(null) as Record<string, (i: { expected?: string }) => string>,
+      {
+        too_small: (i: { expected?: string }) => `Custom ${i.expected ?? ""}`,
+      },
+    );
+    expect(formatIssue({ path: ["age"], code: "too_small", expected: ">= 1" }, nullProtoFmt)).toBe(
+      "Custom >= 1",
+    );
+    const inheritedFmt = Object.create({ missing_key: () => "inherited" }) as Record<string, never>;
+    expect(formatIssue({ path: ["age"], code: "missing_key" }, inheritedFmt)).toBe("is required");
+
+    const flat = flattenIssues(res.issues);
     expect(flat.fieldErrors.orderId?.length).toBeGreaterThan(0);
 
-    const tree = treeifyIssues(res.issues, "en");
+    const tree = treeifyIssues(res.issues);
     expect(tree.properties?.orderId?.errors.length).toBeGreaterThan(0);
     expect(tree.properties?.meta?.properties?.ledgerId?.errors.length).toBeGreaterThan(0);
     expect(tree.properties?.items?.items?.[0]?.properties?.sku?.errors.length).toBeGreaterThan(0);
@@ -570,9 +597,12 @@ describe("Production Features Conformance (Ref === Compiled AOT)", () => {
     expect(typeof distCore.s).toBe("object");
     expect(typeof distRuntime.validateIpv6).toBe("function");
     expect(typeof distRuntime.extractDeps).toBe("function");
+    expect(distRuntime.formatIssueFallback).toBeUndefined();
     expect(typeof distCompiler.emitSchemaModule).toBe("function");
     expect(typeof distCompiler.analyzeSchema).toBe("function");
     expect(typeof distErrors.formatIssues).toBe("function");
+    expect(distErrors.ZH_CN_LOCALE).toBeUndefined();
+    expect(distErrors.EN_LOCALE).toBeUndefined();
     expect(typeof distAsync.asyncSchema).toBe("function");
     expect(typeof distUnplugin.schemoraVitePlugin).toBe("function");
   });

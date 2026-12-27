@@ -622,7 +622,7 @@ export const PureOrder = s.compile(s.object({ id: s.uuid(), amount: s.int({ min:
     expect(ProdAOT.isBoundedProps(withSym)).toBe(refIs(BoundedPropsSchema, withSym));
   });
 
-  test("ArkType-style human-readable error summaries & bracket paths (en & zh-CN)", () => {
+  test("ArkType-style human-readable error summaries & bracket paths", () => {
     expect(formatPath(["items", 1, "unitPrice"])).toBe("items[1].unitPrice");
     expect(formatPath(["weird key", 0, "x"])).toBe('["weird key"][0].x');
 
@@ -635,12 +635,9 @@ export const PureOrder = s.compile(s.object({ id: s.uuid(), amount: s.int({ min:
     expect(bad.ok).toBe(false);
     if (bad.ok) return;
 
-    const enSummary = summarizeIssues(bad.issues, "en");
-    const zhSummary = summarizeIssues(bad.issues, "zh-CN");
-    expect(enSummary).toContain("items[0].sku");
-    expect(enSummary).toContain("orderId");
-    expect(enSummary).toContain("• ");
-    expect(zhSummary).toContain("items[0].sku");
-    expect(zhSummary).toContain("• ");
+    const summary = summarizeIssues(bad.issues);
+    expect(summary).toContain("items[0].sku");
+    expect(summary).toContain("orderId");
+    expect(summary).toContain("• ");
   });
 });

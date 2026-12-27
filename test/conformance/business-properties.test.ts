@@ -179,9 +179,7 @@ test("a custom field message covers both malformed wire input and decoded bounds
         const r = Order.decode(input);
         expect(r.ok).toBe(false);
         expect((mod.decodeOrder as Run)(input)).toEqual(r);
-        if (!r.ok)
-          for (const locale of ["en", "zh-CN"] as const)
-            expect(formatIssues(r.issues, locale)).toEqual([field + " " + message]);
+        if (!r.ok) expect(formatIssues(r.issues)).toEqual([field + " " + message]);
       }
     }
   } finally {

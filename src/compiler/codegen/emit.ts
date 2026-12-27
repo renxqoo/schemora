@@ -119,12 +119,14 @@ type HelperName =
   | "shareUnchanged"
   | "hasOwn"
   | "describeType"
+  | "matchesMime"
   | "ValidationError"
   | "validateIsoCalendarDate"
   | "validateIsoDateTime"
   | "validateIsoTime"
   | "validateIpv6"
   | "validateEmailDomain"
+  | "validateHttpUrl"
   | "matchTemplate"
   | "isStringBoolWire"
   | "decodeStringBool"
@@ -196,6 +198,7 @@ class CodeBuilder {
   private readonly strResidualCache = new Map<string, string>();
   private readonly ownCheckCache = new Map<string, string>();
   private readonly tagSetCache = new Map<string, string>();
+  private readonly mimeListCache = new Map<string, string>();
   readonly helperFns: string[] = [];
   readonly usedHelpers = new Set<string>();
   readonly usedFormats = new Set<string>();
@@ -263,6 +266,12 @@ class CodeBuilder {
       case "date":
         key = `DT:${node.min ?? ""}:${node.max ?? ""}`;
         break;
+      case "blob":
+        key = `BL:${node.file ? 1 : 0}:${node.minSize ?? ""}:${node.maxSize ?? ""}:${node.mime ? JSON.stringify(node.mime) : ""}`;
+        break;
+      case "uint8array":
+        key = `U8:${node.min ?? ""}:${node.max ?? ""}`;
+        break;
       case "symbol":
         key = "SY";
         break;
@@ -316,7 +325,7 @@ class CodeBuilder {
         key = `T[${node.items.map((it) => this.nodeKey(it)).join(",")}|${node.rest ? this.nodeKey(node.rest) : ""}]`;
         break;
       case "record":
-        key = `R:${node.minProps ?? ""}:${node.maxProps ?? ""}<${this.nodeKey(node.key)},${this.nodeKey(node.value)}>`;
+        key = `R:${node.plainObject ? 1 : 0}:${node.minProps ?? ""}:${node.maxProps ?? ""}<${this.nodeKey(node.key)},${this.nodeKey(node.value)}>`;
         break;
       case "map":
         key = `M:${node.min ?? ""}:${node.max ?? ""}<${this.nodeKey(node.key)},${this.nodeKey(node.value)}>`;
@@ -576,6 +585,19 @@ class CodeBuilder {
     return id;
   }
 
+  private mimeListConst(mime: readonly string[]): string {
+    const cacheKey = JSON.stringify(mime);
+    const cached = this.mimeListCache.get(cacheKey);
+    if (cached !== undefined) return cached;
+    const id = this.fnName("mime");
+    this.mimeListCache.set(cacheKey, id);
+    const decl = this.tsTypes
+      ? `const ${id}: readonly string[] = ${cacheKey};`
+      : `const ${id} = ${cacheKey};`;
+    this.helperFns.push(decl);
+    return id;
+  }
+
   private emitObjectHeaderCheck(expr: string, failStmt: string): string {
     return `if (typeof ${expr} !== "object" || ${expr} === null || Array.isArray(${expr})) ${failStmt}`;
   }
@@ -588,6 +610,7 @@ class CodeBuilder {
     else if (fmt === "iso-time") conds.push(`!${this.useHelper("validateIsoTime")}(${expr})`);
     else if (fmt === "ipv6") conds.push(`!${this.useHelper("validateIpv6")}(${expr})`);
     else if (fmt === "email") conds.push(`!${this.useHelper("validateEmailDomain")}(${expr})`);
+    else if (fmt === "url") conds.push(`!${this.useHelper("validateHttpUrl")}(${expr})`);
     return conds;
   }
 
@@ -665,6 +688,30 @@ class CodeBuilder {
         if (node.min !== undefined) conds.push(`${msVar} < ${node.min}`);
         if (node.max !== undefined) conds.push(`${msVar} > ${node.max}`);
         out.push(`${ind}if (${conds.join(" || ")}) ${failStmt}`);
+        return;
+      }
+      case "blob": {
+        const ctor = node.file ? "File" : "Blob";
+        out.push(
+          `${ind}if (typeof ${ctor} !== "function" || !(${expr} instanceof ${ctor})) ${failStmt}`,
+        );
+        const conds: string[] = [];
+        if (node.minSize !== undefined) conds.push(`${expr}.size < ${node.minSize}`);
+        if (node.maxSize !== undefined) conds.push(`${expr}.size > ${node.maxSize}`);
+        if (conds.length > 0) out.push(`${ind}if (${conds.join(" || ")}) ${failStmt}`);
+        if (node.mime !== undefined) {
+          const mm = this.useHelper("matchesMime");
+          const mimeConst = this.mimeListConst(node.mime);
+          out.push(`${ind}if (!${mm}(${expr}.type, ${mimeConst})) ${failStmt}`);
+        }
+        return;
+      }
+      case "uint8array": {
+        out.push(`${ind}if (!(${expr} instanceof Uint8Array)) ${failStmt}`);
+        const conds: string[] = [];
+        if (node.min !== undefined) conds.push(`${expr}.byteLength < ${node.min}`);
+        if (node.max !== undefined) conds.push(`${expr}.byteLength > ${node.max}`);
+        if (conds.length > 0) out.push(`${ind}if (${conds.join(" || ")}) ${failStmt}`);
         return;
       }
       case "symbol":
@@ -764,6 +811,13 @@ class CodeBuilder {
         out.push(
           `${ind}if (typeof ${expr} !== "object" || ${expr} === null || Array.isArray(${expr})) ${failStmt}`,
         );
+        if (node.plainObject) {
+          const pVar = this.v("_rp");
+          out.push(
+            `${ind}const ${pVar}${this.tsTypes ? ": unknown" : ""} = Object.getPrototypeOf(${expr});`,
+          );
+          out.push(`${ind}if (${pVar} !== Object.prototype && ${pVar} !== null) ${failStmt}`);
+        }
         const objVar = this.emitObjCast(expr, out, ind, "_rec");
         const keysVar = this.v("_ks");
         const iVar = this.v("_i");
@@ -853,7 +907,13 @@ class CodeBuilder {
       }
       case "intersection": {
         this.emitIsCheck(node.left, expr, out, ind, inLazy, false, failStmt);
-        this.emitIsCheck(node.right, expr, out, ind, inLazy, false, failStmt);
+        if (this.tsTypes) {
+          const rx = this.v("_ir");
+          out.push(`${ind}const ${rx}: unknown = ${expr};`);
+          this.emitIsCheck(node.right, rx, out, ind, inLazy, false, failStmt);
+        } else {
+          this.emitIsCheck(node.right, expr, out, ind, inLazy, false, failStmt);
+        }
         return;
       }
       case "refine": {
@@ -1856,7 +1916,12 @@ class CodeBuilder {
       }
       case "intersection": {
         const dl = this.emitDecodeNode(node.left, expr, out, ind, inLazy);
-        const dr = this.emitDecodeNode(node.right, expr, out, ind, inLazy);
+        let rExpr = expr;
+        if (this.tsTypes) {
+          rExpr = this.v("_ir");
+          out.push(`${ind}const ${rExpr}: unknown = ${expr};`);
+        }
+        const dr = this.emitDecodeNode(node.right, rExpr, out, ind, inLazy);
         const mVar = this.v("_ix");
         out.push(`${ind}const ${mVar} = ${this.useHelper("mergeIntersect")}(${dl}, ${dr});`);
         out.push(`${ind}if (!${mVar}.ok) return _FAIL;`);
@@ -2010,6 +2075,13 @@ class CodeBuilder {
         out.push(
           `${ind}if (typeof ${expr} !== "object" || ${expr} === null || Array.isArray(${expr})) return _FAIL;`,
         );
+        if (node.plainObject) {
+          const pVar = this.v("_rp");
+          out.push(
+            `${ind}const ${pVar}${this.tsTypes ? ": unknown" : ""} = Object.getPrototypeOf(${expr});`,
+          );
+          out.push(`${ind}if (${pVar} !== Object.prototype && ${pVar} !== null) return _FAIL;`);
+        }
         const objVar = this.emitObjCast(expr, out, ind, "_rec");
         const recOut = this.v("_ro");
         const keysVar = this.v("_ks");
@@ -3316,6 +3388,56 @@ class CodeBuilder {
         }
         return;
       }
+      case "blob": {
+        const ctor = node.file ? "File" : "Blob";
+        out.push(
+          `${ind}if (typeof ${ctor} !== "function" || !(${expr} instanceof ${ctor})) { issues.push({ path: [...path], code: "invalid_type", expected: ${JSON.stringify(ctor)}, received: ${desc}(${expr})${mf} }); return false; }`,
+        );
+        if (node.minSize !== undefined || node.maxSize !== undefined || node.mime !== undefined) {
+          const okVar = this.v("_ok");
+          out.push(`${ind}let ${okVar} = true;`);
+          if (node.minSize !== undefined) {
+            out.push(
+              `${ind}if (${expr}.size < ${node.minSize}) { issues.push({ path: [...path], code: "too_small", expected: ${JSON.stringify(`>= ${node.minSize} bytes`)}${mf} }); ${okVar} = false; }`,
+            );
+          }
+          if (node.maxSize !== undefined) {
+            out.push(
+              `${ind}if (${expr}.size > ${node.maxSize}) { issues.push({ path: [...path], code: "too_big", expected: ${JSON.stringify(`<= ${node.maxSize} bytes`)}${mf} }); ${okVar} = false; }`,
+            );
+          }
+          if (node.mime !== undefined) {
+            const mm = this.useHelper("matchesMime");
+            const mimeConst = this.mimeListConst(node.mime);
+            out.push(
+              `${ind}if (!${mm}(${expr}.type, ${mimeConst})) { issues.push({ path: [...path], code: "custom", expected: ${JSON.stringify(`mime: ${node.mime.join(", ")}`)}${mf} }); ${okVar} = false; }`,
+            );
+          }
+          out.push(`${ind}if (!${okVar}) return false;`);
+        }
+        return;
+      }
+      case "uint8array": {
+        out.push(
+          `${ind}if (!(${expr} instanceof Uint8Array)) { issues.push({ path: [...path], code: "invalid_type", expected: "Uint8Array", received: ${desc}(${expr})${mf} }); return false; }`,
+        );
+        if (node.min !== undefined || node.max !== undefined) {
+          const okVar = this.v("_ok");
+          out.push(`${ind}let ${okVar} = true;`);
+          if (node.min !== undefined) {
+            out.push(
+              `${ind}if (${expr}.byteLength < ${node.min}) { issues.push({ path: [...path], code: "too_small", expected: ${JSON.stringify(`>= ${node.min} bytes`)}${mf} }); ${okVar} = false; }`,
+            );
+          }
+          if (node.max !== undefined) {
+            out.push(
+              `${ind}if (${expr}.byteLength > ${node.max}) { issues.push({ path: [...path], code: "too_big", expected: ${JSON.stringify(`<= ${node.max} bytes`)}${mf} }); ${okVar} = false; }`,
+            );
+          }
+          out.push(`${ind}if (!${okVar}) return false;`);
+        }
+        return;
+      }
       case "symbol":
         out.push(
           `${ind}if (typeof ${expr} !== "symbol") { issues.push({ path: [...path], code: "invalid_type", expected: "symbol", received: ${desc}(${expr})${mf} }); return false; }`,
@@ -3493,6 +3615,15 @@ class CodeBuilder {
         out.push(
           `${ind}if (typeof ${expr} !== "object" || ${expr} === null || Array.isArray(${expr})) { issues.push({ path: [...path], code: "invalid_type", expected: "object", received: ${desc}(${expr})${mf} }); return false; }`,
         );
+        if (node.plainObject) {
+          const pVar = this.v("_rp");
+          out.push(
+            `${ind}const ${pVar}${this.tsTypes ? ": unknown" : ""} = Object.getPrototypeOf(${expr});`,
+          );
+          out.push(
+            `${ind}if (${pVar} !== Object.prototype && ${pVar} !== null) { issues.push({ path: [...path], code: "invalid_type", expected: "object", received: ${desc}(${expr})${mf} }); return false; }`,
+          );
+        }
         const objVar = this.emitObjCast(expr, out, ind, "_rec");
         const okVar = this.v("_ok");
         const ks = this.v("_ks");
@@ -4093,7 +4224,12 @@ class CodeBuilder {
       }
       case "intersection": {
         const el = this.emitEncodeNode(node.left, expr, out, ind, inLazy);
-        const er = this.emitEncodeNode(node.right, expr, out, ind, inLazy);
+        let rExpr = expr;
+        if (this.tsTypes) {
+          rExpr = this.v("_ir");
+          out.push(`${ind}const ${rExpr}: unknown = ${expr};`);
+        }
+        const er = this.emitEncodeNode(node.right, rExpr, out, ind, inLazy);
         const mVar = this.v("_ix");
         out.push(`${ind}const ${mVar} = ${this.useHelper("mergeIntersect")}(${el}, ${er});`);
         out.push(`${ind}if (!${mVar}.ok) return _FAIL;`);
@@ -4254,6 +4390,14 @@ class CodeBuilder {
         return '""';
       case "date":
         return `'"' + (${this.tsTypes ? `(${expr} as Date)` : expr}).toISOString() + '"'`;
+      case "blob":
+        out.push(`${ind}throw new TypeError("Cannot JSON-stringify File/Blob without a codec");`);
+        return '""';
+      case "uint8array":
+        out.push(
+          `${ind}throw new TypeError("Cannot JSON-stringify bare Uint8Array without a codec");`,
+        );
+        return '""';
       case "symbol":
         return '"null"';
       case "unknown":
@@ -4839,8 +4983,14 @@ export function emitSchemaFragments(schema: AnySchema, opts: EmitOptions): Schem
         : `: { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly issues: readonly ${ISSUE_TYPE}[] }`
       : "";
     if (!distinctEncodeCold && emittedDecode !== undefined) {
+      const needsReadonlyCast =
+        b.tsTypes &&
+        b.inTypeExpr !== "unknown" &&
+        b.outTypeExpr !== b.inTypeExpr &&
+        walkNodes(analyzed.root, (n) => n.kind === "readonly", analyzed.lazyDefs);
+      const cast = needsReadonlyCast ? ` as _Result<${b.inTypeExpr}>` : "";
       rootBodies.push(
-        `${exp}function ${encodeFnName}(${encParam})${encRet} { return ${emittedDecode}(v); }`,
+        `${exp}function ${encodeFnName}(${encParam})${encRet} { return ${emittedDecode}(v)${cast}; }`,
       );
     } else {
       const encRoot = b.sym("enc_root");

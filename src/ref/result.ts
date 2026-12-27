@@ -67,7 +67,7 @@ function englishFormat(expected = ""): string {
     return `must ${match[1] === "startsWith" ? "start with" : match[1] === "endsWith" ? "end with" : "include"} ${match[2]}`;
   return "must be a valid " + (expected || "value");
 }
-export const EN_LOCALE: Readonly<Record<IssueCode, (issue: Issue) => string>> = {
+const DEFAULT_MESSAGES: Readonly<Record<IssueCode, (issue: Issue) => string>> = {
   invalid_type: (i) =>
     `must be ${i.expected ?? "a valid type"} (received ${i.received ?? "an invalid value"})`,
   invalid_literal: (i) => `must equal ${i.expected ?? "the required value"}`,
@@ -100,13 +100,17 @@ export const EN_LOCALE: Readonly<Record<IssueCode, (issue: Issue) => string>> = 
               ? "must be a boolean"
               : e === "jsonString"
                 ? "must be valid JSON"
-                : "is invalid"),
+                : e?.startsWith("mime:")
+                  ? "must have MIME type " + e.slice(5).trim()
+                  : "is invalid"),
   not_encodable: (i) => i.message ?? "cannot be encoded",
 };
 
 export function formatIssueFallback(issue: Issue): string {
   if (issue.message !== undefined && issue.message.length > 0) return issue.message;
-  return EN_LOCALE[issue.code](issue);
+  return Object.hasOwn(DEFAULT_MESSAGES, issue.code)
+    ? DEFAULT_MESSAGES[issue.code](issue)
+    : String(issue.code);
 }
 
 export class ValidationError extends Error {

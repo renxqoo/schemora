@@ -1,5 +1,7 @@
 import {
   s,
+  flattenIssues,
+  formatIssue,
   fromJsonSchema,
   type StandardSchemaV1,
   type InferIn,
@@ -101,7 +103,20 @@ export function invalidPrograms() {
   });
   // @ts-expect-error selected decode excludes parse
   void data.parse;
+  // @ts-expect-error built-in locale strings are removed
+  flattenIssues([], "zh-CN");
+  // @ts-expect-error built-in locale strings are removed
+  formatIssue({ path: [], code: "custom" }, "en");
 }
+if (
+  formatIssue(
+    { path: ["a"], code: "missing_key" },
+    { missing_key: () => "missing", too_small: undefined },
+  ) !== "missing" ||
+  formatIssue({ path: ["a"], code: "missing_key" }, (issue) => issue.code) !== "missing_key" ||
+  flattenIssues([]).formErrors.length !== 0
+)
+  throw Error("error formatting");
 
 const check = s.compile(s.codec.intString(), { methods: ["is"] });
 const executable: boolean = check.mode === "ref" || check.mode === "aot";
@@ -136,6 +151,18 @@ const patch = s
   .partial();
 const change: InferIn<typeof patch> = { maybe: undefined };
 if (!patch.decode(change).ok) throw Error("partial lost explicit undefined");
+
+const upload = s.object({
+  file: s.file({ minSize: 1, maxSize: 1024, mime: ["image/png", "image/*"] }),
+  blob: s.blob({ maxSize: 1024 }),
+  bytes: s.uint8Array({ length: 4 }),
+});
+const uploadOut: { file: File; blob: Blob; bytes: Uint8Array } = upload.parse({
+  file: new File([new Uint8Array([1])], "a.png", { type: "image/png" }),
+  blob: new Blob(["ok"]),
+  bytes: new Uint8Array([1, 2, 3, 4]),
+});
+if (uploadOut.bytes.byteLength !== 4) throw Error("upload parse");
 export function invalidPatches() {
   // @ts-expect-error removing count's defaults restores the integer wire type
   const _bad: InferIn<typeof patch> = { count: undefined };

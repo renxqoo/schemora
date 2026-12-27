@@ -2365,13 +2365,15 @@ function _NullishDateSymbolJson_is_5(v: unknown, _depth = 0): boolean {
 
 function _NullishDateSymbolJson_is_6(v: unknown, _depth = 0): boolean {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
-  const _rec12 = v as _Obj;
-  const _ks13 = Object.keys(_rec12);
-  for (let _i14 = 0; _i14 < _ks13.length; _i14++) {
-    const _k15 = _ks13[_i14]!;
-    if (typeof _k15 !== "string") return false;
-    const _rv16 = _rec12[_k15];
-    if (!_NullishDateSymbolJson_is_lazy_JsonValue(_rv16, _depth + 1)) return false;
+  const _rp12: unknown = Object.getPrototypeOf(v);
+  if (_rp12 !== Object.prototype && _rp12 !== null) return false;
+  const _rec13 = v as _Obj;
+  const _ks14 = Object.keys(_rec13);
+  for (let _i15 = 0; _i15 < _ks14.length; _i15++) {
+    const _k16 = _ks14[_i15]!;
+    if (typeof _k16 !== "string") return false;
+    const _rv17 = _rec13[_k16];
+    if (!_NullishDateSymbolJson_is_lazy_JsonValue(_rv17, _depth + 1)) return false;
   }
   return true;
 }
@@ -2412,16 +2414,16 @@ function _NullishDateSymbolJson_dec_7(v: unknown, _depth = 0): unknown {
 
 function _NullishDateSymbolJson_dec_8(v: unknown, _depth = 0): unknown {
   if (!Array.isArray(v)) return _FAIL;
-  const _len27 = v.length;
-  const _arr26 = new Array<unknown>(_len27);
-  for (let _i28 = 0; _i28 < _len27; _i28++) {
-    const _it29: unknown = v[_i28];
-    const _lz30 = _NullishDateSymbolJson_dec_lazy_JsonValue(_it29, _depth + 1);
-    if (_lz30 === _FAIL) return _FAIL;
-    _arr26[_i28] = _lz30;
+  const _len28 = v.length;
+  const _arr27 = new Array<unknown>(_len28);
+  for (let _i29 = 0; _i29 < _len28; _i29++) {
+    const _it30: unknown = v[_i29];
+    const _lz31 = _NullishDateSymbolJson_dec_lazy_JsonValue(_it30, _depth + 1);
+    if (_lz31 === _FAIL) return _FAIL;
+    _arr27[_i29] = _lz31;
   }
-  const _shared31 = _shareUnchanged(v, _arr26);
-  return _shared31;
+  const _shared32 = _shareUnchanged(v, _arr27);
+  return _shared32;
 }
 
 function _NullishDateSymbolJson_dec_9(v: unknown, _depth = 0): unknown {
@@ -2441,47 +2443,49 @@ function _NullishDateSymbolJson_dec_11(v: unknown, _depth = 0): unknown {
 
 function _NullishDateSymbolJson_dec_12(v: unknown, _depth = 0): unknown {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return _FAIL;
-  const _rec33 = v as _Obj;
-  const _ks35 = Object.keys(_rec33);
-  const _ro34: Record<string, unknown> = {};
-  for (let _i36 = 0; _i36 < _ks35.length; _i36++) {
-    const _k37 = _ks35[_i36]!;
-    if (typeof _k37 !== "string") return _FAIL;
-    const _rv38 = _rec33[_k37];
-    const _lz39 = _NullishDateSymbolJson_dec_lazy_JsonValue(_rv38, _depth + 1);
-    if (_lz39 === _FAIL) return _FAIL;
-    _setSafeProp(_ro34, String(_k37), _lz39);
+  const _rp34: unknown = Object.getPrototypeOf(v);
+  if (_rp34 !== Object.prototype && _rp34 !== null) return _FAIL;
+  const _rec35 = v as _Obj;
+  const _ks37 = Object.keys(_rec35);
+  const _ro36: Record<string, unknown> = {};
+  for (let _i38 = 0; _i38 < _ks37.length; _i38++) {
+    const _k39 = _ks37[_i38]!;
+    if (typeof _k39 !== "string") return _FAIL;
+    const _rv40 = _rec35[_k39];
+    const _lz41 = _NullishDateSymbolJson_dec_lazy_JsonValue(_rv40, _depth + 1);
+    if (_lz41 === _FAIL) return _FAIL;
+    _setSafeProp(_ro36, String(_k39), _lz41);
   }
-  return _ro34;
+  return _ro36;
 }
 
 function _NullishDateSymbolJson_dec_lazy_JsonValue(v: unknown, _depth = 0): unknown {
   if (_depth > 96) return _FAIL;
-  let _ur25: unknown = _FAIL;
+  let _ur26: unknown = _FAIL;
   if (v === null) {
-    _ur25 = _NullishDateSymbolJson_dec_7(v, _depth);
+    _ur26 = _NullishDateSymbolJson_dec_7(v, _depth);
   } else if (Array.isArray(v)) {
-    _ur25 = _NullishDateSymbolJson_dec_8(v, _depth);
+    _ur26 = _NullishDateSymbolJson_dec_8(v, _depth);
   } else {
     switch (typeof v) {
       case "string":
-        _ur25 = _NullishDateSymbolJson_dec_9(v, _depth);
+        _ur26 = _NullishDateSymbolJson_dec_9(v, _depth);
         break;
       case "number":
-        _ur25 = _NullishDateSymbolJson_dec_10(v, _depth);
+        _ur26 = _NullishDateSymbolJson_dec_10(v, _depth);
         break;
       case "boolean":
-        _ur25 = _NullishDateSymbolJson_dec_11(v, _depth);
+        _ur26 = _NullishDateSymbolJson_dec_11(v, _depth);
         break;
       case "object": {
-        const _uo32 = v as _Obj;
-        _ur25 = _NullishDateSymbolJson_dec_12(v, _depth);
+        const _uo33 = v as _Obj;
+        _ur26 = _NullishDateSymbolJson_dec_12(v, _depth);
         break;
       }
     }
   }
-  if (_ur25 === _FAIL) return _FAIL;
-  return _ur25;
+  if (_ur26 === _FAIL) return _FAIL;
+  return _ur26;
 }
 
 function _NullishDateSymbolJson_cold_13(
@@ -2501,12 +2505,12 @@ function _NullishDateSymbolJson_cold_13(
         });
         return false;
       }
-      let _ok45 = true;
+      let _ok47 = true;
       if (v.length < 1) {
         issues.push({ path: [...path], code: "too_small", expected: ">= 1 characters" });
-        _ok45 = false;
+        _ok47 = false;
       }
-      if (!_ok45) return false;
+      if (!_ok47) return false;
     }
   }
   return true;
@@ -2527,24 +2531,24 @@ function _NullishDateSymbolJson_cold_14(
     });
     return false;
   }
-  const _ms46 = v.getTime();
-  let _ok47 = true;
-  if (_ms46 < 1767225600000) {
+  const _ms48 = v.getTime();
+  let _ok49 = true;
+  if (_ms48 < 1767225600000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 2026-01-01T00:00:00.000Z" });
-    _ok47 = false;
+    _ok49 = false;
   }
-  if (_ms46 > 1798761600000) {
+  if (_ms48 > 1798761600000) {
     issues.push({ path: [...path], code: "too_big", expected: "<= 2027-01-01T00:00:00.000Z" });
-    _ok47 = false;
+    _ok49 = false;
   }
-  if (!_ok47) return false;
+  if (!_ok49) return false;
   return true;
 }
 
 function _NullishDateSymbolJson_is_15(v: unknown, _depth = 0): boolean {
   if (!(v instanceof Date)) return false;
-  const _ms48 = v.getTime();
-  if (Number.isNaN(_ms48) || _ms48 < 1767225600000 || _ms48 > 1798761600000) return false;
+  const _ms50 = v.getTime();
+  if (Number.isNaN(_ms50) || _ms50 < 1767225600000 || _ms50 > 1798761600000) return false;
   return true;
 }
 
@@ -2604,12 +2608,12 @@ function _NullishDateSymbolJson_cold_19(
     });
     return false;
   }
-  let _ok55 = true;
+  let _ok57 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok55 = false;
+    _ok57 = false;
   }
-  if (!_ok55) return false;
+  if (!_ok57) return false;
   return true;
 }
 
@@ -2664,14 +2668,14 @@ function _NullishDateSymbolJson_cold_22(
     });
     return false;
   }
-  let _ok65 = true;
-  for (let _i66 = 0; _i66 < v.length; _i66++) {
-    path.push(_i66);
-    if (!_NullishDateSymbolJson_cold_lazy_JsonValue(v[_i66], path, issues, _depth + 1))
-      _ok65 = false;
+  let _ok67 = true;
+  for (let _i68 = 0; _i68 < v.length; _i68++) {
+    path.push(_i68);
+    if (!_NullishDateSymbolJson_cold_lazy_JsonValue(v[_i68], path, issues, _depth + 1))
+      _ok67 = false;
     path.pop();
   }
-  if (!_ok65) return false;
+  if (!_ok67) return false;
   return true;
 }
 
@@ -2690,18 +2694,28 @@ function _NullishDateSymbolJson_cold_23(
     });
     return false;
   }
-  const _rec70 = v as _Obj;
-  let _ok71 = true;
-  const _ks72 = Object.keys(_rec70);
-  for (let _i = 0; _i < _ks72.length; _i++) {
-    const _k73 = _ks72[_i]!;
-    path.push(_k73);
-    if (!_NullishDateSymbolJson_cold_18(_k73, path, issues, _depth)) _ok71 = false;
-    if (!_NullishDateSymbolJson_cold_lazy_JsonValue(_rec70[_k73], path, issues, _depth + 1))
-      _ok71 = false;
+  const _rp72: unknown = Object.getPrototypeOf(v);
+  if (_rp72 !== Object.prototype && _rp72 !== null) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "object",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  const _rec73 = v as _Obj;
+  let _ok74 = true;
+  const _ks75 = Object.keys(_rec73);
+  for (let _i = 0; _i < _ks75.length; _i++) {
+    const _k76 = _ks75[_i]!;
+    path.push(_k76);
+    if (!_NullishDateSymbolJson_cold_18(_k76, path, issues, _depth)) _ok74 = false;
+    if (!_NullishDateSymbolJson_cold_lazy_JsonValue(_rec73[_k76], path, issues, _depth + 1))
+      _ok74 = false;
     path.pop();
   }
-  if (!_ok71) return false;
+  if (!_ok74) return false;
   return true;
 }
 
@@ -2715,106 +2729,106 @@ function _NullishDateSymbolJson_cold_lazy_JsonValue(
     issues.push({ path: [...path], code: "too_big", message: "max depth (96) exceeded" });
     return false;
   }
-  let _best50: _Issue[] | undefined;
-  let _bd51 = -1;
+  let _best52: _Issue[] | undefined;
+  let _bd53 = -1;
   {
-    const _bi52: _Issue[] = [];
-    if (_NullishDateSymbolJson_cold_18(v, path, _bi52, _depth)) return true;
-    let _md53 = 0;
-    for (let _j54 = 0; _j54 < _bi52.length; _j54++) {
-      if (_bi52[_j54]!.path.length > _md53) _md53 = _bi52[_j54]!.path.length;
+    const _bi54: _Issue[] = [];
+    if (_NullishDateSymbolJson_cold_18(v, path, _bi54, _depth)) return true;
+    let _md55 = 0;
+    for (let _j56 = 0; _j56 < _bi54.length; _j56++) {
+      if (_bi54[_j56]!.path.length > _md55) _md55 = _bi54[_j56]!.path.length;
     }
     if (
-      _best50 === undefined ||
-      _md53 > _bd51 ||
-      (_md53 === _bd51 && _bi52.length < _best50.length)
+      _best52 === undefined ||
+      _md55 > _bd53 ||
+      (_md55 === _bd53 && _bi54.length < _best52.length)
     ) {
-      _best50 = _bi52;
-      _bd51 = _md53;
+      _best52 = _bi54;
+      _bd53 = _md55;
     }
   }
   {
-    const _bi56: _Issue[] = [];
-    if (_NullishDateSymbolJson_cold_19(v, path, _bi56, _depth)) return true;
-    let _md57 = 0;
-    for (let _j58 = 0; _j58 < _bi56.length; _j58++) {
-      if (_bi56[_j58]!.path.length > _md57) _md57 = _bi56[_j58]!.path.length;
+    const _bi58: _Issue[] = [];
+    if (_NullishDateSymbolJson_cold_19(v, path, _bi58, _depth)) return true;
+    let _md59 = 0;
+    for (let _j60 = 0; _j60 < _bi58.length; _j60++) {
+      if (_bi58[_j60]!.path.length > _md59) _md59 = _bi58[_j60]!.path.length;
     }
     if (
-      _best50 === undefined ||
-      _md57 > _bd51 ||
-      (_md57 === _bd51 && _bi56.length < _best50.length)
+      _best52 === undefined ||
+      _md59 > _bd53 ||
+      (_md59 === _bd53 && _bi58.length < _best52.length)
     ) {
-      _best50 = _bi56;
-      _bd51 = _md57;
+      _best52 = _bi58;
+      _bd53 = _md59;
     }
   }
   {
-    const _bi59: _Issue[] = [];
-    if (_NullishDateSymbolJson_cold_20(v, path, _bi59, _depth)) return true;
-    let _md60 = 0;
-    for (let _j61 = 0; _j61 < _bi59.length; _j61++) {
-      if (_bi59[_j61]!.path.length > _md60) _md60 = _bi59[_j61]!.path.length;
+    const _bi61: _Issue[] = [];
+    if (_NullishDateSymbolJson_cold_20(v, path, _bi61, _depth)) return true;
+    let _md62 = 0;
+    for (let _j63 = 0; _j63 < _bi61.length; _j63++) {
+      if (_bi61[_j63]!.path.length > _md62) _md62 = _bi61[_j63]!.path.length;
     }
     if (
-      _best50 === undefined ||
-      _md60 > _bd51 ||
-      (_md60 === _bd51 && _bi59.length < _best50.length)
+      _best52 === undefined ||
+      _md62 > _bd53 ||
+      (_md62 === _bd53 && _bi61.length < _best52.length)
     ) {
-      _best50 = _bi59;
-      _bd51 = _md60;
+      _best52 = _bi61;
+      _bd53 = _md62;
     }
   }
   {
-    const _bi62: _Issue[] = [];
-    if (_NullishDateSymbolJson_cold_21(v, path, _bi62, _depth)) return true;
-    let _md63 = 0;
-    for (let _j64 = 0; _j64 < _bi62.length; _j64++) {
-      if (_bi62[_j64]!.path.length > _md63) _md63 = _bi62[_j64]!.path.length;
+    const _bi64: _Issue[] = [];
+    if (_NullishDateSymbolJson_cold_21(v, path, _bi64, _depth)) return true;
+    let _md65 = 0;
+    for (let _j66 = 0; _j66 < _bi64.length; _j66++) {
+      if (_bi64[_j66]!.path.length > _md65) _md65 = _bi64[_j66]!.path.length;
     }
     if (
-      _best50 === undefined ||
-      _md63 > _bd51 ||
-      (_md63 === _bd51 && _bi62.length < _best50.length)
+      _best52 === undefined ||
+      _md65 > _bd53 ||
+      (_md65 === _bd53 && _bi64.length < _best52.length)
     ) {
-      _best50 = _bi62;
-      _bd51 = _md63;
+      _best52 = _bi64;
+      _bd53 = _md65;
     }
   }
   {
-    const _bi67: _Issue[] = [];
-    if (_NullishDateSymbolJson_cold_22(v, path, _bi67, _depth)) return true;
-    let _md68 = 0;
-    for (let _j69 = 0; _j69 < _bi67.length; _j69++) {
-      if (_bi67[_j69]!.path.length > _md68) _md68 = _bi67[_j69]!.path.length;
+    const _bi69: _Issue[] = [];
+    if (_NullishDateSymbolJson_cold_22(v, path, _bi69, _depth)) return true;
+    let _md70 = 0;
+    for (let _j71 = 0; _j71 < _bi69.length; _j71++) {
+      if (_bi69[_j71]!.path.length > _md70) _md70 = _bi69[_j71]!.path.length;
     }
     if (
-      _best50 === undefined ||
-      _md68 > _bd51 ||
-      (_md68 === _bd51 && _bi67.length < _best50.length)
+      _best52 === undefined ||
+      _md70 > _bd53 ||
+      (_md70 === _bd53 && _bi69.length < _best52.length)
     ) {
-      _best50 = _bi67;
-      _bd51 = _md68;
+      _best52 = _bi69;
+      _bd53 = _md70;
     }
   }
   {
-    const _bi74: _Issue[] = [];
-    if (_NullishDateSymbolJson_cold_23(v, path, _bi74, _depth)) return true;
-    let _md75 = 0;
-    for (let _j76 = 0; _j76 < _bi74.length; _j76++) {
-      if (_bi74[_j76]!.path.length > _md75) _md75 = _bi74[_j76]!.path.length;
+    const _bi77: _Issue[] = [];
+    if (_NullishDateSymbolJson_cold_23(v, path, _bi77, _depth)) return true;
+    let _md78 = 0;
+    for (let _j79 = 0; _j79 < _bi77.length; _j79++) {
+      if (_bi77[_j79]!.path.length > _md78) _md78 = _bi77[_j79]!.path.length;
     }
     if (
-      _best50 === undefined ||
-      _md75 > _bd51 ||
-      (_md75 === _bd51 && _bi74.length < _best50.length)
+      _best52 === undefined ||
+      _md78 > _bd53 ||
+      (_md78 === _bd53 && _bi77.length < _best52.length)
     ) {
-      _best50 = _bi74;
-      _bd51 = _md75;
+      _best52 = _bi77;
+      _bd53 = _md78;
     }
   }
-  if (_best50 !== undefined && _best50.length > 0 && _bd51 > path.length) {
-    for (const issue of _best50) issues.push(issue);
+  if (_best52 !== undefined && _best52.length > 0 && _bd53 > path.length) {
+    for (const issue of _best52) issues.push(issue);
   } else {
     issues.push({ path: [...path], code: "invalid_union" });
   }
@@ -2839,52 +2853,52 @@ function _NullishDateSymbolJson_str_27(_v: unknown, _depth = 0): string {
 }
 
 function _NullishDateSymbolJson_str_28(v: unknown, _depth = 0): string {
-  const _sa88 = v as readonly unknown[];
-  const _len89 = _sa88.length;
-  let _s90 = "[";
-  for (let _i91 = 0; _i91 < _len89; _i91++) {
-    const _it92 = _sa88[_i91];
-    _s90 += (_i91 ? "," : "") + _NullishDateSymbolJson_str_lazy_JsonValue(_it92, _depth + 1);
+  const _sa91 = v as readonly unknown[];
+  const _len92 = _sa91.length;
+  let _s93 = "[";
+  for (let _i94 = 0; _i94 < _len92; _i94++) {
+    const _it95 = _sa91[_i94];
+    _s93 += (_i94 ? "," : "") + _NullishDateSymbolJson_str_lazy_JsonValue(_it95, _depth + 1);
   }
-  _s90 += "]";
-  return _s90;
+  _s93 += "]";
+  return _s93;
 }
 
 function _NullishDateSymbolJson_str_29(v: unknown, _depth = 0): string {
-  const _sr93 = v as _Obj;
-  let _s94 = "{";
-  let _sep95 = "";
-  const _ks96 = Object.keys(_sr93);
-  for (let _i97 = 0; _i97 < _ks96.length; _i97++) {
-    const _k98 = _ks96[_i97]!;
-    const _kv99 = _sr93[_k98];
-    if (_kv99 === undefined) continue;
-    _s94 +=
-      _sep95 + _escStr(_k98) + ":" + _NullishDateSymbolJson_str_lazy_JsonValue(_kv99, _depth + 1);
-    _sep95 = ",";
+  const _sr96 = v as _Obj;
+  let _s97 = "{";
+  let _sep98 = "";
+  const _ks99 = Object.keys(_sr96);
+  for (let _i100 = 0; _i100 < _ks99.length; _i100++) {
+    const _k101 = _ks99[_i100]!;
+    const _kv102 = _sr96[_k101];
+    if (_kv102 === undefined) continue;
+    _s97 +=
+      _sep98 + _escStr(_k101) + ":" + _NullishDateSymbolJson_str_lazy_JsonValue(_kv102, _depth + 1);
+    _sep98 = ",";
   }
-  return _s94 + "}";
+  return _s97 + "}";
 }
 
 function _NullishDateSymbolJson_str_lazy_JsonValue(v: unknown, _depth = 0): string {
   if (_depth > 96) throw new RangeError("Max stringify depth (96) exceeded");
-  let _su87: string;
+  let _su90: string;
   if (_NullishDateSymbolJson_is_3(v, _depth)) {
-    _su87 = _NullishDateSymbolJson_str_24(v, _depth);
+    _su90 = _NullishDateSymbolJson_str_24(v, _depth);
   } else if (_NullishDateSymbolJson_is_4(v, _depth)) {
-    _su87 = _NullishDateSymbolJson_str_25(v, _depth);
+    _su90 = _NullishDateSymbolJson_str_25(v, _depth);
   } else if (_NullishDateSymbolJson_is_5(v, _depth)) {
-    _su87 = _NullishDateSymbolJson_str_26(v, _depth);
+    _su90 = _NullishDateSymbolJson_str_26(v, _depth);
   } else if (_NullishDateSymbolJson_is_1(v, _depth)) {
-    _su87 = _NullishDateSymbolJson_str_27(v, _depth);
+    _su90 = _NullishDateSymbolJson_str_27(v, _depth);
   } else if (_NullishDateSymbolJson_is_2(v, _depth)) {
-    _su87 = _NullishDateSymbolJson_str_28(v, _depth);
+    _su90 = _NullishDateSymbolJson_str_28(v, _depth);
   } else if (_NullishDateSymbolJson_is_6(v, _depth)) {
-    _su87 = _NullishDateSymbolJson_str_29(v, _depth);
+    _su90 = _NullishDateSymbolJson_str_29(v, _depth);
   } else {
     throw new RangeError("No union branch matches within the stringify depth limit");
   }
-  return _su87;
+  return _su90;
 }
 
 function _NullishDateSymbolJson_is_root(v: unknown): boolean {
@@ -2920,34 +2934,34 @@ export function isNullishDateSymbolJson(
 
 function _NullishDateSymbolJson_dec_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o17 = v as _Obj;
-  const _r18 = _o17.scheduledAt;
-  if (!(_r18 instanceof Date)) return _FAIL;
-  const _ms19 = _r18.getTime();
-  if (Number.isNaN(_ms19) || _ms19 < 1767225600000 || _ms19 > 1798761600000) return _FAIL;
-  const _r20 = _o17.tag;
-  if (typeof _r20 !== "symbol") return _FAIL;
-  const _pl21 = Object.getPrototypeOf(_o17) === Object.prototype;
-  if (!_pl21 && !_NullishDateSymbolJson_own_0(_o17)) return _FAIL;
-  if (Array.isArray(_o17)) return _FAIL;
-  if (!(_pl21 ? "note" in _o17 : Object.hasOwn(_o17, "note"))) return _FAIL;
-  const _r22 = _o17.note;
-  if (_r22 !== null) {
-    if (_r22 !== undefined) {
-      if (typeof _r22 !== "string" || _r22.length < 1) return _FAIL;
+  const _o18 = v as _Obj;
+  const _r19 = _o18.scheduledAt;
+  if (!(_r19 instanceof Date)) return _FAIL;
+  const _ms20 = _r19.getTime();
+  if (Number.isNaN(_ms20) || _ms20 < 1767225600000 || _ms20 > 1798761600000) return _FAIL;
+  const _r21 = _o18.tag;
+  if (typeof _r21 !== "symbol") return _FAIL;
+  const _pl22 = Object.getPrototypeOf(_o18) === Object.prototype;
+  if (!_pl22 && !_NullishDateSymbolJson_own_0(_o18)) return _FAIL;
+  if (Array.isArray(_o18)) return _FAIL;
+  if (!(_pl22 ? "note" in _o18 : Object.hasOwn(_o18, "note"))) return _FAIL;
+  const _r23 = _o18.note;
+  if (_r23 !== null) {
+    if (_r23 !== undefined) {
+      if (typeof _r23 !== "string" || _r23.length < 1) return _FAIL;
     }
   }
-  if (!(_pl21 ? "metadata" in _o17 : Object.hasOwn(_o17, "metadata"))) return _FAIL;
-  const _r23 = _o17.metadata;
-  const _lz24 = _NullishDateSymbolJson_dec_lazy_JsonValue(_r23, 1);
-  if (_lz24 === _FAIL) return _FAIL;
-  const _out40: Record<string, unknown> = {
-    note: _r22,
-    scheduledAt: _r18,
-    tag: _r20,
-    metadata: _lz24,
+  if (!(_pl22 ? "metadata" in _o18 : Object.hasOwn(_o18, "metadata"))) return _FAIL;
+  const _r24 = _o18.metadata;
+  const _lz25 = _NullishDateSymbolJson_dec_lazy_JsonValue(_r24, 1);
+  if (_lz25 === _FAIL) return _FAIL;
+  const _out42: Record<string, unknown> = {
+    note: _r23,
+    scheduledAt: _r19,
+    tag: _r21,
+    metadata: _lz25,
   };
-  return _out40;
+  return _out42;
 }
 
 function _NullishDateSymbolJson_cold_root(
@@ -2964,48 +2978,48 @@ function _NullishDateSymbolJson_cold_root(
     });
     return false;
   }
-  const _o41 = v as _Obj;
-  let _ok42 = true;
-  const _fv43 = _o41.scheduledAt;
-  const _pl44 = Object.getPrototypeOf(_o41) === Object.prototype;
-  if (Object.hasOwn(_o41, "note")) {
+  const _o43 = v as _Obj;
+  let _ok44 = true;
+  const _fv45 = _o43.scheduledAt;
+  const _pl46 = Object.getPrototypeOf(_o43) === Object.prototype;
+  if (Object.hasOwn(_o43, "note")) {
     path.push("note");
-    if (!_NullishDateSymbolJson_cold_13(_o41.note, path, issues)) _ok42 = false;
+    if (!_NullishDateSymbolJson_cold_13(_o43.note, path, issues)) _ok44 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "note"], code: "missing_key", expected: "note" });
-    _ok42 = false;
+    _ok44 = false;
   }
-  if (!(_pl44 && _NullishDateSymbolJson_is_15(_fv43))) {
-    if (_pl44 ? "scheduledAt" in _o41 : Object.hasOwn(_o41, "scheduledAt")) {
+  if (!(_pl46 && _NullishDateSymbolJson_is_15(_fv45))) {
+    if (_pl46 ? "scheduledAt" in _o43 : Object.hasOwn(_o43, "scheduledAt")) {
       path.push("scheduledAt");
-      if (!_NullishDateSymbolJson_cold_14(_fv43, path, issues)) _ok42 = false;
+      if (!_NullishDateSymbolJson_cold_14(_fv45, path, issues)) _ok44 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "scheduledAt"], code: "missing_key", expected: "scheduledAt" });
-      _ok42 = false;
+      _ok44 = false;
     }
   }
-  const _fv49 = _o41.tag;
-  if (!(_pl44 && _NullishDateSymbolJson_is_17(_fv49))) {
-    if (_pl44 ? "tag" in _o41 : Object.hasOwn(_o41, "tag")) {
+  const _fv51 = _o43.tag;
+  if (!(_pl46 && _NullishDateSymbolJson_is_17(_fv51))) {
+    if (_pl46 ? "tag" in _o43 : Object.hasOwn(_o43, "tag")) {
       path.push("tag");
-      if (!_NullishDateSymbolJson_cold_16(_fv49, path, issues)) _ok42 = false;
+      if (!_NullishDateSymbolJson_cold_16(_fv51, path, issues)) _ok44 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "tag"], code: "missing_key", expected: "tag" });
-      _ok42 = false;
+      _ok44 = false;
     }
   }
-  if (Object.hasOwn(_o41, "metadata")) {
+  if (Object.hasOwn(_o43, "metadata")) {
     path.push("metadata");
-    if (!_NullishDateSymbolJson_cold_lazy_JsonValue(_o41.metadata, path, issues, 1)) _ok42 = false;
+    if (!_NullishDateSymbolJson_cold_lazy_JsonValue(_o43.metadata, path, issues, 1)) _ok44 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "metadata"], code: "missing_key", expected: "metadata" });
-    _ok42 = false;
+    _ok44 = false;
   }
-  if (!_ok42) return false;
+  if (!_ok44) return false;
   return true;
 }
 
@@ -3037,45 +3051,45 @@ export function encodeNullishDateSymbolJson(
 }
 
 function _NullishDateSymbolJson_str_root(v: unknown): string {
-  const _so78 = v as _Obj;
-  let _s79 = "{";
-  let _sep80 = "";
-  if (Object.hasOwn(_so78, "note")) {
-    const _sp81 = _so78.note;
-    if (_sp81 !== undefined) {
-      let _sn82 = "null";
-      if (_sp81 !== null) {
-        let _su83 = "null";
-        if (_sp81 !== undefined) {
-          _su83 = _escStr(_sp81 as string);
-        }
-        _sn82 = _su83;
-      }
-      _s79 += _sep80 + '"note":' + _sn82;
-      _sep80 = ",";
-    }
-  }
-  if (Object.hasOwn(_so78, "scheduledAt")) {
-    const _sp84 = _so78.scheduledAt;
+  const _so81 = v as _Obj;
+  let _s82 = "{";
+  let _sep83 = "";
+  if (Object.hasOwn(_so81, "note")) {
+    const _sp84 = _so81.note;
     if (_sp84 !== undefined) {
-      _s79 += _sep80 + '"scheduledAt":' + '"' + (_sp84 as Date).toISOString() + '"';
-      _sep80 = ",";
+      let _sn85 = "null";
+      if (_sp84 !== null) {
+        let _su86 = "null";
+        if (_sp84 !== undefined) {
+          _su86 = _escStr(_sp84 as string);
+        }
+        _sn85 = _su86;
+      }
+      _s82 += _sep83 + '"note":' + _sn85;
+      _sep83 = ",";
     }
   }
-  if (Object.hasOwn(_so78, "tag")) {
-    const _sp85 = _so78.tag;
-    if (_sp85 !== undefined) {
-      _s79 += _sep80 + '"tag":' + "null";
-      _sep80 = ",";
+  if (Object.hasOwn(_so81, "scheduledAt")) {
+    const _sp87 = _so81.scheduledAt;
+    if (_sp87 !== undefined) {
+      _s82 += _sep83 + '"scheduledAt":' + '"' + (_sp87 as Date).toISOString() + '"';
+      _sep83 = ",";
     }
   }
-  if (Object.hasOwn(_so78, "metadata")) {
-    const _sp86 = _so78.metadata;
-    if (_sp86 !== undefined) {
-      _s79 += _sep80 + '"metadata":' + _NullishDateSymbolJson_str_lazy_JsonValue(_sp86, 1);
+  if (Object.hasOwn(_so81, "tag")) {
+    const _sp88 = _so81.tag;
+    if (_sp88 !== undefined) {
+      _s82 += _sep83 + '"tag":' + "null";
+      _sep83 = ",";
     }
   }
-  return _s79 + "}";
+  if (Object.hasOwn(_so81, "metadata")) {
+    const _sp89 = _so81.metadata;
+    if (_sp89 !== undefined) {
+      _s82 += _sep83 + '"metadata":' + _NullishDateSymbolJson_str_lazy_JsonValue(_sp89, 1);
+    }
+  }
+  return _s82 + "}";
 }
 
 export function stringifyNullishDateSymbolJson(

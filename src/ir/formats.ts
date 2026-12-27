@@ -10,7 +10,9 @@ export const FORMAT_PATTERNS = {
     /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])[Tt](?:[01]\d|2[0-3]):[0-5]\d:(?:[0-5]\d|60)(?:\.\d+)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/,
   "iso-time":
     /^(?:[01]\d|2[0-3]):[0-5]\d:(?:[0-5]\d|60)(?:\.\d+)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/,
-  url: /^https?:\/\/[^\s/$.?#].[^\s]*$/i,
+  // Strict http/https lexical pre-filter (rejects whitespace, raw backslashes, and empty/slash authority);
+  // full RFC/WHATWG syntax (control chars, port bounds, IPv6 brackets, host validity) is checked by `validateHttpUrl`.
+  url: /^https?:\/\/[^/\\?#\s][^\\\s]*$/i,
   "ascii-id": /^[a-zA-Z0-9_-]+$/,
   ipv4: /^(?:0|[1-9]\d?|1\d\d|2[0-4]\d|25[0-5])\.(?:0|[1-9]\d?|1\d\d|2[0-4]\d|25[0-5])\.(?:0|[1-9]\d?|1\d\d|2[0-4]\d|25[0-5])\.(?:0|[1-9]\d?|1\d\d|2[0-4]\d|25[0-5])$/,
   ipv6: /^[0-9a-fA-F:.]{2,45}$/,
@@ -187,11 +189,27 @@ export function validateEmailDomain(value: string): boolean {
     : FORMAT_PATTERNS.ipv4.test(literal);
 }
 
+export function validateHttpUrl(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const c = value.charCodeAt(i);
+    if (c <= 0x1f || c === 0x7f) return false;
+  }
+  try {
+    const parsed = new URL(value);
+    return (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.hostname.length > 0
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function checkFormatExtra(fmt: BuiltinFormat, value: string): boolean {
   if (fmt === "iso-date") return validateIsoCalendarDate(value);
   if (fmt === "iso-datetime") return validateIsoDateTime(value);
   if (fmt === "iso-time") return validateIsoTime(value);
   if (fmt === "ipv6") return validateIpv6(value);
   if (fmt === "email") return validateEmailDomain(value);
+  if (fmt === "url") return validateHttpUrl(value);
   return true;
 }

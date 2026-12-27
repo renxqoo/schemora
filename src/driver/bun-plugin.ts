@@ -8,7 +8,10 @@ import { mayContainCompileCall } from "./transform-source.ts";
 export type BunAotPluginOptions = BundlerAotPluginOptions;
 
 /**
- * Native Bun AOT plugin supporting `Bun.build`, `bun compile --aot`, and `bunfig.toml` preload.
+ * Native Bun AOT plugin for `Bun.build` (including standalone executables via
+ * `compile: { outfile, aot: true }`) and `bunfig.toml` dev-runtime preload.
+ * Note: the `bun compile` CLI does not run JS plugins; use `Bun.build({ compile: { aot: true }, plugins: [...] })`
+ * or pre-generate `.gen.ts` files with the `schemora` CLI before running `bun compile`.
  * Supports BOTH:
  * 1. Dedicated schema modules via `?aot` (`import { isOrder } from "./order.schema.ts?aot"`)
  * 2. In-file `s.compile(...)` calls.

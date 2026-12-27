@@ -80,6 +80,22 @@ export interface DateOptions {
   readonly message?: string;
 }
 
+export interface BlobOptions {
+  readonly minSize?: number;
+  readonly maxSize?: number;
+  readonly mime?: string | readonly string[];
+  readonly message?: string;
+}
+
+export type FileOptions = BlobOptions;
+
+export interface BinaryOptions {
+  readonly min?: number;
+  readonly max?: number;
+  readonly length?: number;
+  readonly message?: string;
+}
+
 export type JsonValue =
   string | number | boolean | null | readonly JsonValue[] | { readonly [key: string]: JsonValue };
 
@@ -223,6 +239,7 @@ export interface RecordNode extends IRNodeBase {
   readonly value: IRNode;
   readonly minProps?: number;
   readonly maxProps?: number;
+  readonly plainObject?: true;
 }
 
 export interface MapNode extends IRNodeBase {
@@ -319,6 +336,20 @@ export interface DateNode extends IRNodeBase {
   readonly max?: number;
 }
 
+export interface BlobNode extends IRNodeBase {
+  readonly kind: "blob";
+  readonly file: boolean;
+  readonly minSize?: number;
+  readonly maxSize?: number;
+  readonly mime?: readonly string[];
+}
+
+export interface Uint8ArrayNode extends IRNodeBase {
+  readonly kind: "uint8array";
+  readonly min?: number;
+  readonly max?: number;
+}
+
 export interface SymbolNode extends IRNodeBase {
   readonly kind: "symbol";
 }
@@ -341,6 +372,8 @@ export type IRNode =
   | BooleanNode
   | BigIntNode
   | DateNode
+  | BlobNode
+  | Uint8ArrayNode
   | SymbolNode
   | NullNode
   | UndefinedNode

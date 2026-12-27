@@ -207,6 +207,8 @@ function nodeToJsonSchemaCore(
     }
     case "map":
     case "set":
+    case "blob":
+    case "uint8array":
     case "instanceof":
       return {};
     case "union":

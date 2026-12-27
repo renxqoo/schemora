@@ -28,6 +28,9 @@ console.log("Domain type guard (is):", CreateUser.is(domainUser));
 
 const bad = CreateUser.decode({ email: "not-an-email", name: "   ", extra: true });
 if (!bad.ok) {
-  console.log("Flattened errors (en):", flattenIssues(bad.issues, "en").fieldErrors);
-  console.log("Formatted errors (zh-CN):", formatIssues(bad.issues, "zh-CN"));
+  console.log("Flattened errors:", flattenIssues(bad.issues).fieldErrors);
+  console.log(
+    "Formatted errors:",
+    formatIssues(bad.issues, { unrecognized_key: () => "is not supported" }),
+  );
 }

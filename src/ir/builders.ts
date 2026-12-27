@@ -8,6 +8,9 @@ import type {
   ArrayOptions,
   BigIntNode,
   BigIntOptions,
+  BinaryOptions,
+  BlobNode,
+  BlobOptions,
   BuiltinCodecId,
   CheckFn,
   CodecNode,
@@ -17,6 +20,7 @@ import type {
   DateNode,
   DateOptions,
   EnumNode,
+  FileOptions,
   IRNode,
   InferIn,
   InferOut,
@@ -49,9 +53,60 @@ import type {
   StringOutputSchema,
   SymbolNode,
   TupleNode,
+  Uint8ArrayNode,
   UnionNode,
   XorNode,
 } from "./nodes.ts";
+
+const MIME_RULE_RE = /^(?:\*\/\*|[!#$%&'*+\-.^_`|~0-9a-z]+\/(?:\*|[!#$%&'*+\-.^_`|~0-9a-z]+))$/;
+
+function normalizeMimeList(mime: string | readonly string[]): readonly string[] {
+  const raw = typeof mime === "string" ? [mime] : mime;
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < raw.length; i++) {
+    const entry = raw[i]!;
+    const parts = entry.split(";");
+    const essence = parts[0]!.trim().toLowerCase();
+    if (!MIME_RULE_RE.test(essence)) {
+      throw new RangeError(`Invalid MIME type: ${JSON.stringify(entry)}`);
+    }
+    const params = parts
+      .slice(1)
+      .map((p) => p.trim().toLowerCase())
+      .filter((p) => p.length > 0);
+    if (essence.includes("*") && params.length > 0) {
+      throw new RangeError(
+        `Wildcard MIME type cannot include parameters: ${JSON.stringify(entry)}`,
+      );
+    }
+    const norm = params.length > 0 ? `${essence};${params.join(";")}` : essence;
+    if (!seen.has(norm)) {
+      seen.add(norm);
+      out.push(norm);
+    }
+  }
+  if (out.length === 0) throw new RangeError("MIME list must contain at least one type");
+  return Object.freeze(out);
+}
+
+function makeBlobNode(file: boolean, opts?: BlobOptions): BlobNode {
+  if (
+    (opts?.minSize !== undefined && Number.isNaN(opts.minSize)) ||
+    (opts?.maxSize !== undefined && Number.isNaN(opts.maxSize))
+  ) {
+    throw new RangeError("Invalid size bound");
+  }
+  const mime = opts?.mime !== undefined ? normalizeMimeList(opts.mime) : undefined;
+  return {
+    kind: "blob",
+    file,
+    ...(opts?.minSize !== undefined ? { minSize: opts.minSize } : {}),
+    ...(opts?.maxSize !== undefined ? { maxSize: opts.maxSize } : {}),
+    ...(mime !== undefined ? { mime } : {}),
+    ...(opts?.message !== undefined ? { message: opts.message } : {}),
+  };
+}
 
 export type { ObjectShape, RefineOptions };
 
@@ -598,6 +653,29 @@ export function createSchemaBuilders(extend?: (parent: object) => object) {
       return wrap<Date>(node);
     },
 
+    blob(opts?: BlobOptions): Schema<Blob> {
+      return wrap<Blob>(makeBlobNode(false, opts));
+    },
+
+    file(opts?: FileOptions): Schema<File> {
+      return wrap<File>(makeBlobNode(true, opts));
+    },
+
+    uint8Array(opts?: BinaryOptions): Schema<Uint8Array> {
+      const min = opts?.length !== undefined ? opts.length : opts?.min;
+      const max = opts?.length !== undefined ? opts.length : opts?.max;
+      if ((min !== undefined && Number.isNaN(min)) || (max !== undefined && Number.isNaN(max))) {
+        throw new RangeError("Invalid byte length bound");
+      }
+      const node: Uint8ArrayNode = {
+        kind: "uint8array",
+        ...(min !== undefined ? { min } : {}),
+        ...(max !== undefined ? { max } : {}),
+        ...(opts?.message !== undefined ? { message: opts.message } : {}),
+      };
+      return wrap<Uint8Array>(node);
+    },
+
     symbol(): Schema<symbol> {
       const node: SymbolNode = { kind: "symbol" };
       return wrap<symbol>(node);
@@ -860,7 +938,12 @@ export function createSchemaBuilders(extend?: (parent: object) => object) {
               builders.boolean(),
               builders.null(),
               builders.array(self),
-              builders.record(builders.string(), self),
+              wrap<Record<string, JsonValue>>({
+                kind: "record",
+                key: STRING_OUTPUT,
+                value: self.__ir,
+                plainObject: true,
+              }),
             ]),
           "JsonValue",
         );

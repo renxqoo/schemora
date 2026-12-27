@@ -959,13 +959,13 @@ describe("Invariant I9 + Bug 3: Prototype-Pollution & Untrusted-Key Safety", () 
       { path: ["constructor", "valueOf"], code: "too_small", expected: ">= 1" },
       { path: ["hasOwnProperty", "prototype"], code: "custom", message: "bad" },
     ];
-    const flat = flattenIssues(hostileIssues, "en");
+    const flat = flattenIssues(hostileIssues);
     expect(Object.hasOwn(flat.fieldErrors, "__proto__")).toBe(true);
     expect(Object.hasOwn(flat.fieldErrors, "toString")).toBe(true);
     expect(Object.hasOwn(flat.fieldErrors, "constructor.valueOf")).toBe(true);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
 
-    const tree = treeifyIssues(hostileIssues, "en");
+    const tree = treeifyIssues(hostileIssues);
     expect(tree.properties !== undefined && Object.hasOwn(tree.properties, "__proto__")).toBe(true);
     expect(tree.properties !== undefined && Object.hasOwn(tree.properties, "toString")).toBe(true);
     const ctorNode =

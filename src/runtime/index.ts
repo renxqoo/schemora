@@ -21,6 +21,7 @@ export {
   FORMAT_PATTERNS,
   validateIpv6,
   validateEmailDomain,
+  validateHttpUrl,
   validateIsoCalendarDate,
   validateIsoDateTime,
   validateIsoTime,
@@ -34,6 +35,7 @@ export {
   claimRecordKey,
   deepEqual,
   describeType,
+  matchesMime,
   escStr,
   stringifyJsonWire,
   hasUniqueItems,
@@ -42,7 +44,7 @@ export {
   setSafeProp,
 } from "../ref/helpers.ts";
 export type { ErrResult, Issue, IssueCode, OkResult, PathSegment, Result } from "../ref/result.ts";
-export { formatIssueFallback, ValidationError } from "../ref/result.ts";
+export { ValidationError } from "../ref/result.ts";
 
 import { formatIssueFallback, type Result } from "../ref/result.ts";
 

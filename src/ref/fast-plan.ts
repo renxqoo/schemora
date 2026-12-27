@@ -11,7 +11,7 @@ import {
   unionDiscriminator,
 } from "../ir/walk.ts";
 import { acceptsNumber } from "../ir/numbers.ts";
-import { escStr, shareUnchanged, testPredicate } from "./helpers.ts";
+import { escStr, matchesMime, shareUnchanged, testPredicate } from "./helpers.ts";
 
 export const REF_FAIL = Symbol("ref_fail");
 
@@ -360,6 +360,28 @@ function buildFastIs(node: IRNode): GuardFn | null {
           !Number.isNaN(ms) && (min === undefined || ms >= min) && (max === undefined || ms <= max)
         );
       };
+    }
+    case "blob": {
+      const { file, minSize, maxSize, mime } = node;
+      return (v) => {
+        if (file) {
+          if (typeof File !== "function" || !(v instanceof File)) return false;
+        } else if (typeof Blob !== "function" || !(v instanceof Blob)) {
+          return false;
+        }
+        return (
+          (minSize === undefined || !(v.size < minSize)) &&
+          (maxSize === undefined || !(v.size > maxSize)) &&
+          (mime === undefined || matchesMime(v.type, mime))
+        );
+      };
+    }
+    case "uint8array": {
+      const { min, max } = node;
+      return (v) =>
+        v instanceof Uint8Array &&
+        (min === undefined || !(v.byteLength < min)) &&
+        (max === undefined || !(v.byteLength > max));
     }
     case "symbol":
       return (v) => typeof v === "symbol";

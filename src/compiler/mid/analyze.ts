@@ -350,6 +350,65 @@ function normalizeGraph(input: IRNode, opts: AnalyzeOptions) {
         }
         return node;
       }
+      case "blob": {
+        if (node.minSize !== undefined && (!Number.isInteger(node.minSize) || node.minSize < 0)) {
+          throw new SchemaCompileError(
+            `Invalid ${node.file ? "File" : "Blob"} minSize: ${node.minSize}`,
+            path,
+            "unsatisfiable",
+          );
+        }
+        if (node.maxSize !== undefined && (!Number.isInteger(node.maxSize) || node.maxSize < 0)) {
+          throw new SchemaCompileError(
+            `Invalid ${node.file ? "File" : "Blob"} maxSize: ${node.maxSize}`,
+            path,
+            "unsatisfiable",
+          );
+        }
+        if (
+          node.minSize !== undefined &&
+          node.maxSize !== undefined &&
+          node.minSize > node.maxSize
+        ) {
+          throw new SchemaCompileError(
+            `Unsatisfiable ${node.file ? "File" : "Blob"} size range: ${node.minSize} > ${node.maxSize}`,
+            path,
+            "unsatisfiable",
+          );
+        }
+        if (node.mime !== undefined && node.mime.length === 0) {
+          throw new SchemaCompileError(
+            "Allowed MIME list must contain at least one type",
+            path,
+            "unsatisfiable",
+          );
+        }
+        return node;
+      }
+      case "uint8array": {
+        if (node.min !== undefined && (!Number.isInteger(node.min) || node.min < 0)) {
+          throw new SchemaCompileError(
+            `Invalid Uint8Array min byte length: ${node.min}`,
+            path,
+            "unsatisfiable",
+          );
+        }
+        if (node.max !== undefined && (!Number.isInteger(node.max) || node.max < 0)) {
+          throw new SchemaCompileError(
+            `Invalid Uint8Array max byte length: ${node.max}`,
+            path,
+            "unsatisfiable",
+          );
+        }
+        if (node.min !== undefined && node.max !== undefined && node.min > node.max) {
+          throw new SchemaCompileError(
+            `Unsatisfiable Uint8Array byte length range: ${node.min} > ${node.max}`,
+            path,
+            "unsatisfiable",
+          );
+        }
+        return node;
+      }
       case "enum": {
         if (node.values.length === 0) {
           throw new SchemaCompileError(

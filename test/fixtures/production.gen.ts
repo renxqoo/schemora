@@ -2209,12 +2209,12 @@ function _IntersectionObject_cold_3(
     });
     return false;
   }
-  let _ok29 = true;
+  let _ok31 = true;
   if (!_IntersectionObject_fmt_ulid.test(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "ulid" });
-    _ok29 = false;
+    _ok31 = false;
   }
-  if (!_ok29) return false;
+  if (!_ok31) return false;
   return true;
 }
 
@@ -2232,17 +2232,17 @@ function _IntersectionObject_cold_5(
     });
     return false;
   }
-  const _ms30 = v.getTime();
-  let _ok31 = true;
-  if (_ms30 < -62167219200000) {
+  const _ms32 = v.getTime();
+  let _ok33 = true;
+  if (_ms32 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
-    _ok31 = false;
+    _ok33 = false;
   }
-  if (_ms30 > 253402300799999) {
+  if (_ms32 > 253402300799999) {
     issues.push({ path: [...path], code: "too_big", expected: "<= 9999-12-31T23:59:59.999Z" });
-    _ok31 = false;
+    _ok33 = false;
   }
-  if (!_ok31) return false;
+  if (!_ok33) return false;
   return true;
 }
 
@@ -2260,12 +2260,12 @@ function _IntersectionObject_cold_6(
     });
     return false;
   }
-  let _ok32 = true;
+  let _ok34 = true;
   if (!_IntersectionObject_fmt_iso_datetime.test(v) || !_validateIsoDateTime(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "iso-datetime" });
-    _ok32 = false;
+    _ok34 = false;
   }
-  if (!_ok32) return false;
+  if (!_ok34) return false;
   return true;
 }
 
@@ -2275,8 +2275,8 @@ function _IntersectionObject_cold_4(
   issues: _Issue[],
 ): boolean {
   if (!_IntersectionObject_cold_6(v, path, issues)) return false;
-  const _cd33: unknown = new Date(v as string);
-  if (!_IntersectionObject_cold_5(_cd33, path, issues)) return false;
+  const _cd35: unknown = new Date(v as string);
+  if (!_IntersectionObject_cold_5(_cd35, path, issues)) return false;
   return true;
 }
 
@@ -2294,29 +2294,29 @@ function _IntersectionObject_cold_2(
     });
     return false;
   }
-  const _o25 = v as _Obj;
-  let _ok26 = true;
-  const _fv27 = _o25.id;
-  const _pl28 = Object.getPrototypeOf(_o25) === Object.prototype;
-  if (!(_pl28 && typeof _fv27 === "string" && _IntersectionObject_fmt_ulid.test(_fv27))) {
-    if (_pl28 ? "id" in _o25 : Object.hasOwn(_o25, "id")) {
+  const _o27 = v as _Obj;
+  let _ok28 = true;
+  const _fv29 = _o27.id;
+  const _pl30 = Object.getPrototypeOf(_o27) === Object.prototype;
+  if (!(_pl30 && typeof _fv29 === "string" && _IntersectionObject_fmt_ulid.test(_fv29))) {
+    if (_pl30 ? "id" in _o27 : Object.hasOwn(_o27, "id")) {
       path.push("id");
-      if (!_IntersectionObject_cold_3(_fv27, path, issues)) _ok26 = false;
+      if (!_IntersectionObject_cold_3(_fv29, path, issues)) _ok28 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "id"], code: "missing_key", expected: "id" });
-      _ok26 = false;
+      _ok28 = false;
     }
   }
-  if (Object.hasOwn(_o25, "createdAt")) {
+  if (Object.hasOwn(_o27, "createdAt")) {
     path.push("createdAt");
-    if (!_IntersectionObject_cold_4(_o25.createdAt, path, issues)) _ok26 = false;
+    if (!_IntersectionObject_cold_4(_o27.createdAt, path, issues)) _ok28 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "createdAt"], code: "missing_key", expected: "createdAt" });
-    _ok26 = false;
+    _ok28 = false;
   }
-  if (!_ok26) return false;
+  if (!_ok28) return false;
   return true;
 }
 
@@ -2334,12 +2334,12 @@ function _IntersectionObject_cold_8(
     });
     return false;
   }
-  let _ok39 = true;
+  let _ok41 = true;
   if (!_IntersectionObject_fmt_ipv4.test(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "ipv4" });
-    _ok39 = false;
+    _ok41 = false;
   }
-  if (!_ok39) return false;
+  if (!_ok41) return false;
   return true;
 }
 
@@ -2357,12 +2357,12 @@ function _IntersectionObject_cold_9(
     });
     return false;
   }
-  let _ok40 = true;
+  let _ok42 = true;
   if (!_IntersectionObject_fmt_ipv6.test(v) || !_validateIpv6(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "ipv6" });
-    _ok40 = false;
+    _ok42 = false;
   }
-  if (!_ok40) return false;
+  if (!_ok42) return false;
   return true;
 }
 
@@ -2380,86 +2380,86 @@ function _IntersectionObject_cold_7(
     });
     return false;
   }
-  const _o35 = v as _Obj;
-  let _ok36 = true;
-  const _fv37 = _o35.ip;
-  const _pl38 = Object.getPrototypeOf(_o35) === Object.prototype;
-  if (!(_pl38 && typeof _fv37 === "string" && _IntersectionObject_fmt_ipv4.test(_fv37))) {
-    if (_pl38 ? "ip" in _o35 : Object.hasOwn(_o35, "ip")) {
+  const _o37 = v as _Obj;
+  let _ok38 = true;
+  const _fv39 = _o37.ip;
+  const _pl40 = Object.getPrototypeOf(_o37) === Object.prototype;
+  if (!(_pl40 && typeof _fv39 === "string" && _IntersectionObject_fmt_ipv4.test(_fv39))) {
+    if (_pl40 ? "ip" in _o37 : Object.hasOwn(_o37, "ip")) {
       path.push("ip");
-      if (!_IntersectionObject_cold_8(_fv37, path, issues)) _ok36 = false;
+      if (!_IntersectionObject_cold_8(_fv39, path, issues)) _ok38 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "ip"], code: "missing_key", expected: "ip" });
-      _ok36 = false;
+      _ok38 = false;
     }
   }
-  const _fv41 = _o35.ipv6;
+  const _fv43 = _o37.ipv6;
   if (!(
-    _pl38 &&
-    (_fv41 === undefined
-      ? !("ipv6" in _o35)
-      : typeof _fv41 === "string" &&
-        _IntersectionObject_fmt_ipv6.test(_fv41) &&
-        _validateIpv6(_fv41))
+    _pl40 &&
+    (_fv43 === undefined
+      ? !("ipv6" in _o37)
+      : typeof _fv43 === "string" &&
+        _IntersectionObject_fmt_ipv6.test(_fv43) &&
+        _validateIpv6(_fv43))
   )) {
-    if (_pl38 ? "ipv6" in _o35 : Object.hasOwn(_o35, "ipv6")) {
+    if (_pl40 ? "ipv6" in _o37 : Object.hasOwn(_o37, "ipv6")) {
       path.push("ipv6");
-      if (!_IntersectionObject_cold_9(_fv41, path, issues)) _ok36 = false;
+      if (!_IntersectionObject_cold_9(_fv43, path, issues)) _ok38 = false;
       path.pop();
     }
   }
-  if (!_ok36) return false;
+  if (!_ok38) return false;
   return true;
 }
 
 function _IntersectionObject_dec_10(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o44 = v as _Obj;
-  const _r45 = _o44.id;
-  if (Object.getPrototypeOf(_o44) !== Object.prototype && !_IntersectionObject_own_0(_o44))
+  const _o46 = v as _Obj;
+  const _r47 = _o46.id;
+  if (Object.getPrototypeOf(_o46) !== Object.prototype && !_IntersectionObject_own_0(_o46))
     return _FAIL;
-  if (Array.isArray(_o44)) return _FAIL;
-  if (typeof _r45 !== "string" || !_IntersectionObject_fmt_ulid.test(_r45)) return _FAIL;
-  const _r46 = _o44.createdAt;
+  if (Array.isArray(_o46)) return _FAIL;
+  if (typeof _r47 !== "string" || !_IntersectionObject_fmt_ulid.test(_r47)) return _FAIL;
+  const _r48 = _o46.createdAt;
   if (
-    typeof _r46 !== "string" ||
-    !_IntersectionObject_fmt_iso_datetime.test(_r46) ||
-    !_validateIsoDateTime(_r46)
+    typeof _r48 !== "string" ||
+    !_IntersectionObject_fmt_iso_datetime.test(_r48) ||
+    !_validateIsoDateTime(_r48)
   )
     return _FAIL;
-  const _cd47: unknown = new Date(_r46);
-  if (!(_cd47 instanceof Date)) return _FAIL;
-  const _ms48 = _cd47.getTime();
-  if (Number.isNaN(_ms48) || _ms48 < -62167219200000 || _ms48 > 253402300799999) return _FAIL;
-  const _out49: Record<string, unknown> = { id: _r45, createdAt: _cd47 };
-  return _out49;
+  const _cd49: unknown = new Date(_r48);
+  if (!(_cd49 instanceof Date)) return _FAIL;
+  const _ms50 = _cd49.getTime();
+  if (Number.isNaN(_ms50) || _ms50 < -62167219200000 || _ms50 > 253402300799999) return _FAIL;
+  const _out51: Record<string, unknown> = { id: _r47, createdAt: _cd49 };
+  return _out51;
 }
 
 function _IntersectionObject_dec_11(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o50 = v as _Obj;
-  const _r51 = _o50.ip;
-  const _pl52 = Object.getPrototypeOf(_o50) === Object.prototype;
-  if (!_pl52 && !_IntersectionObject_own_1(_o50)) return _FAIL;
-  if (Array.isArray(_o50)) return _FAIL;
-  if (typeof _r51 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r51)) return _FAIL;
-  let _h54 = false;
-  let _opt55: unknown;
-  const _r56 = _pl52 ? _o50.ipv6 : undefined;
-  if (_r56 !== undefined || (_pl52 ? "ipv6" in _o50 : Object.hasOwn(_o50, "ipv6"))) {
-    const _r57 = _pl52 ? _r56 : _o50.ipv6;
+  const _o52 = v as _Obj;
+  const _r53 = _o52.ip;
+  const _pl54 = Object.getPrototypeOf(_o52) === Object.prototype;
+  if (!_pl54 && !_IntersectionObject_own_1(_o52)) return _FAIL;
+  if (Array.isArray(_o52)) return _FAIL;
+  if (typeof _r53 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r53)) return _FAIL;
+  let _h56 = false;
+  let _opt57: unknown;
+  const _r58 = _pl54 ? _o52.ipv6 : undefined;
+  if (_r58 !== undefined || (_pl54 ? "ipv6" in _o52 : Object.hasOwn(_o52, "ipv6"))) {
+    const _r59 = _pl54 ? _r58 : _o52.ipv6;
     if (
-      typeof _r57 !== "string" ||
-      !_IntersectionObject_fmt_ipv6.test(_r57) ||
-      !_validateIpv6(_r57)
+      typeof _r59 !== "string" ||
+      !_IntersectionObject_fmt_ipv6.test(_r59) ||
+      !_validateIpv6(_r59)
     )
       return _FAIL;
-    _opt55 = _r57;
-    _h54 = true;
+    _opt57 = _r59;
+    _h56 = true;
   }
-  const _out58: Record<string, unknown> = _h54 ? { ip: _r51, ipv6: _opt55 } : { ip: _r51 };
-  return _out58;
+  const _out60: Record<string, unknown> = _h56 ? { ip: _r53, ipv6: _opt57 } : { ip: _r53 };
+  return _out60;
 }
 
 function _IntersectionObject_coldEnc_13(
@@ -2468,8 +2468,8 @@ function _IntersectionObject_coldEnc_13(
   issues: _Issue[],
 ): boolean {
   if (!_IntersectionObject_cold_5(v, path, issues)) return false;
-  const _ce79: unknown = (v as Date).toISOString();
-  if (!_IntersectionObject_cold_6(_ce79, path, issues)) return false;
+  const _ce82: unknown = (v as Date).toISOString();
+  if (!_IntersectionObject_cold_6(_ce82, path, issues)) return false;
   return true;
 }
 
@@ -2487,126 +2487,127 @@ function _IntersectionObject_coldEnc_12(
     });
     return false;
   }
-  const _o75 = v as _Obj;
-  let _ok76 = true;
-  const _fv77 = _o75.id;
-  const _pl78 = Object.getPrototypeOf(_o75) === Object.prototype;
-  if (!(_pl78 && typeof _fv77 === "string" && _IntersectionObject_fmt_ulid.test(_fv77))) {
-    if (_pl78 ? "id" in _o75 : Object.hasOwn(_o75, "id")) {
+  const _o78 = v as _Obj;
+  let _ok79 = true;
+  const _fv80 = _o78.id;
+  const _pl81 = Object.getPrototypeOf(_o78) === Object.prototype;
+  if (!(_pl81 && typeof _fv80 === "string" && _IntersectionObject_fmt_ulid.test(_fv80))) {
+    if (_pl81 ? "id" in _o78 : Object.hasOwn(_o78, "id")) {
       path.push("id");
-      if (!_IntersectionObject_cold_3(_fv77, path, issues)) _ok76 = false;
+      if (!_IntersectionObject_cold_3(_fv80, path, issues)) _ok79 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "id"], code: "missing_key", expected: "id" });
-      _ok76 = false;
+      _ok79 = false;
     }
   }
-  if (Object.hasOwn(_o75, "createdAt")) {
+  if (Object.hasOwn(_o78, "createdAt")) {
     path.push("createdAt");
-    if (!_IntersectionObject_coldEnc_13(_o75.createdAt, path, issues)) _ok76 = false;
+    if (!_IntersectionObject_coldEnc_13(_o78.createdAt, path, issues)) _ok79 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "createdAt"], code: "missing_key", expected: "createdAt" });
-    _ok76 = false;
+    _ok79 = false;
   }
-  if (!_ok76) return false;
+  if (!_ok79) return false;
   return true;
 }
 
 function _IntersectionObject_enc_14(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o82 = v as _Obj;
-  const _r83 = _o82.id;
-  if (Object.getPrototypeOf(_o82) !== Object.prototype && !_IntersectionObject_own_0(_o82))
+  const _o85 = v as _Obj;
+  const _r86 = _o85.id;
+  if (Object.getPrototypeOf(_o85) !== Object.prototype && !_IntersectionObject_own_0(_o85))
     return _FAIL;
-  if (Array.isArray(_o82)) return _FAIL;
-  if (typeof _r83 !== "string" || !_IntersectionObject_fmt_ulid.test(_r83)) return _FAIL;
-  const _r84 = _o82.createdAt;
-  if (!(_r84 instanceof Date)) return _FAIL;
-  const _ms85 = _r84.getTime();
-  if (Number.isNaN(_ms85) || _ms85 < -62167219200000 || _ms85 > 253402300799999) return _FAIL;
-  const _ce86: unknown = _r84.toISOString();
+  if (Array.isArray(_o85)) return _FAIL;
+  if (typeof _r86 !== "string" || !_IntersectionObject_fmt_ulid.test(_r86)) return _FAIL;
+  const _r87 = _o85.createdAt;
+  if (!(_r87 instanceof Date)) return _FAIL;
+  const _ms88 = _r87.getTime();
+  if (Number.isNaN(_ms88) || _ms88 < -62167219200000 || _ms88 > 253402300799999) return _FAIL;
+  const _ce89: unknown = _r87.toISOString();
   if (
-    typeof _ce86 !== "string" ||
-    !_IntersectionObject_fmt_iso_datetime.test(_ce86) ||
-    !_validateIsoDateTime(_ce86)
+    typeof _ce89 !== "string" ||
+    !_IntersectionObject_fmt_iso_datetime.test(_ce89) ||
+    !_validateIsoDateTime(_ce89)
   )
     return _FAIL;
-  const _out87: Record<string, unknown> = { id: _r83, createdAt: _ce86 };
-  return _out87;
+  const _out90: Record<string, unknown> = { id: _r86, createdAt: _ce89 };
+  return _out90;
 }
 
 function _IntersectionObject_enc_15(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o88 = v as _Obj;
-  const _r89 = _o88.ip;
-  const _pl90 = Object.getPrototypeOf(_o88) === Object.prototype;
-  if (!_pl90 && !_IntersectionObject_own_1(_o88)) return _FAIL;
-  if (Array.isArray(_o88)) return _FAIL;
-  if (typeof _r89 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r89)) return _FAIL;
-  let _h92 = false;
-  let _opt93: unknown;
-  const _r94 = _pl90 ? _o88.ipv6 : undefined;
-  if (_r94 !== undefined || (_pl90 ? "ipv6" in _o88 : Object.hasOwn(_o88, "ipv6"))) {
-    const _r95 = _pl90 ? _r94 : _o88.ipv6;
+  const _o91 = v as _Obj;
+  const _r92 = _o91.ip;
+  const _pl93 = Object.getPrototypeOf(_o91) === Object.prototype;
+  if (!_pl93 && !_IntersectionObject_own_1(_o91)) return _FAIL;
+  if (Array.isArray(_o91)) return _FAIL;
+  if (typeof _r92 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r92)) return _FAIL;
+  let _h95 = false;
+  let _opt96: unknown;
+  const _r97 = _pl93 ? _o91.ipv6 : undefined;
+  if (_r97 !== undefined || (_pl93 ? "ipv6" in _o91 : Object.hasOwn(_o91, "ipv6"))) {
+    const _r98 = _pl93 ? _r97 : _o91.ipv6;
     if (
-      typeof _r95 !== "string" ||
-      !_IntersectionObject_fmt_ipv6.test(_r95) ||
-      !_validateIpv6(_r95)
+      typeof _r98 !== "string" ||
+      !_IntersectionObject_fmt_ipv6.test(_r98) ||
+      !_validateIpv6(_r98)
     )
       return _FAIL;
-    _opt93 = _r95;
-    _h92 = true;
+    _opt96 = _r98;
+    _h95 = true;
   }
-  const _out96: Record<string, unknown> = _h92 ? { ip: _r89, ipv6: _opt93 } : { ip: _r89 };
-  return _out96;
+  const _out99: Record<string, unknown> = _h95 ? { ip: _r92, ipv6: _opt96 } : { ip: _r92 };
+  return _out99;
 }
 
 function _IntersectionObject_enc_16(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o97 = v as _Obj;
-  const _r98 = _o97.id;
-  if (Object.getPrototypeOf(_o97) !== Object.prototype && !_IntersectionObject_own_0(_o97))
+  const _o100 = v as _Obj;
+  const _r101 = _o100.id;
+  if (Object.getPrototypeOf(_o100) !== Object.prototype && !_IntersectionObject_own_0(_o100))
     return _FAIL;
-  if (Array.isArray(_o97)) return _FAIL;
-  if (typeof _r98 !== "string" || !_IntersectionObject_fmt_ulid.test(_r98)) return _FAIL;
-  const _r99 = _o97.createdAt;
-  if (!(_r99 instanceof Date)) return _FAIL;
-  const _ms100 = _r99.getTime();
-  if (Number.isNaN(_ms100) || _ms100 < -62167219200000 || _ms100 > 253402300799999) return _FAIL;
-  const _ce101: unknown = _r99.toISOString();
+  if (Array.isArray(_o100)) return _FAIL;
+  if (typeof _r101 !== "string" || !_IntersectionObject_fmt_ulid.test(_r101)) return _FAIL;
+  const _r102 = _o100.createdAt;
+  if (!(_r102 instanceof Date)) return _FAIL;
+  const _ms103 = _r102.getTime();
+  if (Number.isNaN(_ms103) || _ms103 < -62167219200000 || _ms103 > 253402300799999) return _FAIL;
+  const _ce104: unknown = _r102.toISOString();
   if (
-    typeof _ce101 !== "string" ||
-    !_IntersectionObject_fmt_iso_datetime.test(_ce101) ||
-    !_validateIsoDateTime(_ce101)
+    typeof _ce104 !== "string" ||
+    !_IntersectionObject_fmt_iso_datetime.test(_ce104) ||
+    !_validateIsoDateTime(_ce104)
   )
     return _FAIL;
-  const _out102: Record<string, unknown> = { id: _r98, createdAt: _ce101 };
-  if (typeof v !== "object" || v === null) return _FAIL;
-  const _o103 = v as _Obj;
-  const _r104 = _o103.ip;
-  const _pl105 = Object.getPrototypeOf(_o103) === Object.prototype;
-  if (!_pl105 && !_IntersectionObject_own_1(_o103)) return _FAIL;
-  if (Array.isArray(_o103)) return _FAIL;
-  if (typeof _r104 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r104)) return _FAIL;
-  let _h107 = false;
-  let _opt108: unknown;
-  const _r109 = _pl105 ? _o103.ipv6 : undefined;
-  if (_r109 !== undefined || (_pl105 ? "ipv6" in _o103 : Object.hasOwn(_o103, "ipv6"))) {
-    const _r110 = _pl105 ? _r109 : _o103.ipv6;
+  const _out105: Record<string, unknown> = { id: _r101, createdAt: _ce104 };
+  const _ir106: unknown = v;
+  if (typeof _ir106 !== "object" || _ir106 === null) return _FAIL;
+  const _o107 = _ir106 as _Obj;
+  const _r108 = _o107.ip;
+  const _pl109 = Object.getPrototypeOf(_o107) === Object.prototype;
+  if (!_pl109 && !_IntersectionObject_own_1(_o107)) return _FAIL;
+  if (Array.isArray(_o107)) return _FAIL;
+  if (typeof _r108 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r108)) return _FAIL;
+  let _h111 = false;
+  let _opt112: unknown;
+  const _r113 = _pl109 ? _o107.ipv6 : undefined;
+  if (_r113 !== undefined || (_pl109 ? "ipv6" in _o107 : Object.hasOwn(_o107, "ipv6"))) {
+    const _r114 = _pl109 ? _r113 : _o107.ipv6;
     if (
-      typeof _r110 !== "string" ||
-      !_IntersectionObject_fmt_ipv6.test(_r110) ||
-      !_validateIpv6(_r110)
+      typeof _r114 !== "string" ||
+      !_IntersectionObject_fmt_ipv6.test(_r114) ||
+      !_validateIpv6(_r114)
     )
       return _FAIL;
-    _opt108 = _r110;
-    _h107 = true;
+    _opt112 = _r114;
+    _h111 = true;
   }
-  const _out111: Record<string, unknown> = _h107 ? { ip: _r104, ipv6: _opt108 } : { ip: _r104 };
-  const _ix112 = _mergeIntersect(_out102, _out111);
-  if (!_ix112.ok) return _FAIL;
-  return _ix112.value;
+  const _out115: Record<string, unknown> = _h111 ? { ip: _r108, ipv6: _opt112 } : { ip: _r108 };
+  const _ix116 = _mergeIntersect(_out105, _out115);
+  if (!_ix116.ok) return _FAIL;
+  return _ix116.value;
 }
 
 function _IntersectionObject_is_root(v: unknown): boolean {
@@ -2621,17 +2622,18 @@ function _IntersectionObject_is_root(v: unknown): boolean {
   if (!(_p2 instanceof Date)) return false;
   const _ms3 = _p2.getTime();
   if (Number.isNaN(_ms3) || _ms3 < -62167219200000 || _ms3 > 253402300799999) return false;
-  if (typeof v !== "object" || v === null) return false;
-  const _o4 = v as _Obj;
-  const _p5 = _o4.ip;
-  const _pl6 = Object.getPrototypeOf(_o4) === Object.prototype;
-  if (!_pl6 && !_IntersectionObject_own_1(_o4)) return false;
-  if (Array.isArray(_o4)) return false;
-  if (typeof _p5 !== "string" || !_IntersectionObject_fmt_ipv4.test(_p5)) return false;
-  const _r8 = _pl6 ? _o4.ipv6 : undefined;
-  if (_r8 !== undefined || (_pl6 ? "ipv6" in _o4 : Object.hasOwn(_o4, "ipv6"))) {
-    const _p7 = _pl6 ? _r8 : _o4.ipv6;
-    if (typeof _p7 !== "string" || !_IntersectionObject_fmt_ipv6.test(_p7) || !_validateIpv6(_p7))
+  const _ir4: unknown = v;
+  if (typeof _ir4 !== "object" || _ir4 === null) return false;
+  const _o5 = _ir4 as _Obj;
+  const _p6 = _o5.ip;
+  const _pl7 = Object.getPrototypeOf(_o5) === Object.prototype;
+  if (!_pl7 && !_IntersectionObject_own_1(_o5)) return false;
+  if (Array.isArray(_o5)) return false;
+  if (typeof _p6 !== "string" || !_IntersectionObject_fmt_ipv4.test(_p6)) return false;
+  const _r9 = _pl7 ? _o5.ipv6 : undefined;
+  if (_r9 !== undefined || (_pl7 ? "ipv6" in _o5 : Object.hasOwn(_o5, "ipv6"))) {
+    const _p8 = _pl7 ? _r9 : _o5.ipv6;
+    if (typeof _p8 !== "string" || !_IntersectionObject_fmt_ipv6.test(_p8) || !_validateIpv6(_p8))
       return false;
   }
   return true;
@@ -2645,49 +2647,50 @@ export function isIntersectionObject(
 
 function _IntersectionObject_dec_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o9 = v as _Obj;
-  const _r10 = _o9.id;
-  if (Object.getPrototypeOf(_o9) !== Object.prototype && !_IntersectionObject_own_0(_o9))
+  const _o10 = v as _Obj;
+  const _r11 = _o10.id;
+  if (Object.getPrototypeOf(_o10) !== Object.prototype && !_IntersectionObject_own_0(_o10))
     return _FAIL;
-  if (Array.isArray(_o9)) return _FAIL;
-  if (typeof _r10 !== "string" || !_IntersectionObject_fmt_ulid.test(_r10)) return _FAIL;
-  const _r11 = _o9.createdAt;
+  if (Array.isArray(_o10)) return _FAIL;
+  if (typeof _r11 !== "string" || !_IntersectionObject_fmt_ulid.test(_r11)) return _FAIL;
+  const _r12 = _o10.createdAt;
   if (
-    typeof _r11 !== "string" ||
-    !_IntersectionObject_fmt_iso_datetime.test(_r11) ||
-    !_validateIsoDateTime(_r11)
+    typeof _r12 !== "string" ||
+    !_IntersectionObject_fmt_iso_datetime.test(_r12) ||
+    !_validateIsoDateTime(_r12)
   )
     return _FAIL;
-  const _cd12: unknown = new Date(_r11);
-  if (!(_cd12 instanceof Date)) return _FAIL;
-  const _ms13 = _cd12.getTime();
-  if (Number.isNaN(_ms13) || _ms13 < -62167219200000 || _ms13 > 253402300799999) return _FAIL;
-  const _out14: Record<string, unknown> = { id: _r10, createdAt: _cd12 };
-  if (typeof v !== "object" || v === null) return _FAIL;
-  const _o15 = v as _Obj;
-  const _r16 = _o15.ip;
-  const _pl17 = Object.getPrototypeOf(_o15) === Object.prototype;
-  if (!_pl17 && !_IntersectionObject_own_1(_o15)) return _FAIL;
-  if (Array.isArray(_o15)) return _FAIL;
-  if (typeof _r16 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r16)) return _FAIL;
-  let _h19 = false;
-  let _opt20: unknown;
-  const _r21 = _pl17 ? _o15.ipv6 : undefined;
-  if (_r21 !== undefined || (_pl17 ? "ipv6" in _o15 : Object.hasOwn(_o15, "ipv6"))) {
-    const _r22 = _pl17 ? _r21 : _o15.ipv6;
+  const _cd13: unknown = new Date(_r12);
+  if (!(_cd13 instanceof Date)) return _FAIL;
+  const _ms14 = _cd13.getTime();
+  if (Number.isNaN(_ms14) || _ms14 < -62167219200000 || _ms14 > 253402300799999) return _FAIL;
+  const _out15: Record<string, unknown> = { id: _r11, createdAt: _cd13 };
+  const _ir16: unknown = v;
+  if (typeof _ir16 !== "object" || _ir16 === null) return _FAIL;
+  const _o17 = _ir16 as _Obj;
+  const _r18 = _o17.ip;
+  const _pl19 = Object.getPrototypeOf(_o17) === Object.prototype;
+  if (!_pl19 && !_IntersectionObject_own_1(_o17)) return _FAIL;
+  if (Array.isArray(_o17)) return _FAIL;
+  if (typeof _r18 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r18)) return _FAIL;
+  let _h21 = false;
+  let _opt22: unknown;
+  const _r23 = _pl19 ? _o17.ipv6 : undefined;
+  if (_r23 !== undefined || (_pl19 ? "ipv6" in _o17 : Object.hasOwn(_o17, "ipv6"))) {
+    const _r24 = _pl19 ? _r23 : _o17.ipv6;
     if (
-      typeof _r22 !== "string" ||
-      !_IntersectionObject_fmt_ipv6.test(_r22) ||
-      !_validateIpv6(_r22)
+      typeof _r24 !== "string" ||
+      !_IntersectionObject_fmt_ipv6.test(_r24) ||
+      !_validateIpv6(_r24)
     )
       return _FAIL;
-    _opt20 = _r22;
-    _h19 = true;
+    _opt22 = _r24;
+    _h21 = true;
   }
-  const _out23: Record<string, unknown> = _h19 ? { ip: _r16, ipv6: _opt20 } : { ip: _r16 };
-  const _ix24 = _mergeIntersect(_out14, _out23);
-  if (!_ix24.ok) return _FAIL;
-  return _ix24.value;
+  const _out25: Record<string, unknown> = _h21 ? { ip: _r18, ipv6: _opt22 } : { ip: _r18 };
+  const _ix26 = _mergeIntersect(_out15, _out25);
+  if (!_ix26.ok) return _FAIL;
+  return _ix26.value;
 }
 
 function _IntersectionObject_cold_root(
@@ -2695,10 +2698,10 @@ function _IntersectionObject_cold_root(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok43 = true;
-  if (!_IntersectionObject_cold_2(v, path, issues)) _ok43 = false;
-  if (!_IntersectionObject_cold_7(v, path, issues)) _ok43 = false;
-  if (!_ok43) return false;
+  let _ok45 = true;
+  if (!_IntersectionObject_cold_2(v, path, issues)) _ok45 = false;
+  if (!_IntersectionObject_cold_7(v, path, issues)) _ok45 = false;
+  if (!_ok45) return false;
   if (
     !_mergeIntersect(_IntersectionObject_dec_10(v), _IntersectionObject_dec_11(v), path, issues).ok
   )
@@ -2729,49 +2732,50 @@ export function parseIntersectionObject(
 
 function _IntersectionObject_enc_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o59 = v as _Obj;
-  const _r60 = _o59.id;
-  if (Object.getPrototypeOf(_o59) !== Object.prototype && !_IntersectionObject_own_0(_o59))
+  const _o61 = v as _Obj;
+  const _r62 = _o61.id;
+  if (Object.getPrototypeOf(_o61) !== Object.prototype && !_IntersectionObject_own_0(_o61))
     return _FAIL;
-  if (Array.isArray(_o59)) return _FAIL;
-  if (typeof _r60 !== "string" || !_IntersectionObject_fmt_ulid.test(_r60)) return _FAIL;
-  const _r61 = _o59.createdAt;
-  if (!(_r61 instanceof Date)) return _FAIL;
-  const _ms62 = _r61.getTime();
-  if (Number.isNaN(_ms62) || _ms62 < -62167219200000 || _ms62 > 253402300799999) return _FAIL;
-  const _ce63: unknown = _r61.toISOString();
+  if (Array.isArray(_o61)) return _FAIL;
+  if (typeof _r62 !== "string" || !_IntersectionObject_fmt_ulid.test(_r62)) return _FAIL;
+  const _r63 = _o61.createdAt;
+  if (!(_r63 instanceof Date)) return _FAIL;
+  const _ms64 = _r63.getTime();
+  if (Number.isNaN(_ms64) || _ms64 < -62167219200000 || _ms64 > 253402300799999) return _FAIL;
+  const _ce65: unknown = _r63.toISOString();
   if (
-    typeof _ce63 !== "string" ||
-    !_IntersectionObject_fmt_iso_datetime.test(_ce63) ||
-    !_validateIsoDateTime(_ce63)
+    typeof _ce65 !== "string" ||
+    !_IntersectionObject_fmt_iso_datetime.test(_ce65) ||
+    !_validateIsoDateTime(_ce65)
   )
     return _FAIL;
-  const _out64: Record<string, unknown> = { id: _r60, createdAt: _ce63 };
-  if (typeof v !== "object" || v === null) return _FAIL;
-  const _o65 = v as _Obj;
-  const _r66 = _o65.ip;
-  const _pl67 = Object.getPrototypeOf(_o65) === Object.prototype;
-  if (!_pl67 && !_IntersectionObject_own_1(_o65)) return _FAIL;
-  if (Array.isArray(_o65)) return _FAIL;
-  if (typeof _r66 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r66)) return _FAIL;
-  let _h69 = false;
-  let _opt70: unknown;
-  const _r71 = _pl67 ? _o65.ipv6 : undefined;
-  if (_r71 !== undefined || (_pl67 ? "ipv6" in _o65 : Object.hasOwn(_o65, "ipv6"))) {
-    const _r72 = _pl67 ? _r71 : _o65.ipv6;
+  const _out66: Record<string, unknown> = { id: _r62, createdAt: _ce65 };
+  const _ir67: unknown = v;
+  if (typeof _ir67 !== "object" || _ir67 === null) return _FAIL;
+  const _o68 = _ir67 as _Obj;
+  const _r69 = _o68.ip;
+  const _pl70 = Object.getPrototypeOf(_o68) === Object.prototype;
+  if (!_pl70 && !_IntersectionObject_own_1(_o68)) return _FAIL;
+  if (Array.isArray(_o68)) return _FAIL;
+  if (typeof _r69 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r69)) return _FAIL;
+  let _h72 = false;
+  let _opt73: unknown;
+  const _r74 = _pl70 ? _o68.ipv6 : undefined;
+  if (_r74 !== undefined || (_pl70 ? "ipv6" in _o68 : Object.hasOwn(_o68, "ipv6"))) {
+    const _r75 = _pl70 ? _r74 : _o68.ipv6;
     if (
-      typeof _r72 !== "string" ||
-      !_IntersectionObject_fmt_ipv6.test(_r72) ||
-      !_validateIpv6(_r72)
+      typeof _r75 !== "string" ||
+      !_IntersectionObject_fmt_ipv6.test(_r75) ||
+      !_validateIpv6(_r75)
     )
       return _FAIL;
-    _opt70 = _r72;
-    _h69 = true;
+    _opt73 = _r75;
+    _h72 = true;
   }
-  const _out73: Record<string, unknown> = _h69 ? { ip: _r66, ipv6: _opt70 } : { ip: _r66 };
-  const _ix74 = _mergeIntersect(_out64, _out73);
-  if (!_ix74.ok) return _FAIL;
-  return _ix74.value;
+  const _out76: Record<string, unknown> = _h72 ? { ip: _r69, ipv6: _opt73 } : { ip: _r69 };
+  const _ix77 = _mergeIntersect(_out66, _out76);
+  if (!_ix77.ok) return _FAIL;
+  return _ix77.value;
 }
 
 function _IntersectionObject_coldEnc_root(
@@ -2779,10 +2783,10 @@ function _IntersectionObject_coldEnc_root(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok81 = true;
-  if (!_IntersectionObject_coldEnc_12(v, path, issues)) _ok81 = false;
-  if (!_IntersectionObject_cold_7(v, path, issues)) _ok81 = false;
-  if (!_ok81) return false;
+  let _ok84 = true;
+  if (!_IntersectionObject_coldEnc_12(v, path, issues)) _ok84 = false;
+  if (!_IntersectionObject_cold_7(v, path, issues)) _ok84 = false;
+  if (!_ok84) return false;
   if (
     !_mergeIntersect(_IntersectionObject_enc_14(v), _IntersectionObject_enc_15(v), path, issues).ok
   )
@@ -2804,9 +2808,9 @@ export function encodeIntersectionObject(
 }
 
 function _IntersectionObject_str_root(v: unknown): string {
-  const _si113 = _IntersectionObject_enc_16(v);
-  if (_si113 === _FAIL) throw new TypeError("Invalid intersection encoding");
-  return JSON.stringify(_si113) ?? "null";
+  const _si117 = _IntersectionObject_enc_16(v);
+  if (_si117 === _FAIL) throw new TypeError("Invalid intersection encoding");
+  return JSON.stringify(_si117) ?? "null";
 }
 
 export function stringifyIntersectionObject(
@@ -2844,16 +2848,16 @@ function _IntersectionScalar_cold_0(
     });
     return false;
   }
-  let _ok1 = true;
+  let _ok3 = true;
   if (v.length < 8) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 8 characters" });
-    _ok1 = false;
+    _ok3 = false;
   }
   if (!v.startsWith("usr_")) {
     issues.push({ path: [...path], code: "invalid_string", expected: 'startsWith("usr_")' });
-    _ok1 = false;
+    _ok3 = false;
   }
-  if (!_ok1) return false;
+  if (!_ok3) return false;
   return true;
 }
 
@@ -2871,30 +2875,32 @@ function _IntersectionScalar_cold_1(
     });
     return false;
   }
-  let _ok2 = true;
+  let _ok4 = true;
   if (!v.endsWith("_v1")) {
     issues.push({ path: [...path], code: "invalid_string", expected: 'endsWith("_v1")' });
-    _ok2 = false;
+    _ok4 = false;
   }
   if (!v.includes("admin")) {
     issues.push({ path: [...path], code: "invalid_string", expected: 'includes("admin")' });
-    _ok2 = false;
+    _ok4 = false;
   }
-  if (!_ok2) return false;
+  if (!_ok4) return false;
   return true;
 }
 
 function _IntersectionScalar_enc_2(v: unknown): unknown {
   if (typeof v !== "string" || v.length < 8 || !v.startsWith("usr_")) return _FAIL;
-  if (typeof v !== "string" || !v.endsWith("_v1") || !v.includes("admin")) return _FAIL;
-  const _ix4 = _mergeIntersect(v, v);
-  if (!_ix4.ok) return _FAIL;
-  return _ix4.value;
+  const _ir6: unknown = v;
+  if (typeof _ir6 !== "string" || !_ir6.endsWith("_v1") || !_ir6.includes("admin")) return _FAIL;
+  const _ix7 = _mergeIntersect(v, _ir6);
+  if (!_ix7.ok) return _FAIL;
+  return _ix7.value;
 }
 
 function _IntersectionScalar_is_root(v: unknown): boolean {
   if (typeof v !== "string" || v.length < 8 || !v.startsWith("usr_")) return false;
-  if (typeof v !== "string" || !v.endsWith("_v1") || !v.includes("admin")) return false;
+  const _ir0: unknown = v;
+  if (typeof _ir0 !== "string" || !_ir0.endsWith("_v1") || !_ir0.includes("admin")) return false;
   return true;
 }
 
@@ -2906,10 +2912,11 @@ export function isIntersectionScalar(
 
 function _IntersectionScalar_dec_root(v: unknown): unknown {
   if (typeof v !== "string" || v.length < 8 || !v.startsWith("usr_")) return _FAIL;
-  if (typeof v !== "string" || !v.endsWith("_v1") || !v.includes("admin")) return _FAIL;
-  const _ix0 = _mergeIntersect(v, v);
-  if (!_ix0.ok) return _FAIL;
-  return _ix0.value;
+  const _ir1: unknown = v;
+  if (typeof _ir1 !== "string" || !_ir1.endsWith("_v1") || !_ir1.includes("admin")) return _FAIL;
+  const _ix2 = _mergeIntersect(v, _ir1);
+  if (!_ix2.ok) return _FAIL;
+  return _ix2.value;
 }
 
 function _IntersectionScalar_cold_root(
@@ -2917,10 +2924,10 @@ function _IntersectionScalar_cold_root(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok3 = true;
-  if (!_IntersectionScalar_cold_0(v, path, issues)) _ok3 = false;
-  if (!_IntersectionScalar_cold_1(v, path, issues)) _ok3 = false;
-  if (!_ok3) return false;
+  let _ok5 = true;
+  if (!_IntersectionScalar_cold_0(v, path, issues)) _ok5 = false;
+  if (!_IntersectionScalar_cold_1(v, path, issues)) _ok5 = false;
+  if (!_ok5) return false;
   return true;
 }
 
@@ -2952,9 +2959,9 @@ export function encodeIntersectionScalar(
 }
 
 function _IntersectionScalar_str_root(v: unknown): string {
-  const _si5 = _IntersectionScalar_enc_2(v);
-  if (_si5 === _FAIL) throw new TypeError("Invalid intersection encoding");
-  return JSON.stringify(_si5) ?? "null";
+  const _si8 = _IntersectionScalar_enc_2(v);
+  if (_si8 === _FAIL) throw new TypeError("Invalid intersection encoding");
+  return JSON.stringify(_si8) ?? "null";
 }
 
 export function stringifyIntersectionScalar(

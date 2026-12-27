@@ -437,13 +437,13 @@ describe("P0 & P1 Production Additions Conformance (Ref === Compiled AOT)", () =
       expect(aBad.issues[0]?.message).toBe("结束时间必须晚于开始时间");
 
       // Error formatters reflect the exact anchored path
-      expect(summarizeIssues(aBad.issues, "zh-CN")).toBe("range.end 结束时间必须晚于开始时间");
-      expect(flattenIssues(aBad.issues, "zh-CN").fieldErrors["range.end"]).toEqual([
+      expect(summarizeIssues(aBad.issues)).toBe("range.end 结束时间必须晚于开始时间");
+      expect(flattenIssues(aBad.issues).fieldErrors["range.end"]).toEqual([
         "结束时间必须晚于开始时间",
       ]);
-      expect(
-        treeifyIssues(aBad.issues, "zh-CN").properties?.range?.properties?.end?.errors,
-      ).toEqual(["结束时间必须晚于开始时间"]);
+      expect(treeifyIssues(aBad.issues).properties?.range?.properties?.end?.errors).toEqual([
+        "结束时间必须晚于开始时间",
+      ]);
     }
 
     // Encode also anchors path ["range", "end"] on domain failure
