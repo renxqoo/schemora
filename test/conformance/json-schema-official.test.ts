@@ -119,7 +119,6 @@ describe("Official JSON Schema Test Suite on Ref and generated AOT", () => {
     const { groups, cases } = await runSuite(CORE_FILES, "core");
     expect(groups).toBe(266);
     expect(cases).toBe(953);
-    console.log(`Core: ${groups} groups, ${cases} cases`);
   });
   // Include the 2019 recursive forms, 2020 URI references and named
   // dynamic references from the next draft. No compatibility filtering.
@@ -140,6 +139,6 @@ describe("Official JSON Schema Test Suite on Ref and generated AOT", () => {
   test("all format assertions including email agree with the official expectations", async () => {
     const { counts, cases } = await runSuite(FORMAT_FILES, "formats");
     expect([...counts.values()]).toEqual([29, 82, 50, 42, 41, 51, 71]);
-    console.log(`Formats: ${cases} cases including ${counts.get("format-email.json")} email cases`);
+    expect(cases).toBe(366);
   });
 });

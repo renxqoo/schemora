@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { fromJsonSchema } from "../../src/json-schema/from-json-schema.ts";
 import { toJsonSchema } from "../../src/json-schema/index.ts";
-import { refDecode, refEncode, refIs, refStringify } from "../../src/ref/interpreter.ts";
+import { refDecode, refEncode, refIs, refStringify } from "../../src/ref/index.ts";
 import * as AOT from "../fixtures/exhaustive.gen.ts";
 import * as S from "../fixtures/exhaustive.schema.ts";
 

@@ -1074,6 +1074,7 @@ function _CreateOrderV2_dec_16(v: unknown): unknown {
 function _CreateOrderV2_cold_14(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_CreateOrderV2_cold_15(v, path, issues)) return false;
   const _rv69 = _CreateOrderV2_dec_16(v);
+  if (_rv69 === _FAIL) return false;
   if (!_testPredicate(_CreateOrderV2_deps[0]!, _rv69)) {
     issues.push({ path: [...path, "end"], code: "custom", message: "结束时间必须晚于开始时间" });
     return false;

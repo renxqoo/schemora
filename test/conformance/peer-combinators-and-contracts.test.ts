@@ -236,22 +236,43 @@ describe("Peer-Library Conformance: Derivations, Standard Schema, Async, Contain
         issues: [{ code: "custom", path: [], message: "downstream failed" }],
       });
 
-      // Interleaved concurrent requests with inverted delays stay isolated
+      // Interleaved concurrent requests resolved out of order stay isolated (deterministic, no timers)
+      const deferred = new Map<number, () => void>();
+      const started: number[] = [];
+      let notifyAllStarted: (() => void) | undefined;
+      const allStarted = new Promise<void>((resolve) => {
+        notifyAllStarted = resolve;
+      });
       const Delayed = asyncSchema(s.int()).refine(
         async (n) => {
-          await new Promise((r) => setTimeout(r, n === 1 ? 15 : 1));
+          started.push(n);
+          if (started.length === 3) notifyAllStarted?.();
+          await new Promise<void>((resolve) => {
+            deferred.set(n, resolve);
+          });
           return n % 2 === 0;
         },
         { message: "must be even", path: ["n"] },
       );
-      const [r1, r2, r3] = await Promise.all([
-        Delayed.decode(1),
-        Delayed.decode(2),
-        Delayed.decode(3),
-      ]);
-      expect(r1.ok).toBe(false);
+      const p1 = Delayed.decode(1);
+      const p2 = Delayed.decode(2);
+      const p3 = Delayed.decode(3);
+      await allStarted;
+      // Resolve in reverse order (3 -> 2 -> 1) deterministically
+      expect(started).toEqual([1, 2, 3]);
+      deferred.get(3)!();
+      deferred.get(2)!();
+      deferred.get(1)!();
+      const [r1, r2, r3] = await Promise.all([p1, p2, p3]);
+      expect(r1).toEqual({
+        ok: false,
+        issues: [{ code: "custom", path: ["n"], message: "must be even" }],
+      });
       expect(r2).toEqual({ ok: true, value: 2 });
-      expect(r3.ok).toBe(false);
+      expect(r3).toEqual({
+        ok: false,
+        issues: [{ code: "custom", path: ["n"], message: "must be even" }],
+      });
     } finally {
       await cleanup();
     }

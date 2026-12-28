@@ -915,6 +915,7 @@ function _DateRangeAnchored_cold_2(
 ): boolean {
   if (!_DateRangeAnchored_cold_3(v, path, issues)) return false;
   const _rv26 = _DateRangeAnchored_dec_7(v);
+  if (_rv26 === _FAIL) return false;
   if (!_testPredicate(_DateRangeAnchored_deps[0]!, _rv26)) {
     issues.push({ path: [...path, "end"], code: "custom", message: "结束时间必须晚于开始时间" });
     return false;
@@ -2870,10 +2871,14 @@ function _NullishDateSymbolJson_str_29(v: unknown, _depth = 0): string {
   for (let _i98 = 0; _i98 < _ks97.length; _i98++) {
     const _k99 = _ks97[_i98]!;
     const _kv100 = _sr94[_k99];
-    if (_kv100 === undefined) continue;
-    _s95 +=
-      _sep96 + _escStr(_k99) + ":" + _NullishDateSymbolJson_str_lazy_JsonValue(_kv100, _depth + 1);
-    _sep96 = ",";
+    if (_kv100 !== undefined) {
+      _s95 +=
+        _sep96 +
+        _escStr(_k99) +
+        ":" +
+        _NullishDateSymbolJson_str_lazy_JsonValue(_kv100, _depth + 1);
+      _sep96 = ",";
+    }
   }
   return _s95 + "}";
 }

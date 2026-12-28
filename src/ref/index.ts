@@ -1,6 +1,12 @@
 import { ValidationError, type Issue, type Result } from "../core/result.ts";
-import type { AnySchema, EncodableSchema, InferIn, InferOut, IsEncodable } from "../ir/nodes.ts";
-import { DEFAULT_MAX_DEPTH, depthLimit } from "../ir/walk.ts";
+import { DEFAULT_MAX_DEPTH, depthLimit } from "../ir/depth.ts";
+import type {
+  AnySchema,
+  EncodableSchema,
+  InferIn,
+  InferOut,
+  IsEncodable,
+} from "../ir/schema-types.ts";
 import { checkedJson, describeType } from "../runtime/helpers.ts";
 import { decodeNode, encodeNode, validateDomainNode } from "./convert.ts";
 import {

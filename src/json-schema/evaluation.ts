@@ -1,5 +1,5 @@
 import { refineWithDepth } from "../ir/builders.ts";
-import type { EncodableSchema, Schema } from "../ir/nodes.ts";
+import type { EncodableSchema, Schema } from "../ir/schema-types.ts";
 import type { Collection, Compiled, MarkLocations, Scope } from "./scope.ts";
 
 const markAll: MarkLocations = (value, seen) => {

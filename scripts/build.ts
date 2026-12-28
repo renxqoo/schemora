@@ -115,7 +115,10 @@ async function main(): Promise<void> {
     "runtime/index.js",
     "errors/index.js",
     "async/index.js",
+    "audit/index.js",
+    "compiler/index.js",
   ]);
+  const validatorFreeEntries = new Set(["schema/index.js", "audit/index.js"]);
   for (const entry of browserSafeEntries) {
     const pending = new Set([path.join(DIST_DIR, entry)]);
     for (const file of pending) {
@@ -125,8 +128,10 @@ async function main(): Promise<void> {
         violations.push(`interpreter leaked into ${entry} via ${label}`);
       }
       if (
-        entry === "schema/index.js" &&
-        /\b(?:validateIsoDateTime|validateIpv6|checkMultipleOf|matchTemplate)\b/.test(content)
+        validatorFreeEntries.has(entry) &&
+        /\b(?:validateIsoDateTime|validateIpv6|checkMultipleOf|matchTemplate|matchesMime|validateHttpUrl)\b/.test(
+          content,
+        )
       ) {
         violations.push(`validator leaked into ${entry} via ${label}`);
       }

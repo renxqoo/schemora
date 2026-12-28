@@ -306,7 +306,7 @@ bun run test:soak
 
 ## Examples & community
 
-- **Runnable examples**: [examples/README.md](./examples/README.md) (basic validation, codecs & events, async & audit, CLI AOT, bundler AOT)
+- **Runnable examples**: [examples/README.md](./examples/README.md) (basic validation, codecs & events, async & audit, CLI AOT, bundler AOT, Bun backend AOT)
 - **Benchmarks & stability**: [bench/RESULTS.md](./bench/RESULTS.md) and [bench/STABILITY.md](./bench/STABILITY.md)
 - **Correctness invariants**: [INVARIANTS.md](./INVARIANTS.md)
 - **Contributing**: [CONTRIBUTING.md](./CONTRIBUTING.md)

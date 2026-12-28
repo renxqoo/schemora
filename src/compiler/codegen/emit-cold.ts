@@ -4,8 +4,10 @@ import {
   canAcceptUndefined,
   fieldMessage,
   hasPropertyDefault,
+  isGuaranteedStringOutput,
   isNodePureIdentity,
   isSafePlainKey,
+  needsProjectedObjectBounds,
 } from "../../ir/properties.ts";
 import { walkNodes } from "../../ir/traverse.ts";
 import {
@@ -38,14 +40,6 @@ function coldTag(mode: ColdMode): "cold" | "coldEnc" | "coldDom" {
 
 function coldResidualTag(mode: ColdMode): "coldr" | "coldEncr" | "coldDomr" {
   return mode === "decode" ? "coldr" : mode === "encode" ? "coldEncr" : "coldDomr";
-}
-
-function needsObjectBounds(node: ObjectNode): boolean {
-  return (
-    (node.extraKeys === "strip" && node.minProps !== undefined && node.minProps > 0) ||
-    (node.maxProps !== undefined &&
-      (node.extraKeys === "passthrough" || node.props.length > node.maxProps))
-  );
 }
 
 export function hasDistinctEncodeCold(
@@ -84,7 +78,7 @@ export function hasDistinctDomainCold(
     (n) =>
       (n.kind === "codec" && !isTotalBuiltinCodec(n)) ||
       n.kind === "transform" ||
-      (n.kind === "object" && needsObjectBounds(n)) ||
+      (n.kind === "object" && needsProjectedObjectBounds(n)) ||
       (n.kind === "array" && n.unique && !isNodePureIdentity(n.item, lazyDefs, "encode")) ||
       (n.kind === "intersection" &&
         (!isNodePureIdentity(n.left, lazyDefs, "encode") ||
@@ -1108,6 +1102,7 @@ function emitColdCombinator(
         out.push(
           `${ind}const ${checked} = ${emitConvertSubFn(ctx, node.inner, "decode")}(${expr}${innerArg});`,
         );
+        out.push(`${ind}if (${checked} === _FAIL) return false;`);
       }
       out.push(
         `${ind}if (!${ctx.useHelper("testPredicate")}(${ctx.depExpr(node.check.fn)}, ${checked}${ctx.budgetArg(node, inLazy)})) { issues.push({ path: ${issuePathExpr}, code: "custom"${msgLit} }); return false; }`,
@@ -1248,7 +1243,22 @@ function emitColdCombinator(
       out.push(
         `${ind}if (!${innerFn}(${expr}, path, issues${ctx.subDepthArg(node.inner, inLazy)})) return false;`,
       );
-      if (node.builtin !== undefined) return;
+      if (node.builtin !== undefined) {
+        if (isGuaranteedStringOutput(node.inner)) return;
+        let inVal = expr;
+        if (!isNodePureIdentity(node.inner, ctx.analyzed.lazyDefs, "decode")) {
+          const decInnerFn = emitConvertSubFn(ctx, node.inner, "decode");
+          inVal = ctx.v("_tv");
+          out.push(
+            `${ind}const ${inVal} = ${decInnerFn}(${expr}${ctx.subDepthArg(node.inner, inLazy)});`,
+          );
+          out.push(`${ind}if (${inVal} === _FAIL) return false;`);
+        }
+        out.push(
+          `${ind}if (typeof ${inVal} !== "string") { issues.push({ path: [...path], code: "invalid_type", expected: "string", received: ${ctx.useHelper("describeType")}(${inVal}) }); return false; }`,
+        );
+        return;
+      }
       let inVal = expr;
       if (!isNodePureIdentity(node.inner, ctx.analyzed.lazyDefs, "decode")) {
         const decInnerFn = emitConvertSubFn(ctx, node.inner, "decode");

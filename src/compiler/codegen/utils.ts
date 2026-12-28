@@ -1,9 +1,7 @@
 import type { LiteralValue, TemplatePart } from "../../ir/ast.ts";
-import { compileExpression } from "../../ir/template-match.ts";
+import { compileExpression } from "../../ir/regex.ts";
 
 const IDENT_RE = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
-const INVALID_IDENT_CHARS_RE = /[^a-zA-Z0-9_$]/g;
-const LEADING_DIGIT_RE = /^[0-9]/;
 
 export function isValidIdent(key: string): boolean {
   return IDENT_RE.test(key);
@@ -34,11 +32,6 @@ export function serializePrimitiveDefault(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export function sanitizeIdent(name: string): string {
-  const cleaned = name.replace(INVALID_IDENT_CHARS_RE, "_");
-  return LEADING_DIGIT_RE.test(cleaned) || cleaned.length === 0 ? `_${cleaned}` : cleaned;
-}
-
 export function regexLiteral(source: string, flags: string): string {
   return `/${source}/${flags}`;
 }
@@ -53,6 +46,11 @@ export function emitTemplatePart(part: TemplatePart): string {
   }
   if ("anyOf" in part) return `{anyOf:[${part.anyOf.map(emitTemplatePart).join(",")}]}`;
   if ("parts" in part) return `{parts:[${part.parts.map(emitTemplatePart).join(",")}]}`;
+  if ("min" in part) {
+    return part.max === undefined
+      ? `{min:${serializePrimitiveDefault(part.min)}}`
+      : `{min:${serializePrimitiveDefault(part.min)},max:${serializePrimitiveDefault(part.max)}}`;
+  }
   if ("expression" in part) return compileExpression(part.expression, regexLiteral);
   if ("source" in part) return regexLiteral(part.source, part.flags);
   return JSON.stringify(part);

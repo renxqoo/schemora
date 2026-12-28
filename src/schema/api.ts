@@ -1,11 +1,10 @@
-import { COMPILE_METHODS } from "../ir/compile-methods.ts";
 import { withCodecs } from "../codecs/core.ts";
-import { compileSchema } from "../compile-api.ts";
+import type { JsonSchemaObject, JsonSchemaOptions } from "../core/json-schema-types.ts";
 import { createSchemaBuilders } from "../ir/builders.ts";
-import { toJsonSchema } from "../json-schema/to-json-schema.ts";
-
-import type { AnySchema, CompiledSchema } from "../ir/nodes.ts";
-import type { JsonSchemaObject, JsonSchemaOptions } from "../json-schema/to-json-schema.ts";
+import { COMPILE_METHODS } from "../ir/compile-methods.ts";
+import type { AnySchema, CompiledSchema } from "../ir/schema-types.ts";
+import { toJsonSchema } from "../ir/to-json-schema.ts";
+import { compileSchema } from "./compile.ts";
 
 interface RuntimeCacheEntry {
   compiled?: CompiledSchema<unknown, unknown, boolean>;

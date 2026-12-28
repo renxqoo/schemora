@@ -500,9 +500,10 @@ function _BoundedRecord_str_root(v: unknown): string {
   for (let _i22 = 0; _i22 < _ks21.length; _i22++) {
     const _k23 = _ks21[_i22]!;
     const _kv24 = _sr18[_k23];
-    if (_kv24 === undefined) continue;
-    _s19 += _sep20 + _escStr(_k23) + ":" + ("" + (_kv24 as number));
-    _sep20 = ",";
+    if (_kv24 !== undefined) {
+      _s19 += _sep20 + _escStr(_k23) + ":" + ("" + (_kv24 as number));
+      _sep20 = ",";
+    }
   }
   return _s19 + "}";
 }
@@ -920,7 +921,7 @@ function _CatchReadonlyBrand_str_root(v: unknown): string {
     '{"userId":"' +
     (_so36.userId as string) +
     '","role":' +
-    JSON.stringify(_sp37) +
+    _escStr(_sp37 as string) +
     ',"retries":' +
     ("" + (_sp38 as number)) +
     ',"token":"' +
@@ -1000,6 +1001,7 @@ function _ChecksPipeline_dec_8(v: unknown): unknown {
 function _ChecksPipeline_cold_4(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_ChecksPipeline_cold_5(v, path, issues)) return false;
   const _rv22 = _ChecksPipeline_dec_8(v);
+  if (_rv22 === _FAIL) return false;
   if (!_testPredicate(_ChecksPipeline_deps[3]!, _rv22)) {
     issues.push({ path: [...path], code: "custom" });
     return false;
@@ -1022,6 +1024,7 @@ function _ChecksPipeline_dec_9(v: unknown): unknown {
 function _ChecksPipeline_cold_3(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_ChecksPipeline_cold_4(v, path, issues)) return false;
   const _rv25 = _ChecksPipeline_dec_9(v);
+  if (_rv25 === _FAIL) return false;
   if (!_testPredicate(_ChecksPipeline_deps[2]!, _rv25)) {
     issues.push({ path: [...path], code: "custom" });
     return false;
@@ -1049,6 +1052,7 @@ function _ChecksPipeline_dec_10(v: unknown): unknown {
 function _ChecksPipeline_cold_2(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_ChecksPipeline_cold_3(v, path, issues)) return false;
   const _rv28 = _ChecksPipeline_dec_10(v);
+  if (_rv28 === _FAIL) return false;
   if (!_testPredicate(_ChecksPipeline_deps[1]!, _rv28)) {
     issues.push({ path: [...path], code: "custom" });
     return false;
@@ -1081,6 +1085,7 @@ function _ChecksPipeline_dec_11(v: unknown): unknown {
 function _ChecksPipeline_cold_1(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_ChecksPipeline_cold_2(v, path, issues)) return false;
   const _rv31 = _ChecksPipeline_dec_11(v);
+  if (_rv31 === _FAIL) return false;
   if (!_testPredicate(_ChecksPipeline_deps[0]!, _rv31)) {
     issues.push({ path: [...path], code: "custom" });
     return false;

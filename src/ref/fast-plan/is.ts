@@ -1,7 +1,10 @@
 import type { IRNode, ObjectNode, UnionNode } from "../../ir/ast.ts";
-import { acceptsNumber, acceptsString } from "../../ir/predicates.ts";
-import { isSafePlainKey, objectBranch, unionDiscriminator } from "../../ir/walk.ts";
-import { matchesMime, testPredicate } from "../../runtime/helpers.ts";
+import { objectBranch, unionDiscriminator } from "../../ir/discriminator.ts";
+import { acceptsNumber } from "../../ir/predicates.ts";
+import { acceptsString } from "../../ir/template-match.ts";
+import { isSafePlainKey } from "../../ir/properties.ts";
+import { testPredicate } from "../../runtime/helpers.ts";
+import { matchesMime } from "../../runtime/mime.ts";
 import {
   type GuardFn,
   makeCheckOwnAll,
@@ -259,13 +262,13 @@ function buildFastIs(node: IRNode): GuardFn | null {
       if (!hasExtra) {
         if (min === undefined && max === undefined) return (v) => typeof v === "string";
         if (min !== undefined && max === undefined) {
-          return (v) => typeof v === "string" && v.length >= min;
+          return (v) => typeof v === "string" && !(v.length < min);
         }
         if (min === undefined && max !== undefined) {
-          return (v) => typeof v === "string" && v.length <= max;
+          return (v) => typeof v === "string" && !(v.length > max);
         }
         if (min === max) return (v) => typeof v === "string" && v.length === min;
-        return (v) => typeof v === "string" && v.length >= min! && v.length <= max!;
+        return (v) => typeof v === "string" && !(v.length < min!) && !(v.length > max!);
       }
       const fastRe =
         pattern instanceof RegExp && !pattern.global && !pattern.sticky ? pattern : undefined;
@@ -278,13 +281,13 @@ function buildFastIs(node: IRNode): GuardFn | null {
       ) {
         if (min !== undefined && max !== undefined) {
           return (v) =>
-            typeof v === "string" && v.length >= min && v.length <= max && fastRe.test(v);
+            typeof v === "string" && !(v.length < min) && !(v.length > max) && fastRe.test(v);
         }
         if (min !== undefined) {
-          return (v) => typeof v === "string" && v.length >= min && fastRe.test(v);
+          return (v) => typeof v === "string" && !(v.length < min) && fastRe.test(v);
         }
         if (max !== undefined) {
-          return (v) => typeof v === "string" && v.length <= max && fastRe.test(v);
+          return (v) => typeof v === "string" && !(v.length > max) && fastRe.test(v);
         }
         return (v) => typeof v === "string" && fastRe.test(v);
       }
@@ -295,25 +298,26 @@ function buildFastIs(node: IRNode): GuardFn | null {
       if (exclusiveMin === undefined && exclusiveMax === undefined && multipleOf === undefined) {
         if (safeInt) {
           if (min !== undefined && max !== undefined) {
-            return (v) => typeof v === "number" && Number.isSafeInteger(v) && v >= min && v <= max;
+            return (v) =>
+              typeof v === "number" && Number.isSafeInteger(v) && !(v < min) && !(v > max);
           }
           if (min !== undefined) {
-            return (v) => typeof v === "number" && Number.isSafeInteger(v) && v >= min;
+            return (v) => typeof v === "number" && Number.isSafeInteger(v) && !(v < min);
           }
           if (max !== undefined) {
-            return (v) => typeof v === "number" && Number.isSafeInteger(v) && v <= max;
+            return (v) => typeof v === "number" && Number.isSafeInteger(v) && !(v > max);
           }
           return (v) => typeof v === "number" && Number.isSafeInteger(v);
         }
         if (int) {
           if (min !== undefined && max !== undefined) {
-            return (v) => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+            return (v) => typeof v === "number" && Number.isInteger(v) && !(v < min) && !(v > max);
           }
           if (min !== undefined) {
-            return (v) => typeof v === "number" && Number.isInteger(v) && v >= min;
+            return (v) => typeof v === "number" && Number.isInteger(v) && !(v < min);
           }
           if (max !== undefined) {
-            return (v) => typeof v === "number" && Number.isInteger(v) && v <= max;
+            return (v) => typeof v === "number" && Number.isInteger(v) && !(v > max);
           }
           return (v) => typeof v === "number" && Number.isInteger(v);
         }
@@ -333,7 +337,9 @@ function buildFastIs(node: IRNode): GuardFn | null {
         if (!(v instanceof Date)) return false;
         const ms = v.getTime();
         return (
-          !Number.isNaN(ms) && (min === undefined || ms >= min) && (max === undefined || ms <= max)
+          !Number.isNaN(ms) &&
+          (min === undefined || !(ms < min)) &&
+          (max === undefined || !(ms > max))
         );
       };
     }

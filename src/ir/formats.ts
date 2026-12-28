@@ -5,15 +5,6 @@ import {
   type BuiltinFormatExtraHelper,
 } from "./format-patterns.ts";
 
-export {
-  BUILTIN_FORMAT_META,
-  ESCAPE_FREE_FORMATS,
-  FORMAT_PATTERNS,
-  type BuiltinFormat,
-  type BuiltinFormatExtraHelper,
-  type BuiltinFormatMeta,
-} from "./format-patterns.ts";
-
 const DAYS_IN_MONTH = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
 
 function parseDigits(str: string, start: number, len: number): number {

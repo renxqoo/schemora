@@ -1,7 +1,9 @@
+import { setSafeProp } from "../core/utils.ts";
+import type { ExtraKeysMode } from "../ir/ast.ts";
 import { refineWithDepth } from "../ir/builders.ts";
-import type { EncodableSchema, ExtraKeysMode, Schema, StringOptions } from "../ir/nodes.ts";
+import type { StringOptions } from "../ir/options.ts";
+import type { EncodableSchema, Schema } from "../ir/schema-types.ts";
 import { deepEqual } from "../runtime/equality.ts";
-import { setSafeProp } from "../runtime/helpers.ts";
 import { s } from "../schema/api.ts";
 import { UnsupportedJsonSchemaError } from "./references.ts";
 import type { Compiled, Scope } from "./scope.ts";

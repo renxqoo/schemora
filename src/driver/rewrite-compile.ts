@@ -3,7 +3,7 @@ import { irToTsType } from "../compiler/codegen/ir-types.ts";
 import { emitLocalTypes } from "../compiler/codegen/utils.ts";
 import { COMPILE_METHODS, selectedMethods } from "../ir/compile-methods.ts";
 import { isSchemaValue } from "../ir/schema-value.ts";
-import { toJsonSchema } from "../json-schema/to-json-schema.ts";
+import { toJsonSchema } from "../ir/to-json-schema.ts";
 import type { EvaluatedCompileSite } from "./slice-eval.ts";
 import { findClassBodyBrace, findFunctionBodyBrace } from "./decl-scan.ts";
 import {

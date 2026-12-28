@@ -179,15 +179,6 @@ export function emitBuiltinCodecDecodeExpr(
   return BUILTIN_CODEC_SPECS[builtin].decodeExpr(ctx, wireExpr, wireIsUnknown);
 }
 
-export function emitBuiltinCodecEncodeExpr(
-  ctx: EmitContext,
-  builtin: BuiltinCodecId,
-  domExpr: string,
-  domIsUnknown = false,
-): string {
-  return BUILTIN_CODEC_SPECS[builtin].encodeExpr(ctx, domExpr, domIsUnknown);
-}
-
 export function emitBuiltinEncode(
   ctx: EmitContext,
   builtin: BuiltinCodecId,

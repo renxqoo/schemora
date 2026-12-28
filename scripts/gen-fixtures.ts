@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 import fs from "node:fs/promises";
 import path from "node:path";
-import { emitSchemasModule } from "../src/driver/compile-module.ts";
-import { loadFreshSchemaModule, type AotCompileOptions } from "../src/driver/shared.ts";
+import { emitSchemasModule } from "../src/compiler/codegen/emit-module.ts";
+import type { AotCompileOptions } from "../src/compiler/types.ts";
+import { loadFreshSchemaModule } from "../src/driver/module-loader.ts";
 
 interface FixtureTarget {
   readonly schemaPath: string;

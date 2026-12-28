@@ -1,12 +1,8 @@
-// Declarative metadata registry for all 13 built-in codecs (single source of truth).
+// Single source of truth for built-in codec classification, diagnostic labels, and wire projections.
 import type { JsonSchemaObject } from "../core/json-schema-types.ts";
 import type { BuiltinCodecId } from "./ast.ts";
 
-export interface BuiltinCodecMeta {
-  /** Uses a custom predicate for its wire schema instead of a standard IR primitive. */
-  readonly customWire: boolean;
-  /** Diagnostic label attached to string wire patterns for integer/number string codecs. */
-  readonly patternName?: "integer" | "number";
+export interface BuiltinCodecProjection {
   /** TypeScript input type emitted for custom-wire built-ins during AOT codegen. */
   readonly wireTsType?: string;
   /** JSON Schema wire projection for custom-wire built-ins (returns a fresh object). */
@@ -16,51 +12,43 @@ export interface BuiltinCodecMeta {
 // Plain object literal (side-effect free) so `schemora/internal/schema` AOT bundles
 // completely tree-shake `wireJsonSchema` / `wireTsType` when only `isCustomWireBuiltin`
 // or `getBuiltinCodecPatternName` is imported.
-export const BUILTIN_CODEC_META: Readonly<Record<BuiltinCodecId, BuiltinCodecMeta>> = {
-  isoDateTime: { customWire: false },
-  isoDate: { customWire: false },
-  numberString: { customWire: false, patternName: "number" },
-  intString: { customWire: false, patternName: "integer" },
-  bigintString: { customWire: false, patternName: "integer" },
+export const BUILTIN_CODEC_PROJECTIONS: Readonly<Record<BuiltinCodecId, BuiltinCodecProjection>> = {
+  isoDateTime: {},
+  isoDate: {},
+  numberString: {},
+  intString: {},
+  bigintString: {},
   stringBool: {
-    customWire: true,
     wireTsType: "(string | boolean)",
     wireJsonSchema: () => ({ anyOf: [{ type: "boolean" }, { type: "string" }] }),
   },
   jsonString: {
-    customWire: true,
     wireTsType: "string",
     wireJsonSchema: () => ({ type: "string" }),
   },
   coerceInt: {
-    customWire: true,
     wireTsType: "(number | string)",
     wireJsonSchema: () => ({ anyOf: [{ type: "integer" }, { type: "string" }] }),
   },
   coerceNumber: {
-    customWire: true,
     wireTsType: "(number | string)",
     wireJsonSchema: () => ({ anyOf: [{ type: "number" }, { type: "string" }] }),
   },
   coerceBigInt: {
-    customWire: true,
     wireTsType: "(bigint | number | string)",
     wireJsonSchema: () => ({ anyOf: [{ type: "integer" }, { type: "string" }] }),
   },
   coerceBoolean: {
-    customWire: true,
     wireTsType: "(boolean | string | number)",
     wireJsonSchema: () => ({
       anyOf: [{ type: "boolean" }, { type: "integer", enum: [0, 1] }, { type: "string" }],
     }),
   },
   coerceDate: {
-    customWire: true,
     wireTsType: "(Date | string | number)",
     wireJsonSchema: () => ({ anyOf: [{ type: "string" }, { type: "number" }] }),
   },
   coerceString: {
-    customWire: true,
     wireTsType: "(string | number | boolean | bigint)",
     wireJsonSchema: () => ({
       anyOf: [{ type: "string" }, { type: "number" }, { type: "boolean" }],
@@ -87,10 +75,6 @@ export function getBuiltinCodecPatternName(id: BuiltinCodecId): "integer" | "num
   return undefined;
 }
 
-export function getBuiltinCodecMeta(id: BuiltinCodecId): BuiltinCodecMeta {
-  return BUILTIN_CODEC_META[id];
-}
-
 export function getBuiltinCodecWireJsonSchema(id: BuiltinCodecId): JsonSchemaObject | undefined {
-  return BUILTIN_CODEC_META[id].wireJsonSchema?.();
+  return BUILTIN_CODEC_PROJECTIONS[id].wireJsonSchema?.();
 }

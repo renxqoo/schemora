@@ -1,5 +1,5 @@
 import type { IRNode } from "../ir/ast.ts";
-import { patternKey } from "../ir/template-match.ts";
+import { patternKey } from "../ir/regex.ts";
 import type { SchemaChange } from "./types.ts";
 
 export interface DiffContext {

@@ -1,6 +1,6 @@
+import { DRAFT_2020_12_URI } from "../core/json-schema-types.ts";
 import {
   DRAFT_2019_09_URI,
-  DRAFT_2020_12_URI,
   SCHEMA_LIST_KEYWORDS,
   SCHEMA_MAP_KEYWORDS,
   SCHEMA_SINGLE_KEYWORDS,

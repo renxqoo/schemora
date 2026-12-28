@@ -1,8 +1,6 @@
-// Shared RFC 9110 MIME parsing, matching, and rule-coverage helpers (zero external deps, Bun AOT safe).
+// Pure IR RFC 9110 MIME rule parsing and coverage helpers (zero runtime validator deps).
 
-export const MIME_RULE_RE =
-  /^(?:\*\/\*|[!#$%&'*+\-.^_`|~0-9a-z]+\/(?:\*|[!#$%&'*+\-.^_`|~0-9a-z]+))$/;
-export const MIME_ESSENCE_RE = /^[!#$%&'*+\-.^_`|~0-9a-z]+\/[!#$%&'*+\-.^_`|~0-9a-z]+$/;
+const MIME_RULE_RE = /^(?:\*\/\*|[!#$%&'*+\-.^_`|~0-9a-z]+\/(?:\*|[!#$%&'*+\-.^_`|~0-9a-z]+))$/;
 const WHITESPACE_RE = /\s/;
 
 export function normalizeMimeList(mime: string | readonly string[]): readonly string[] {
@@ -33,33 +31,6 @@ export function normalizeMimeList(mime: string | readonly string[]): readonly st
   }
   if (out.length === 0) throw new RangeError("MIME list must contain at least one type");
   return Object.freeze(out);
-}
-
-export function matchesMime(actual: string, allowed: readonly string[]): boolean {
-  const parts = actual.split(";");
-  const essence = parts[0]!.trim().toLowerCase();
-  if (!MIME_ESSENCE_RE.test(essence)) return false;
-  let normalized: string | undefined;
-  for (let i = 0; i < allowed.length; i++) {
-    const rule = allowed[i]!;
-    if (rule === "*/*") {
-      return true;
-    } else if (rule.endsWith("/*")) {
-      if (essence.startsWith(rule.slice(0, -1))) return true;
-    } else if (rule.includes(";")) {
-      if (normalized === undefined) {
-        const params = parts
-          .slice(1)
-          .map((p) => p.trim().toLowerCase())
-          .filter((p) => p.length > 0);
-        normalized = params.length > 0 ? `${essence};${params.join(";")}` : essence;
-      }
-      if (normalized === rule) return true;
-    } else if (essence === rule) {
-      return true;
-    }
-  }
-  return false;
 }
 
 export function isMimeCovered(rule: string, allowed: readonly string[]): boolean {

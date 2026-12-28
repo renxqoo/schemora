@@ -21,15 +21,7 @@ import {
   NestedEncodeErrorSchema,
 } from "../fixtures/production.schema.ts";
 
-function makePrng(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { createRng } from "./property-support.ts";
 
 describe("Surpass-ArkType Milestones: Zero-Split DX, Static Analysis, CSE DAG & 10k Adversarial Fuzz", () => {
   test("zero-config s.compile(...) + ergonomic shorthands + Standard Schema v1 work out of the box", () => {
@@ -397,7 +389,7 @@ export const PureOrder = s.compile(s.object({ id: s.uuid(), amount: s.int({ min:
   });
 
   test("10,000 adversarial differential fuzz inputs + hostile JS objects (throwing getters, Proxies, sparse arrays): AOT === Ref", () => {
-    const rand = makePrng(0x20261226);
+    const rand = createRng(0x20261226);
 
     const atoms = (): unknown[] => [
       null,
@@ -513,7 +505,7 @@ export const PureOrder = s.compile(s.object({ id: s.uuid(), amount: s.int({ min:
       name: string;
       schema: AnySchema;
       aotIs: (v: unknown) => boolean;
-      aotDec: (v: unknown) => { ok: boolean; value?: unknown };
+      aotDec: (v: unknown) => { ok: boolean; value?: unknown; issues?: readonly unknown[] };
     }[] = [
       {
         name: "IntersectionObject",
@@ -566,6 +558,7 @@ export const PureOrder = s.compile(s.object({ id: s.uuid(), amount: s.int({ min:
     ];
 
     let totalChecked = 0;
+    let validHits = 0;
     const mismatches: string[] = [];
 
     for (const t of targets) {
@@ -584,10 +577,17 @@ export const PureOrder = s.compile(s.object({ id: s.uuid(), amount: s.int({ min:
           mismatches.push(`[${t.name}#${i}] decode.ok mismatch: ref=${rDec.ok} aot=${aDec.ok}`);
           break;
         }
+        if (rDec.ok && aDec.ok) {
+          validHits++;
+          expect(aDec.value).toEqual(rDec.value);
+        } else if (!rDec.ok && !aDec.ok) {
+          expect(aDec.issues).toEqual(rDec.issues);
+        }
       }
     }
 
     expect(totalChecked).toBe(10_000);
+    expect(validHits).toBeGreaterThan(0);
     expect(mismatches).toEqual([]);
 
     // Hostile JS inputs: short-circuit order prevents throwing getter on later field when earlier field fails!

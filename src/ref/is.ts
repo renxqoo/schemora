@@ -1,8 +1,11 @@
-import type { IRNode } from "../ir/nodes.ts";
-import { acceptsNumber, acceptsString } from "../ir/predicates.ts";
-import { DEFAULT_MAX_DEPTH, hasPropertyDefault } from "../ir/walk.ts";
+import type { IRNode } from "../ir/ast.ts";
+import { DEFAULT_MAX_DEPTH } from "../ir/depth.ts";
+import { acceptsNumber } from "../ir/predicates.ts";
+import { acceptsString } from "../ir/template-match.ts";
+import { hasPropertyDefault } from "../ir/properties.ts";
 import { hasUniqueItems } from "../runtime/equality.ts";
-import { matchesMime, testPredicate } from "../runtime/helpers.ts";
+import { testPredicate } from "../runtime/helpers.ts";
+import { matchesMime } from "../runtime/mime.ts";
 import { declaredKeys, eventBranch, eventDispatch, testRefinement } from "./dispatch.ts";
 
 // Reference `is` (checks whether `value` conforms to Domain / Output type).

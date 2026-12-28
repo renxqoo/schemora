@@ -17,7 +17,7 @@ import {
   refStringify,
   refValidateStringify,
 } from "../../src/ref/index.ts";
-import { deepEqual } from "../../src/runtime/index.ts";
+import { deepEqual } from "../../src/runtime/equality.ts";
 import { compileAndLoadAot } from "./property-support.ts";
 
 test("I4 / 14: omitting a defaulted field decodes undefined through every outer wrapper", async () => {

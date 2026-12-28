@@ -1,5 +1,5 @@
 import path from "node:path";
-import { sanitizeIdent } from "../compiler/codegen/utils.ts";
+import { sanitizeIdent } from "../core/utils.ts";
 import {
   findMatchingClose,
   findMatchingTypeArgsClose,

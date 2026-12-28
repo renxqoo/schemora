@@ -5,15 +5,11 @@ import { evaluateCompileSlices, type EvaluatedCompileSite } from "./slice-eval.t
 import {
   detectCompileBindings,
   findCompileCalls,
-  hasCandidateCompileCall,
   mayContainCompileCall,
   moduleFacts,
 } from "./source-scan.ts";
 import { generateSourceMap, type TextEdit } from "./sourcemap.ts";
 import type { AotDiagnostic, InFileTransformOptions, InFileTransformResult } from "./types.ts";
-
-export { hasCandidateCompileCall, mayContainCompileCall };
-export type { InFileTransformOptions, InFileTransformResult };
 
 /**
  * In-file zero-split AOT transformer:
@@ -37,7 +33,7 @@ export async function transformInFileCompile(
 
   const diagnostics: AotDiagnostic[] = [];
   const watched = new Set<string>();
-  const { decls, importEndOffset } = extractTopLevelDecls(source, imports, writes);
+  const { decls, importEndOffset } = extractTopLevelDecls(source, imports, writes, calls);
 
   let evaluatedResults: readonly EvaluatedCompileSite[];
   try {

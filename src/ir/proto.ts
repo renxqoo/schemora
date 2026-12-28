@@ -22,16 +22,27 @@ export interface SchemaProtoSet {
 
 export const STRING_OUTPUT = Object.freeze({ kind: "string" } as const);
 
-const trimFn = (v: unknown): string => (v as string).trim();
-const toLowerCaseFn = (v: unknown): string => (v as string).toLowerCase();
-const toUpperCaseFn = (v: unknown): string => (v as string).toUpperCase();
+function requireString(v: unknown): string {
+  if (typeof v !== "string") throw new TypeError("Expected string");
+  return v;
+}
+const trimFn = (v: unknown): string => requireString(v).trim();
+const toLowerCaseFn = (v: unknown): string => requireString(v).toLowerCase();
+const toUpperCaseFn = (v: unknown): string => requireString(v).toUpperCase();
 
 const PROTO_SETS = new WeakMap<object, SchemaProtoSet>();
 
-/** Returns true iff the node's domain output is guaranteed to be a string (mirrors `[Out] extends [string]`). */
-export function isStringOutputNode(node: IRNode): boolean {
+/**
+ * Returns true iff the schema's TS output type can satisfy `[Out] extends [string]`
+ * (so `.trim()` / `.toLowerCase()` / `.toUpperCase()` never crash at runtime on TS-valid
+ * `never`, `custom<string>`, `recursive<string>`, or unions/conditionals containing them).
+ */
+function isStringOutputNode(node: IRNode): boolean {
   switch (node.kind) {
     case "string":
+    case "never":
+    case "custom":
+    case "lazy":
       return true;
     case "literal":
       return typeof node.value === "string";
@@ -69,7 +80,6 @@ export function isStringOutputNode(node: IRNode): boolean {
     case "null":
     case "undefined":
     case "unknown":
-    case "never":
     case "nullable":
     case "undefinable":
     case "object":
@@ -79,8 +89,6 @@ export function isStringOutputNode(node: IRNode): boolean {
     case "map":
     case "set":
     case "instanceof":
-    case "lazy":
-    case "custom":
       return false;
     default: {
       const _: never = node;
@@ -90,7 +98,7 @@ export function isStringOutputNode(node: IRNode): boolean {
   }
 }
 
-export function protoForNode(node: IRNode, protos: SchemaProtoSet): object {
+function protoForNode(node: IRNode, protos: SchemaProtoSet): object {
   if (node.kind === "object") return protos.object;
   if (isStringOutputNode(node)) return protos.string;
   return protos.base;

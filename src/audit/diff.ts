@@ -1,9 +1,14 @@
 import { classifyRootTags } from "../compiler/mid/decision-tree.ts";
 import type { BlobNode, ExtraKeysMode, IRNode, ObjectNode } from "../ir/ast.ts";
 import { isMimeCovered } from "../ir/mime.ts";
-import { canAcceptUndefined, hasPropertyDefault, isNodePureIdentity } from "../ir/properties.ts";
+import {
+  canAcceptUndefined,
+  hasPropertyDefault,
+  isNodePureIdentity,
+  mayObjectExceedMaxProps,
+} from "../ir/properties.ts";
+import { patternKey } from "../ir/regex.ts";
 import type { AnySchema } from "../ir/schema-types.ts";
-import { patternKey } from "../ir/template-match.ts";
 import { diffAlternatives } from "./diff-alternatives.ts";
 import {
   compareMaxBound,
@@ -408,9 +413,7 @@ function diffObject(
   out: SchemaChange[],
   ctx: DiffContext,
 ): void {
-  const mayOverflow =
-    after.maxProps !== undefined &&
-    (after.extraKeys === "passthrough" || after.props.length > after.maxProps);
+  const mayOverflow = mayObjectExceedMaxProps(after);
   // For a homogeneous unique array, deleting the newly retained keys
   // recovers each old projection. This argument applies only at this row.
   const extensionObserved = ctx.observe === "structure" || ctx.observe === "value";

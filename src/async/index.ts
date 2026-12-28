@@ -1,4 +1,5 @@
-import type { CompiledSchema, RefineOptions } from "../ir/nodes.ts";
+import type { RefineOptions } from "../ir/options.ts";
+import type { CompiledSchema } from "../ir/schema-types.ts";
 import { standardResult, type StandardProps } from "../core/standard.ts";
 import { ValidationError, type Result } from "../core/result.ts";
 

@@ -1,4 +1,4 @@
-import type { EncodableSchema, Schema } from "../ir/nodes.ts";
+import type { EncodableSchema, Schema } from "../ir/schema-types.ts";
 import { s } from "../schema/api.ts";
 import { applyUnevaluated } from "./evaluation.ts";
 import {

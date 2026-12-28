@@ -4,6 +4,7 @@ import {
   hasPropertyDefault,
   isNodePureIdentity,
   isSafePlainKey,
+  mayObjectExceedMaxProps,
 } from "../../ir/properties.ts";
 import type { EmitContext } from "./context.ts";
 
@@ -185,9 +186,7 @@ export function emitObjectBounds(
   keysVar?: string,
 ): void {
   const needsMin = node.extraKeys === "strip" && node.minProps !== undefined && node.minProps > 0;
-  const needsMax =
-    node.maxProps !== undefined &&
-    (node.extraKeys === "passthrough" || node.props.length > node.maxProps);
+  const needsMax = mayObjectExceedMaxProps(node);
   if (!needsMin && !needsMax) return;
 
   const message = node.message !== undefined ? `, message: ${JSON.stringify(node.message)}` : "";
@@ -215,6 +214,6 @@ export function emitObjectBounds(
     }
     terms.unshift(`${ks}.length`);
   }
-  if (needsMin) check(terms, "<", node.minProps);
-  if (needsMax) check(terms, ">", node.maxProps);
+  if (needsMin && node.minProps !== undefined) check(terms, "<", node.minProps);
+  if (needsMax && node.maxProps !== undefined) check(terms, ">", node.maxProps);
 }

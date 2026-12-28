@@ -1,3 +1,5 @@
+export const DRAFT_2020_12_URI = "https://json-schema.org/draft/2020-12/schema";
+
 export interface JsonSchemaOptions {
   readonly side?: "wire" | "domain";
   readonly target?: "draft-2020-12" | "llm-strict";

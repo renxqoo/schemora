@@ -1,4 +1,4 @@
-import { walkNodes } from "../../src/ir/walk.ts";
+import { walkNodes } from "../../src/ir/traverse.ts";
 import { expect, test } from "bun:test";
 import { refIs } from "../../src/ref/index.ts";
 import { fromJsonSchema, UnsupportedJsonSchemaError } from "../../src/index.ts";

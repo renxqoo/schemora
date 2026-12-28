@@ -1,4 +1,4 @@
-import type { EncodableSchema } from "../ir/nodes.ts";
+import type { EncodableSchema } from "../ir/schema-types.ts";
 import { refIsNode } from "../ref/is.ts";
 import type { Bindings, SchemaResources } from "./references.ts";
 
@@ -72,11 +72,18 @@ export function createMatcher(): Matcher {
 export class Scope {
   readonly compiled = new WeakMap<object, Compiled>();
   private readonly children = new Map<Bindings, Scope>();
+  readonly resources: SchemaResources;
+  readonly bindings: Bindings;
+  readonly matches: Matcher;
   constructor(
-    readonly resources: SchemaResources,
-    readonly bindings: Bindings = new Map(),
-    readonly matches: Matcher = createMatcher(),
-  ) {}
+    resources: SchemaResources,
+    bindings: Bindings = new Map(),
+    matches: Matcher = createMatcher(),
+  ) {
+    this.resources = resources;
+    this.bindings = bindings;
+    this.matches = matches;
+  }
   enter(raw: object): Scope {
     const local = this.resources.anchorsFor(raw);
     if (!local) return this;

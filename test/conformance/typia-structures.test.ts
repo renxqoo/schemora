@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { refDecode, refIs, refStringify } from "../../src/ref/interpreter.ts";
+import { refDecode, refIs, refStringify } from "../../src/ref/index.ts";
 import * as AOT from "../fixtures/conformance.gen.ts";
 import * as Schemas from "../fixtures/conformance.schema.ts";
 

@@ -8,7 +8,7 @@ import {
   type ObjectShape,
 } from "../../src/index.ts";
 import {
-  BUILTIN_CODEC_META,
+  BUILTIN_CODEC_PROJECTIONS,
   getBuiltinCodecPatternName,
   isCustomWireBuiltin,
 } from "../../src/ir/builtin-codecs.ts";
@@ -495,10 +495,16 @@ test("tiered schema prototypes isolate string/object combinators, cache toJsonSc
   expect(s.codec.intString()).toBe(s.codec.intString());
   expect(s.codec.intString({ min: 0 })).not.toBe(s.codec.intString());
 
-  // Builtin codec registry stays consistent with tree-shakeable fast-path helpers
-  for (const id of Object.keys(BUILTIN_CODEC_META) as BuiltinCodecId[]) {
-    expect(isCustomWireBuiltin(id)).toBe(BUILTIN_CODEC_META[id].customWire);
-    expect(getBuiltinCodecPatternName(id)).toBe(BUILTIN_CODEC_META[id].patternName);
+  // Builtin codec projections stay in lockstep with custom-wire classification
+  for (const id of Object.keys(BUILTIN_CODEC_PROJECTIONS) as BuiltinCodecId[]) {
+    const proj = BUILTIN_CODEC_PROJECTIONS[id];
+    const custom = isCustomWireBuiltin(id);
+    expect(proj.wireTsType !== undefined).toBe(custom);
+    expect(proj.wireJsonSchema !== undefined).toBe(custom);
+    if (custom) {
+      expect(getBuiltinCodecPatternName(id)).toBeUndefined();
+      expect(proj.wireJsonSchema!()).not.toBe(proj.wireJsonSchema!());
+    }
   }
 
   // Type-level contract: intString forbids `safeInt` and `int` options

@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { analyzeSchema, emitSchemaModule } from "../../src/compiler/index.ts";
 import { schemoraBunPlugin } from "../../src/driver/bun-plugin.ts";
-import type { AotDiagnostic } from "../../src/driver/shared.ts";
+import type { AotDiagnostic } from "../../src/driver/types.ts";
 import { transformInFileCompile } from "../../src/driver/transform-source.ts";
 import { schemoraVitePlugin } from "../../src/driver/unplugin.ts";
 import { s, type AnySchema } from "../../src/index.ts";
@@ -377,7 +377,8 @@ export function make(min: number) { return s.compile(s.number({ min })); }
       runtimeImport: path.resolve("src/runtime/index.ts"),
       tsTypes: false,
     });
-    const tmpFile = path.join(os.tmpdir(), `schemora-json-once-${Date.now()}.mjs`);
+    const tmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), "schemora-json-once-"));
+    const tmpFile = path.join(tmpDir, "json-once.mjs");
     const origParse = JSON.parse;
     try {
       await fsp.writeFile(tmpFile, emitted.code, "utf8");
@@ -409,7 +410,7 @@ export function make(min: number) { return s.compile(s.number({ min })); }
       expect(plan["~standard"].jsonSchema.input({ target: "draft-2020-12" })).toBeDefined();
     } finally {
       JSON.parse = origParse;
-      await fsp.rm(tmpFile, { force: true });
+      await fsp.rm(tmpDir, { recursive: true, force: true });
     }
   });
 });

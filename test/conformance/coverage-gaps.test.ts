@@ -133,21 +133,18 @@ describe("Targeted Coverage: Decision Tree, FastPlan, irToTsType & Audit/Diff", 
     }
   });
 
-  test("Ref fast-plan 3/4-field object decode and fast stringify paths match AOT identically", async () => {
-    // Triggers 4-field all-required fast object conversion
+  test("Ref fast-plan object decode and stringify paths match AOT identically", async () => {
     const FourField = s.object({
       a: s.int(),
       b: s.string(),
       c: s.boolean(),
       d: s.number(),
     });
-    // Triggers 3-field (literal first field + 2 required fields) fast object conversion
     const ThreeFieldTagged = s.object({
       kind: s.literal("evt"),
       id: s.int(),
       name: s.string(),
     });
-    // Triggers 5-field unrolled fast stringify
     const FiveFieldFixed = s.object({
       id: s.uuid(),
       count: s.int(),
@@ -429,6 +426,19 @@ export const TransformKeyRec = s.compile(
       };
       const res = mod.AllNodes.decode(sample);
       expect(res.ok).toBe(true);
+      if (res.ok) {
+        const val = res.value as Record<string, unknown>;
+        expect(val.big).toBe(10n);
+        expect(val.def).toBe("d");
+        expect(val.cat).toBe(0);
+        expect(val.sBool).toBe(true);
+        expect(val.cInt).toBe(7);
+        expect(val.cNum).toBe(3.5);
+        expect(val.cBig).toBe(99n);
+        expect(val.cBool).toBe(false);
+        expect((val.cDate as Date).toISOString()).toBe("2026-01-01T00:00:00.000Z");
+        expect(val.cStr).toBe("123");
+      }
     } finally {
       await fsp.rm(tmpDir, { recursive: true, force: true });
     }

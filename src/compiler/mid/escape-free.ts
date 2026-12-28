@@ -1,6 +1,7 @@
+import { isJsonSafeString } from "../../core/utils.ts";
 import type { IRNode, StringPattern, TemplatePart } from "../../ir/ast.ts";
 import { ESCAPE_FREE_FORMATS } from "../../ir/format-patterns.ts";
-import { hasUnescapedTrailingDollar, isJsonSafeString } from "../../ir/regex.ts";
+import { hasUnescapedTrailingDollar } from "../../ir/regex.ts";
 
 export function isJsonSafeCharCode(code: number): boolean {
   // Strictly printable ASCII excluding '"' (0x22) and '\' (0x5c)

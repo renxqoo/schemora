@@ -1,5 +1,5 @@
 import type { Issue, PathSegment } from "../core/result.ts";
-import { setSafeProp } from "./helpers.ts";
+import { setSafeProp } from "../core/utils.ts";
 
 const ARRAY_INDEX_RE = /^(0|[1-9][0-9]*)$/;
 
@@ -160,7 +160,7 @@ export function hasUniqueItems(arr: readonly unknown[]): boolean {
   return true;
 }
 
-export function isPlainObject(v: unknown): v is Record<string, unknown> {
+function isPlainObject(v: unknown): v is Record<string, unknown> {
   if (typeof v !== "object" || v === null) return false;
   const proto: unknown = Object.getPrototypeOf(v);
   return proto === Object.prototype || proto === null;
@@ -234,4 +234,12 @@ export function mergeIntersect(
       break;
     }
   }
+}
+
+// Merge two projected JSON-wire payloads (used when stringifying non-encodable intersections
+// so stripped fields never leak and sibling codecs still emit wire representations).
+export function mergeJsonStrings(leftJson: string, rightJson: string): string {
+  const merged = mergeIntersect(JSON.parse(leftJson), JSON.parse(rightJson));
+  if (!merged.ok) throw new TypeError("Invalid intersection encoding");
+  return JSON.stringify(merged.value) ?? "null";
 }

@@ -1,10 +1,11 @@
+import { sanitizeIdent } from "../../core/utils.ts";
 import type { IRNode, ObjectNode, RefineNode, StringPattern } from "../../ir/ast.ts";
 import { selectedMethods, type CompileSchemaOptions } from "../../ir/compile-methods.ts";
 import type { BuiltinFormat } from "../../ir/format-patterns.ts";
-import { patternKey } from "../../ir/template-match.ts";
+import { patternKey } from "../../ir/regex.ts";
 import type { AnalyzedSchema } from "../mid/types.ts";
 import { NodeInterner } from "./intern.ts";
-import { objLiteralKey, sanitizeIdent } from "./utils.ts";
+import { objLiteralKey } from "./utils.ts";
 
 const DASH_RE = /-/g;
 
@@ -24,6 +25,7 @@ export type HelperName = RuntimeHelper<
   | "hasUniqueItems"
   | "setSafeProp"
   | "mergeIntersect"
+  | "mergeJsonStrings"
   | "shareUnchanged"
   | "hasOwn"
   | "describeType"
@@ -204,7 +206,8 @@ export class EmitContext {
   // (e.g. granular stringifiers) share the same helper declaration.
   ensureLazyHelper(
     id: string,
-    op: "is" | "dec" | "enc" | "cold" | "coldEnc" | "coldDom" | "str",
+    op:
+      "is" | "dec" | "enc" | "cold" | "coldEnc" | "coldDom" | "str" | "strEsc" | "strU" | "strUEsc",
     emit: (name: string, def: IRNode) => string,
   ): string {
     const name = this.sym(`${op}_lazy_${this.analyzed.lazyFnIds.get(id)!}`);

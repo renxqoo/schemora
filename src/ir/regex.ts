@@ -1,3 +1,5 @@
+import type { StringPattern } from "./ast.ts";
+
 export function escapeRegexLiteral(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -24,4 +26,29 @@ export function scopedPattern(re: RegExp, source = patternSource(re)): string {
   return flags ? `(?${flags}:${source})` : source;
 }
 
-export { isJsonSafeString } from "../runtime/helpers.ts";
+// The interpreter builds one matcher per user pattern on first use. AOT
+// uses the same span boundaries but emits the regex literal at build time.
+// Assertions at both ends let e.g. /a|ab/ backtrack to consume the full part.
+export function compileExpression<T>(
+  input: RegExp,
+  compile: (source: string, flags: string) => T,
+): T {
+  return compile(`(?<![\\s\\S])(?:${input.source})(?![\\s\\S])`, input.flags.replace(/[gy]/g, ""));
+}
+
+// Distinct templates can share a regex projection but differ in part boundaries
+// or semantic checks. Keep those distinct in compiler caches as well.
+export function patternKey(re: StringPattern): string {
+  return "parts" in re
+    ? "template:" +
+        JSON.stringify(re.parts, (_key, part: unknown) =>
+          typeof part === "bigint"
+            ? { bigint: String(part) }
+            : typeof part === "number" && !Number.isFinite(part)
+              ? { number: String(part) }
+              : part && typeof part === "object" && "source" in part && "flags" in part
+                ? { regexp: part.source, flags: part.flags }
+                : part,
+        )
+    : re.source + "/" + re.flags;
+}

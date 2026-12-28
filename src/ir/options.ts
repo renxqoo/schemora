@@ -1,7 +1,7 @@
 import type { ExtraKeysMode, SchemaMeta } from "./ast.ts";
 import type { BuiltinFormat } from "./format-patterns.ts";
 
-export type { ExtraKeysMode, SchemaMeta };
+export type { SchemaMeta };
 
 export type StringFormat = BuiltinFormat;
 

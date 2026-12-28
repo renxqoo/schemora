@@ -11,7 +11,7 @@ import {
   scanTypeAnnotationToEq,
   skipTrivia,
 } from "./lexer.ts";
-import { mayContainCompileCall, type ModuleImport } from "./source-scan.ts";
+import type { CompileCallSite, ModuleImport } from "./source-scan.ts";
 
 export interface TopDecl {
   readonly names: readonly string[];
@@ -475,6 +475,7 @@ function tryScanConstStatement(
   constKeywordStart: number,
   writes: ReadonlySet<string>,
   decls: Map<string, TopDecl>,
+  calls: readonly CompileCallSite[],
 ): number {
   const len = src.length;
   let p = skipTrivia(src, constKeywordStart + 5);
@@ -592,11 +593,8 @@ function tryScanConstStatement(
     if (src.slice(eqIdx + 1, j).trim().length === 0) return -1;
 
     const declaratorText = src.slice(declStart, j).trim();
-    if (
-      declaratorText.length > 0 &&
-      !mayContainCompileCall(declaratorText) &&
-      !names.some((n) => writes.has(n))
-    ) {
+    const containsCompileSite = calls.some((c) => c.start < j && c.end > declStart);
+    if (declaratorText.length > 0 && !containsCompileSite && !names.some((n) => writes.has(n))) {
       entries.push({ names, code: `const ${declaratorText};`, isImport: false });
     }
 
@@ -694,6 +692,7 @@ export function extractTopLevelDecls(
   src: string,
   importMatches: readonly ModuleImport[],
   writes: ReadonlySet<string>,
+  calls: readonly CompileCallSite[] = [],
 ): { decls: Map<string, TopDecl>; importEndOffset: number } {
   const decls = new Map<string, TopDecl>();
   let importEndOffset = 0;
@@ -759,7 +758,7 @@ export function extractTopLevelDecls(
         matchKeywordAt(src, constStart, "const") &&
         !matchKeywordAt(src, skipTrivia(src, constStart + 5), "enum")
       ) {
-        const nextIdx = tryScanConstStatement(src, constStart, writes, decls);
+        const nextIdx = tryScanConstStatement(src, constStart, writes, decls, calls);
         if (nextIdx !== -1) {
           i = nextIdx;
           atStmtStart = true;

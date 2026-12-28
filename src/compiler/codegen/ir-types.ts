@@ -1,5 +1,5 @@
 import type { IRNode, LiteralValue } from "../../ir/ast.ts";
-import { BUILTIN_CODEC_META } from "../../ir/builtin-codecs.ts";
+import { BUILTIN_CODEC_PROJECTIONS } from "../../ir/builtin-codecs.ts";
 import { hasPropertyDefault } from "../../ir/properties.ts";
 
 export function literalToTs(value: LiteralValue): string {
@@ -168,7 +168,7 @@ export function irToTsType(node: IRNode, side: "in" | "out", seen = new Set<IRNo
       return `(${irToTsType(node.left, side, seen)} & ${irToTsType(node.right, side, seen)})`;
     case "codec": {
       if (side === "in" && node.builtin !== undefined) {
-        const wireTsType = BUILTIN_CODEC_META[node.builtin].wireTsType;
+        const wireTsType = BUILTIN_CODEC_PROJECTIONS[node.builtin].wireTsType;
         if (wireTsType !== undefined) return wireTsType;
       }
       return side === "in"

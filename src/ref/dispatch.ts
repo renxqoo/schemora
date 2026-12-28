@@ -1,6 +1,6 @@
 import type { Issue, PathSegment } from "../core/result.ts";
-import type { CheckFn, IRNode, ObjectNode, UnionNode } from "../ir/nodes.ts";
-import { unionDiscriminator } from "../ir/walk.ts";
+import type { CheckFn, IRNode, ObjectNode, UnionNode } from "../ir/ast.ts";
+import { unionDiscriminator } from "../ir/discriminator.ts";
 import { describeType, testPredicate } from "../runtime/helpers.ts";
 
 export function testRefinement(

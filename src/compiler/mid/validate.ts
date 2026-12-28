@@ -1,4 +1,4 @@
-import type { IRNode, NumberNode } from "../../ir/ast.ts";
+import type { IRNode, NumberNode, TemplatePart } from "../../ir/ast.ts";
 import { detectReDoSRisk } from "./redos.ts";
 import { SchemaCompileError, type AnalyzeOptions, type CompileWarning } from "./types.ts";
 
@@ -172,6 +172,27 @@ function validateNumberBounds(node: NumberNode, path: string): void {
   }
 }
 
+function validateTemplateParts(
+  parts: readonly TemplatePart[],
+  path: string,
+  opts: AnalyzeOptions,
+  warnings: CompileWarning[],
+): void {
+  for (const part of parts) {
+    if (typeof part === "string" || part instanceof RegExp) continue;
+    if ("min" in part) {
+      assertNonNegIntRange(part.min, part.max, STRING_RANGE, path);
+    } else if ("base" in part) {
+      validateTemplateParts([part.base], path, opts, warnings);
+      validateNode(part.constraints, path, opts, warnings);
+    } else if ("parts" in part) {
+      validateTemplateParts(part.parts, path, opts, warnings);
+    } else if ("anyOf" in part) {
+      validateTemplateParts(part.anyOf, path, opts, warnings);
+    }
+  }
+}
+
 export function validateNode(
   node: IRNode,
   path: string,
@@ -182,6 +203,9 @@ export function validateNode(
     case "string":
       assertNonNegIntRange(node.min, node.max, STRING_RANGE, path);
       if (node.pattern !== undefined) {
+        if ("parts" in node.pattern) {
+          validateTemplateParts(node.pattern.parts, path, opts, warnings);
+        }
         const risk = detectReDoSRisk(node.pattern);
         if (risk !== null) {
           if (opts.rejectReDoS) {

@@ -1,5 +1,5 @@
 import type { IRNode, ObjectNode } from "../../ir/ast.ts";
-import { canAcceptUndefined, hasPropertyDefault, isSafePlainKey } from "../../ir/walk.ts";
+import { canAcceptUndefined, hasPropertyDefault, isSafePlainKey } from "../../ir/properties.ts";
 
 export const REF_FAIL: unique symbol = Symbol("ref_fail");
 

@@ -2,7 +2,7 @@ import { getBuiltinCodecPatternName } from "./builtin-codecs.ts";
 import { unionDiscriminator } from "./discriminator.ts";
 import type { BuiltinFormat } from "./format-patterns.ts";
 import { normalizeMimeList } from "./mime.ts";
-import { arrayNode, objectNode, objectProps } from "./object-ops.ts";
+import { arrayNode, assertNotNaNBounds, objectNode, objectProps } from "./object-ops.ts";
 import {
   createSchemaProtoSet,
   protoSetOf,
@@ -16,59 +16,60 @@ import { isolatePattern } from "./regex.ts";
 import { isSchemaValue } from "./schema-value.ts";
 import { templatePart, templatePattern } from "./template-build.ts";
 import type {
-  AnySchema,
-  ArrayOptions,
   BigIntNode,
-  BigIntOptions,
-  BinaryOptions,
   BlobNode,
-  BlobOptions,
   BuiltinCodecId,
   CheckFn,
   CodecNode,
-  CollectionOptions,
   ConditionalNode,
   CustomNode,
   DateNode,
-  DateOptions,
   EnumNode,
-  FileOptions,
   IRNode,
-  InferIn,
-  InferOut,
   InstanceOfNode,
   IntersectionNode,
-  IsEncodable,
-  JsonValue,
   LazyNode,
   LiteralNode,
   LiteralValue,
   MapNode,
   NumberNode,
-  NumberOptions,
-  ObjectIn,
-  ObjectOptions,
-  ObjectOut,
-  ObjectSchema,
-  ObjectShape,
   RecordNode,
-  RecordOptions,
-  RefineOptions,
-  Schema,
-  SchemaTypes,
   SetNode,
-  ShapeEncodable,
   StringNode,
-  StringOptions,
-  StringOutputSchema,
   SymbolNode,
   TupleNode,
   Uint8ArrayNode,
   UnionNode,
   XorNode,
-} from "./nodes.ts";
-
-export type { ObjectShape, RefineOptions };
+} from "./ast.ts";
+import type {
+  ArrayOptions,
+  BigIntOptions,
+  BinaryOptions,
+  BlobOptions,
+  CollectionOptions,
+  DateOptions,
+  FileOptions,
+  JsonValue,
+  NumberOptions,
+  ObjectOptions,
+  RecordOptions,
+  StringOptions,
+} from "./options.ts";
+import type {
+  AnySchema,
+  InferIn,
+  InferOut,
+  IsEncodable,
+  ObjectIn,
+  ObjectOut,
+  ObjectSchema,
+  ObjectShape,
+  Schema,
+  SchemaTypes,
+  ShapeEncodable,
+  StringOutputSchema,
+} from "./schema-types.ts";
 
 export type TemplateLiteralPart = string | number | boolean | AnySchema;
 
@@ -111,12 +112,7 @@ type TupleEncodable<Items extends readonly AnySchema[]> = false extends {
 let autoStepSeq = 0;
 
 function makeBlobNode(file: boolean, opts?: BlobOptions): BlobNode {
-  if (
-    (opts?.minSize !== undefined && Number.isNaN(opts.minSize)) ||
-    (opts?.maxSize !== undefined && Number.isNaN(opts.maxSize))
-  ) {
-    throw new RangeError("Invalid size bound");
-  }
+  assertNotNaNBounds(opts?.minSize, opts?.maxSize);
   const mime = opts?.mime !== undefined ? normalizeMimeList(opts.mime) : undefined;
   return {
     kind: "blob",
@@ -241,6 +237,7 @@ export function createSchemaBuilders(runtimeBase?: object) {
   function string(this: void, opts?: StringOptions): Schema<string> {
     const min = opts?.length !== undefined ? opts.length : opts?.min;
     const max = opts?.length !== undefined ? opts.length : opts?.max;
+    assertNotNaNBounds(min, max);
     const pattern = opts?.pattern === undefined ? undefined : isolatePattern(opts.pattern);
     const node: StringNode = {
       kind: "string",
@@ -257,7 +254,7 @@ export function createSchemaBuilders(runtimeBase?: object) {
   }
 
   function number(this: void, opts?: NumberOptions): Schema<number> {
-    for (const key of ["min", "max", "exclusiveMin", "exclusiveMax"] as const)
+    for (const key of ["min", "max", "exclusiveMin", "exclusiveMax", "multipleOf"] as const)
       if (Number.isNaN(opts?.[key])) throw new RangeError("Invalid numeric bound: " + key);
     const node: NumberNode = {
       kind: "number",
@@ -359,7 +356,7 @@ export function createSchemaBuilders(runtimeBase?: object) {
     date(opts?: DateOptions): Schema<Date> {
       const min = opts?.min !== undefined ? opts.min.getTime() : undefined;
       const max = opts?.max !== undefined ? opts.max.getTime() : undefined;
-      if (Number.isNaN(min) || Number.isNaN(max)) throw new RangeError("Invalid date bound");
+      assertNotNaNBounds(min, max);
       const node: DateNode = {
         kind: "date",
         ...(min !== undefined ? { min } : {}),
@@ -380,9 +377,7 @@ export function createSchemaBuilders(runtimeBase?: object) {
     uint8Array(opts?: BinaryOptions): Schema<Uint8Array> {
       const min = opts?.length !== undefined ? opts.length : opts?.min;
       const max = opts?.length !== undefined ? opts.length : opts?.max;
-      if ((min !== undefined && Number.isNaN(min)) || (max !== undefined && Number.isNaN(max))) {
-        throw new RangeError("Invalid byte length bound");
-      }
+      assertNotNaNBounds(min, max);
       const node: Uint8ArrayNode = {
         kind: "uint8array",
         ...(min !== undefined ? { min } : {}),
@@ -459,6 +454,7 @@ export function createSchemaBuilders(runtimeBase?: object) {
       SparseRecord<InferIn<K>, InferIn<V>>,
       false extends IsEncodable<K> | IsEncodable<V> ? false : true
     > {
+      assertNotNaNBounds(opts?.minProps, opts?.maxProps);
       const node: RecordNode = {
         kind: "record",
         key: key.__ir,
@@ -479,6 +475,7 @@ export function createSchemaBuilders(runtimeBase?: object) {
       Map<InferIn<K>, InferIn<V>>,
       false extends IsEncodable<K> | IsEncodable<V> ? false : true
     > {
+      assertNotNaNBounds(opts?.min, opts?.max);
       const node: MapNode = {
         kind: "map",
         key: key.__ir,
@@ -494,6 +491,7 @@ export function createSchemaBuilders(runtimeBase?: object) {
       item: T,
       opts?: CollectionOptions,
     ): Schema<Set<InferOut<T>>, Set<InferIn<T>>, IsEncodable<T>> {
+      assertNotNaNBounds(opts?.min, opts?.max);
       const node: SetNode = {
         kind: "set",
         item: item.__ir,

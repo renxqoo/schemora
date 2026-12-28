@@ -1,17 +1,13 @@
 import { buildBuiltinCodec, type CodecSpec, type SchemaBuilders } from "../ir/builders.ts";
+import type { BuiltinCodecId } from "../ir/ast.ts";
 import type {
-  AnySchema,
   BigIntOptions,
-  BuiltinCodecId,
   DateOptions,
-  InferIn,
-  InferOut,
-  IsEncodable,
   JsonValue,
   NumberOptions,
-  Schema,
   StringOptions,
-} from "../ir/nodes.ts";
+} from "../ir/options.ts";
+import type { AnySchema, InferIn, InferOut, IsEncodable, Schema } from "../ir/schema-types.ts";
 import {
   decodeCoerceBigInt,
   decodeCoerceBool,
@@ -62,7 +58,7 @@ function cachedFactory<F extends (opts?: never) => unknown>(make: F): F {
       : (make as (o: unknown) => ReturnType<F>)(opts)) as F;
 }
 
-export function createCodecNamespaces(s: SchemaBuilders) {
+function createCodecNamespaces(s: SchemaBuilders) {
   function builtin<Wire extends AnySchema, Domain extends AnySchema>(
     spec: CodecSpec<Wire, Domain> & { readonly builtin: BuiltinCodecId },
   ) {

@@ -1,7 +1,7 @@
 import type { IRNode, ObjectNode } from "../../ir/ast.ts";
 import { isCustomWireBuiltin } from "../../ir/builtin-codecs.ts";
 import { needsRuntimeDep } from "../../ir/deps.ts";
-import { patternKey } from "../../ir/template-match.ts";
+import { patternKey } from "../../ir/regex.ts";
 import { visitChildren } from "../../ir/traverse.ts";
 import { serializeLiteral, serializePrimitiveDefault } from "./utils.ts";
 
@@ -81,7 +81,7 @@ export class NodeInterner {
       case "default": {
         const dv = node.defaultValue;
         const dvKey = needsRuntimeDep(dv, node.isFactory)
-          ? `dep:${this.depId(dv)}`
+          ? `dep:${node.isFactory ? 1 : 0}:${this.depId(dv)}`
           : `val:${typeof dv}:${serializePrimitiveDefault(dv)}`;
         key = `DEF(${dvKey},${this.nodeKey(node.inner)})`;
         break;
@@ -89,7 +89,7 @@ export class NodeInterner {
       case "catch": {
         const fv = node.fallbackValue;
         const fvKey = needsRuntimeDep(fv, node.isFactory)
-          ? `dep:${this.depId(fv)}`
+          ? `dep:${node.isFactory ? 1 : 0}:${this.depId(fv)}`
           : `val:${typeof fv}:${serializePrimitiveDefault(fv)}`;
         key = `CAT(${fvKey},${this.nodeKey(node.inner)})`;
         break;
@@ -128,7 +128,7 @@ export class NodeInterner {
         key = `IX(${this.nodeKey(node.left)}&${this.nodeKey(node.right)})`;
         break;
       case "refine":
-        key = `RF(${this.depId(node.check.fn)}:${JSON.stringify(node.check.id)}:${JSON.stringify(node.check.message ?? null)}:${JSON.stringify(node.check.path ?? null)},${this.nodeKey(node.inner)})`;
+        key = `RF(${this.depId(node.check.fn)}:${node.check.usesDepth ? 1 : 0}:${JSON.stringify(node.check.id)}:${JSON.stringify(node.check.message ?? null)}:${JSON.stringify(node.check.path ?? null)},${this.nodeKey(node.inner)})`;
         break;
       case "codec":
         if (node.builtin !== undefined) {

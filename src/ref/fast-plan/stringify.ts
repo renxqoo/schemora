@@ -1,12 +1,13 @@
+import { isJsonSafeString } from "../../core/utils.ts";
 import type { IRNode, ObjectNode } from "../../ir/ast.ts";
 import { ESCAPE_FREE_FORMATS } from "../../ir/format-patterns.ts";
-import { canAcceptUndefined, hasPropertyDefault, isSafePlainKey } from "../../ir/walk.ts";
 import {
-  escStr,
-  isJsonSafeString,
-  requireJsonText,
-  stringifyJsonWire,
-} from "../../runtime/helpers.ts";
+  canAcceptUndefined,
+  encodesUndefinedValue,
+  hasPropertyDefault,
+  isSafePlainKey,
+} from "../../ir/properties.ts";
+import { escStr, requireJsonText, stringifyJsonWire } from "../../runtime/helpers.ts";
 import { compileFastEncode } from "./convert.ts";
 import { REF_FAIL, type StrFn } from "./shared.ts";
 
@@ -67,47 +68,23 @@ function buildFastStringify(node: IRNode): StrFn | null {
       return inner === null ? null : (v) => (v === undefined ? "null" : inner(v));
     }
     case "codec": {
-      if (node.builtin !== undefined) {
-        switch (node.builtin) {
-          case "intString":
-          case "numberString":
-            return (v) => '"' + (v as number) + '"';
-          case "isoDateTime":
-          case "coerceDate":
-            return (v) => '"' + (v as Date).toISOString() + '"';
-          case "isoDate":
-            return (v) => '"' + (v as Date).toISOString().slice(0, 10) + '"';
-          case "bigintString":
-          case "coerceBigInt":
-            return (v) => '"' + (v as bigint).toString() + '"';
-          case "stringBool":
-            return (v) => (v ? '"true"' : '"false"');
-          case "coerceInt":
-          case "coerceNumber":
-            return (v) => "" + (v as number);
-          case "coerceBoolean":
-            return (v) => (v ? "true" : "false");
-          case "coerceString":
-            return compileFastStringify(node.domain);
-          case "jsonString": {
-            const domEnc = compileFastEncode(node.domain);
-            if (domEnc === null) return null;
-            return (v) => {
-              const d = domEnc(v);
-              if (d === REF_FAIL) throw new TypeError("Invalid codec domain encoding");
-              return stringifyJsonWire(d);
-            };
-          }
-          default: {
-            const _: never = node.builtin;
-            void _;
-            return null;
-          }
-        }
+      if (node.builtin === "coerceString") {
+        return compileFastStringify(node.domain);
+      }
+      if (node.builtin === "jsonString") {
+        const domEnc = compileFastEncode(node.domain);
+        if (domEnc === null) return null;
+        return (v) => {
+          const d = domEnc(v);
+          if (d === REF_FAIL) throw new TypeError("Invalid codec domain encoding");
+          return stringifyJsonWire(d);
+        };
       }
       if (node.stringifyWireDirect !== undefined) {
         const direct = node.stringifyWireDirect;
-        return (v) => requireJsonText(direct.call(undefined, v));
+        return node.builtin !== undefined
+          ? (v) => direct(v)
+          : (v) => requireJsonText(direct.call(undefined, v));
       }
       return null;
     }
@@ -115,6 +92,7 @@ function buildFastStringify(node: IRNode): StrFn | null {
       if (node.extraKeys === "passthrough") return null;
       const props = node.props;
       if (props.length === 0) return () => "{}";
+      if (props.some((p) => encodesUndefinedValue(p.schema))) return null;
       const isFixed = (p: ObjectNode["props"][number]): boolean =>
         (!p.optional || hasPropertyDefault(p.schema)) && !canAcceptUndefined(p.schema, "domain");
       let fixed = 0;

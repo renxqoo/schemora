@@ -9,9 +9,13 @@ export function mergeMeta(a?: SchemaMeta, b?: SchemaMeta): SchemaMeta | undefine
   return Object.freeze({ ...a, ...b });
 }
 
+export function assertNotNaNBounds(a: number | undefined, b?: number): void {
+  if (Number.isNaN(a) || Number.isNaN(b)) throw new RangeError("Invalid bound");
+}
+
 // Optionality describes presence on the wire. Never move a default outside
 // a transform or refinement. Decoding a missing field must run that chain.
-export function liftObjectPropOptional(node: IRNode): Pick<ObjectPropDef, "schema" | "optional"> {
+function liftObjectPropOptional(node: IRNode): Pick<ObjectPropDef, "schema" | "optional"> {
   if (node.kind === "optional") {
     const inner = liftObjectPropOptional(node.inner).schema;
     const meta = mergeMeta(inner.meta, node.meta);
@@ -30,7 +34,7 @@ export function liftObjectPropOptional(node: IRNode): Pick<ObjectPropDef, "schem
   return { schema: node, optional: node.kind === "default" };
 }
 
-export function withoutPropertyDefault(node: IRNode): IRNode {
+function withoutPropertyDefault(node: IRNode): IRNode {
   if (node.kind === "default" || node.kind === "optional")
     return withoutPropertyDefault(node.inner);
   if (node.kind === "readonly" || node.kind === "refine" || node.kind === "transform") {
@@ -51,6 +55,7 @@ export function objectNode(
   opts?: ObjectOptions,
   base?: ObjectNode,
 ): ObjectNode {
+  assertNotNaNBounds(opts?.minProps, opts?.maxProps);
   return {
     kind: "object",
     props: Object.freeze(props),
@@ -108,6 +113,7 @@ export function extendObject(
 export function arrayNode(item: IRNode, opts?: ArrayOptions): ArrayNode {
   const min = opts?.length ?? opts?.min;
   const max = opts?.length ?? opts?.max;
+  assertNotNaNBounds(min, max);
   return {
     kind: "array",
     item,

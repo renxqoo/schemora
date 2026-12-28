@@ -75,7 +75,12 @@ job.options = {
 };
 
 try {
-  send({ kind: "done", result: await execute(job) });
+  const rawResult = await execute(job);
+  const result =
+    rawResult !== null && "diagnostics" in rawResult && rawResult.diagnostics.length > 0
+      ? { ...rawResult, diagnostics: rawResult.diagnostics.map(sanitizeDiagnostic) }
+      : rawResult;
+  send({ kind: "done", result });
 } catch (err) {
   const safeErr = sanitizeCause(err);
   throw safeErr instanceof Error ? safeErr : new Error(String(safeErr));

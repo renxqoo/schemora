@@ -1,10 +1,7 @@
 import type { IRNode, ObjectNode, UnionNode } from "../../ir/ast.ts";
-import {
-  canReturnSameRef,
-  isSafePlainKey,
-  objectBranch,
-  unionDiscriminator,
-} from "../../ir/walk.ts";
+import { isCustomWireBuiltin } from "../../ir/builtin-codecs.ts";
+import { objectBranch, unionDiscriminator } from "../../ir/discriminator.ts";
+import { canReturnSameRef, isGuaranteedStringOutput, isSafePlainKey } from "../../ir/properties.ts";
 import { shareUnchanged, testPredicate } from "../../runtime/helpers.ts";
 import { compileFastIs } from "./is.ts";
 import { type CodecFn, makeCheckOwnAll, planObjectProps, PropKind, REF_FAIL } from "./shared.ts";
@@ -85,13 +82,7 @@ function buildConversion(node: IRNode, mode: Direction): CodecFn | null {
       };
     }
     case "codec": {
-      if (
-        node.builtin !== "intString" &&
-        node.builtin !== "numberString" &&
-        node.builtin !== "isoDateTime" &&
-        node.builtin !== "isoDate" &&
-        node.builtin !== "bigintString"
-      ) {
+      if (node.builtin === undefined || isCustomWireBuiltin(node.builtin)) {
         return null;
       }
       const first = child(mode === "decode" ? node.wire : node.domain);
@@ -108,9 +99,10 @@ function buildConversion(node: IRNode, mode: Direction): CodecFn | null {
       const inner = child(node.inner);
       if (inner === null) return null;
       const op = node.builtin;
+      const guaranteedStr = isGuaranteedStringOutput(node.inner);
       return (v) => {
         const d = inner(v);
-        if (d === REF_FAIL) return REF_FAIL;
+        if (d === REF_FAIL || (!guaranteedStr && typeof d !== "string")) return REF_FAIL;
         const s = d as string;
         return op === "trim" ? s.trim() : op === "toLowerCase" ? s.toLowerCase() : s.toUpperCase();
       };

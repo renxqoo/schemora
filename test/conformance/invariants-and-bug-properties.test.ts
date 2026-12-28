@@ -5,12 +5,12 @@ import path from "node:path";
 import {
   analyzeSchema,
   detectReDoSRisk,
+  emitSchemasModule,
   isNodeStringEscapeFree,
   isRegexEscapeFree,
   SchemaCompileError,
 } from "../../src/compiler/index.ts";
 import { schemoraBunPlugin } from "../../src/driver/bun-plugin.ts";
-import { emitSchemasModule } from "../../src/driver/compile-module.ts";
 import { transformInFileCompile } from "../../src/driver/transform-source.ts";
 import { asyncSchema } from "../../src/async/index.ts";
 import { auditSchema, diffSchemas } from "../../src/audit/index.ts";
@@ -26,7 +26,8 @@ import {
   type Schema,
 } from "../../src/index.ts";
 import { refDecode, refEncode, refIs, refParse, refStringify } from "../../src/ref/index.ts";
-import { checkMultipleOf, deepEqual } from "../../src/runtime/index.ts";
+import { deepEqual } from "../../src/runtime/equality.ts";
+import { checkMultipleOf } from "../../src/runtime/index.ts";
 
 import { compileAndLoadAot, createRng, pick } from "./property-support.ts";
 
@@ -269,12 +270,19 @@ describe("Invariants I1 & I2 + Codegen Regression Properties (Ref === AOT includ
       const aSp = decSpecial({ symCatch: "not-sym", nanCatch: "not-num" });
       expect(rSp.ok && aSp.ok).toBe(true);
       if (rSp.ok && aSp.ok && aSp.value !== undefined) {
+        const rv = rSp.value as Record<string, unknown>;
         expect(aSp.value.sym).toBe(defaultSym);
+        expect(rv.sym).toBe(defaultSym);
         expect(aSp.value.symCatch).toBe(catchSym);
+        expect(rv.symCatch).toBe(catchSym);
         expect(aSp.value.inf).toBe(Number.POSITIVE_INFINITY);
+        expect(rv.inf).toBe(Number.POSITIVE_INFINITY);
         expect(aSp.value.negInf).toBe(Number.NEGATIVE_INFINITY);
+        expect(rv.negInf).toBe(Number.NEGATIVE_INFINITY);
         expect(Object.is(aSp.value.negZero, -0)).toBe(true);
+        expect(Object.is(rv.negZero, -0)).toBe(true);
         expect(Number.isNaN(aSp.value.nanCatch)).toBe(true);
+        expect(Number.isNaN(rv.nanCatch)).toBe(true);
       }
 
       // 6. Bug H8.6: numeric-keyed object MUST reject arrays!
@@ -305,16 +313,22 @@ describe("Invariants I1 & I2 + Codegen Regression Properties (Ref === AOT includ
 
       // 8. Bug H8.7: colliding lazy IDs ("a-b" vs "a_b") work independently without shadowing
       const isLazyCol = mod.isCollidingLazyIds as (v: unknown) => boolean;
-      const decLazyCol = mod.decodeCollidingLazyIds as (v: unknown) => { ok: boolean };
+      const decLazyCol = mod.decodeCollidingLazyIds as (v: unknown) => {
+        ok: boolean;
+        value?: unknown;
+        issues?: readonly Issue[];
+      };
       const goodLazy = {
         left: { a: 1, next: { a: 2, next: null } },
         right: { b: "ok", next: null },
       };
       const badLazy = { left: { a: 1, next: null }, right: { b: 99, next: null } };
+      for (const sample of [goodLazy, badLazy]) {
+        expect(isLazyCol(sample)).toBe(refIs(CollidingLazyIdsSchema, sample));
+        expect(decLazyCol(sample)).toEqual(refDecode(CollidingLazyIdsSchema, sample));
+      }
       expect(isLazyCol(goodLazy)).toBe(true);
-      expect(decLazyCol(goodLazy).ok).toBe(true);
       expect(isLazyCol(badLazy)).toBe(false);
-      expect(decLazyCol(badLazy).ok).toBe(false);
     } finally {
       await cleanup();
     }
@@ -1071,13 +1085,135 @@ describe("Invariant I11: Zero-Eval, Browser-Safe Root & Real Tree-Shaking Proof"
       }
     }
   });
-  test("dist/index.js and dist/runtime/index.js have 0 eval, 0 new Function, and 0 node:* imports", async () => {
-    for (const rel of ["dist/index.js", "dist/runtime/index.js"]) {
-      const content = await fsp.readFile(path.resolve(rel), "utf8");
-      expect(content).not.toMatch(/\beval\s*\(/);
-      expect(content).not.toContain("new Function");
-      expect(nodeImports(content)).toEqual([]);
+  test("all 10 browser-safe dist entrypoints are transitively zero-eval, node-free, and dist .d.ts has zero .ts specifiers", async () => {
+    const distDir = path.resolve("dist");
+    const browserSafeEntries = [
+      "index.js",
+      "schema/index.js",
+      "runtime/index.js",
+      "errors/index.js",
+      "async/index.js",
+      "standard/index.js",
+      "json-schema/index.js",
+      "ref/index.js",
+      "audit/index.js",
+      "compiler/index.js",
+    ];
+    const interpreterFree = new Set([
+      "schema/index.js",
+      "runtime/index.js",
+      "errors/index.js",
+      "async/index.js",
+      "audit/index.js",
+      "compiler/index.js",
+    ]);
+    const validatorFree = new Set(["schema/index.js", "audit/index.js"]);
+
+    for (const entry of browserSafeEntries) {
+      const pending = new Set([path.join(distDir, entry)]);
+      for (const file of pending) {
+        const content = await fsp.readFile(file, "utf8");
+        expect(content).not.toMatch(/\beval\s*\(/);
+        expect(content).not.toContain("new Function");
+        expect(nodeImports(content)).toEqual([]);
+        if (interpreterFree.has(entry)) {
+          expect(content).not.toMatch(/\b(?:refDecode|refIs|refIsNode)\b/);
+        }
+        if (validatorFree.has(entry)) {
+          expect(content).not.toMatch(
+            /\b(?:validateIsoDateTime|validateIpv6|checkMultipleOf|matchTemplate|matchesMime|validateHttpUrl)\b/,
+          );
+        }
+        for (const { path: spec } of scanner.scanImports(content)) {
+          if (spec.startsWith(".")) pending.add(path.resolve(path.dirname(file), spec));
+        }
+      }
     }
+
+    // Bug 7a9d0e6-2 / II-15: every emitted dist/**/*.d.ts uses .js/.mjs/.cjs specifiers (never .ts)
+    const walkDts = async (dir: string): Promise<string[]> => {
+      const entries = await fsp.readdir(dir, { withFileTypes: true });
+      const files: string[] = [];
+      for (const e of entries) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) files.push(...(await walkDts(full)));
+        else if (e.isFile() && e.name.endsWith(".d.ts")) files.push(full);
+      }
+      return files;
+    };
+    const dtsFiles = await walkDts(distDir);
+    expect(dtsFiles.length).toBeGreaterThan(20);
+    const residualTsRe = /(?:from\s+|import\s*\()\s*["']\.\.?\/[^"']*?\.[cm]?ts["']/;
+    for (const file of dtsFiles) {
+      const content = await fsp.readFile(file, "utf8");
+      expect(residualTsRe.test(content)).toBe(false);
+    }
+  });
+
+  test("I51: src/ forms a 0-cycle file graph and strict 0-cycle layered DAG", async () => {
+    const srcDir = path.resolve("src");
+    const tsScanner = new Bun.Transpiler({ loader: "ts" });
+    const walkTs = async (dir: string): Promise<string[]> => {
+      const entries = await fsp.readdir(dir, { withFileTypes: true });
+      const files: string[] = [];
+      for (const e of entries) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) files.push(...(await walkTs(full)));
+        else if (e.isFile() && e.name.endsWith(".ts")) files.push(full);
+      }
+      return files;
+    };
+    const srcFiles = await walkTs(srcDir);
+    const adj = new Map<string, string[]>();
+    for (const file of srcFiles) {
+      const rel = path.relative(srcDir, file);
+      const raw = (await fsp.readFile(file, "utf8")).replace(/^#!.*\n/, "");
+      const deps: string[] = [];
+      for (const imp of tsScanner.scanImports(raw)) {
+        if (imp.path.startsWith(".")) {
+          deps.push(path.relative(srcDir, path.resolve(path.dirname(file), imp.path)));
+        }
+      }
+      adj.set(rel, deps);
+    }
+
+    const findCycles = (graph: ReadonlyMap<string, readonly string[]>): string[][] => {
+      const state = new Map<string, number>();
+      const stack: string[] = [];
+      const cycles: string[][] = [];
+      const dfs = (u: string) => {
+        state.set(u, 1);
+        stack.push(u);
+        for (const v of graph.get(u) ?? []) {
+          if (state.get(v) === 1) cycles.push([...stack.slice(stack.indexOf(v)), v]);
+          else if (!state.has(v)) dfs(v);
+        }
+        stack.pop();
+        state.set(u, 2);
+      };
+      for (const node of graph.keys()) if (!state.has(node)) dfs(node);
+      return cycles;
+    };
+    expect(findCycles(adj)).toEqual([]);
+
+    const layerOf = (rel: string): string => {
+      if (rel.startsWith("compiler/mid/")) return "compiler/mid";
+      if (rel.startsWith("compiler/codegen/")) return "compiler/codegen";
+      const slash = rel.indexOf(path.sep);
+      return slash === -1 ? rel : rel.slice(0, slash);
+    };
+    const layerGraph = new Map<string, Set<string>>();
+    for (const [u, vs] of adj) {
+      const lu = layerOf(u);
+      const set = layerGraph.get(lu) ?? new Set<string>();
+      for (const v of vs) {
+        const lv = layerOf(v);
+        if (lu !== lv) set.add(lv);
+      }
+      layerGraph.set(lu, set);
+    }
+    const layerAdj = new Map([...layerGraph].map(([k, v]) => [k, [...v]]));
+    expect(findCycles(layerAdj)).toEqual([]);
   });
 
   test("browser bundle of in-file s.compile(...) WITH .trim() + s.codec.isoDateTime() + .refine() is browser-safe & tree-shakes optional subsystems", async () => {

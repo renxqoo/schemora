@@ -1,33 +1,34 @@
 export { s } from "./schema/api.ts";
 export type { CodecSpec } from "./ir/builders.ts";
 export type { CompileMethod, CompileSchemaOptions } from "./ir/compile-methods.ts";
+export type { ExtraKeysMode, SchemaMeta } from "./ir/ast.ts";
 export type {
-  AnySchema,
   ArrayOptions,
   BigIntOptions,
   BinaryOptions,
   BlobOptions,
-  Branded,
   CollectionOptions,
-  CompiledSchema,
   DateOptions,
-  EncodableSchema,
-  ExtraKeysMode,
   FileOptions,
-  InferIn,
-  InferOut,
-  IsEncodable,
   JsonValue,
   NumberOptions,
   ObjectOptions,
-  ObjectSchema,
-  ObjectShape,
   RefineOptions,
-  Schema,
-  SchemaMeta,
   StringFormat,
   StringOptions,
-} from "./ir/nodes.ts";
+} from "./ir/options.ts";
+export type {
+  AnySchema,
+  Branded,
+  CompiledSchema,
+  EncodableSchema,
+  InferIn,
+  InferOut,
+  IsEncodable,
+  ObjectSchema,
+  ObjectShape,
+  Schema,
+} from "./ir/schema-types.ts";
 export {
   ValidationError,
   type Issue,

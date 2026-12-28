@@ -3,6 +3,7 @@ import {
   canAcceptUndefined,
   canReturnSameRef,
   hasPropertyDefault,
+  isGuaranteedStringOutput,
   isNodePureIdentity,
   isSafePlainKey,
 } from "../../ir/properties.ts";
@@ -319,6 +320,9 @@ function emitConvertNode(
         const innerAlreadyStr =
           node.inner.kind === "string" ||
           (node.inner.kind === "transform" && node.inner.builtin !== undefined);
+        if (!isGuaranteedStringOutput(node.inner)) {
+          out.push(`${ind}if (typeof ${innerRes} !== "string") return _FAIL;`);
+        }
         const trVar = ctx.v("_tr");
         out.push(
           `${ind}const ${trVar} = ${emitBuiltinTransformExpr(ctx, node.builtin, innerRes, !innerAlreadyStr)};`,

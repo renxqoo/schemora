@@ -6,7 +6,7 @@ import * as EffectExit from "effect/Exit";
 import * as EffectSchema from "effect/Schema";
 import * as v from "valibot";
 import { z } from "zod";
-import { refDecode, refEncode, refIs, refStringify } from "../../src/ref/interpreter.ts";
+import { refDecode, refEncode, refIs, refStringify } from "../../src/ref/index.ts";
 import * as AOT from "../fixtures/conformance.gen.ts";
 import * as Schemas from "../fixtures/conformance.schema.ts";
 

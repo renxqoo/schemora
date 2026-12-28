@@ -1,4 +1,4 @@
-import { loadFreshSchemaModule } from "../../src/driver/shared.ts";
+import { loadFreshSchemaModule } from "../../src/driver/module-loader.ts";
 import { expect, test } from "bun:test";
 import fs from "node:fs/promises";
 import os from "node:os";

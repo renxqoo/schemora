@@ -14,7 +14,7 @@ export interface AotDiagnostic {
 export interface AotCompileOptions {
   readonly runtimeImport?: string;
   readonly coreImport?: string;
-  /** Pure-IR schema import specifier (`schemora/internal/schema`) used to keep `_extractDeps` free of `ref/interpreter`. */
+  /** Pure-IR schema import specifier (`schemora/internal/schema`) used to keep `_extractDeps` free of `ref`. */
   readonly schemaImport?: string;
   readonly targetEngine?: "auto" | "bun" | "v8";
   readonly maxDepth?: number;

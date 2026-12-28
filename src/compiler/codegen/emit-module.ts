@@ -1,8 +1,9 @@
+import { sanitizeIdent } from "../../core/utils.ts";
 import type { AnySchema } from "../../ir/schema-types.ts";
 import { isSchemaValue } from "../../ir/schema-value.ts";
 import type { AotCompileOptions } from "../types.ts";
 import { emitSchemaFragments } from "./emit.ts";
-import { emitTypeDeclarations, sanitizeIdent } from "./utils.ts";
+import { emitTypeDeclarations } from "./utils.ts";
 
 export interface MultiSchemaEmitOptions extends AotCompileOptions {
   readonly schemaModuleImport: string;

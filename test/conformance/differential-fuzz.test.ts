@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import type { AnySchema } from "../../src/ir/nodes.ts";
-import { refDecode, refEncode, refIs, refStringify } from "../../src/ref/interpreter.ts";
+import type { AnySchema } from "../../src/ir/schema-types.ts";
+import {
+  refDecode,
+  refEncode,
+  refIs,
+  refStringify,
+  refValidateStringify,
+} from "../../src/ref/index.ts";
 import * as AOT from "../fixtures/conformance.gen.ts";
 import * as Schemas from "../fixtures/conformance.schema.ts";
 
@@ -103,8 +109,17 @@ interface FuzzTarget {
     readonly value?: unknown;
     readonly issues?: readonly unknown[];
   };
-  readonly aotEncode?: (v: never) => { readonly ok: boolean; readonly value?: unknown };
+  readonly aotEncode?: (v: never) => {
+    readonly ok: boolean;
+    readonly value?: unknown;
+    readonly issues?: readonly unknown[];
+  };
   readonly aotStringify?: (v: never) => string;
+  readonly aotValidateStringify?: (v: unknown) => {
+    readonly ok: boolean;
+    readonly value?: string;
+    readonly issues?: readonly unknown[];
+  };
   readonly generator: (rng: () => number) => unknown;
 }
 
@@ -117,6 +132,7 @@ describe("Differential Fuzzing Harness: AOT === Ref across 5,000+ Randomized & A
       aotDecode: AOT.decodeOrder,
       aotEncode: AOT.encodeOrder,
       aotStringify: AOT.stringifyOrder,
+      aotValidateStringify: AOT.validateStringifyOrder,
       generator: (rng) => (rng() < 0.6 ? mutateValidOrder(rng) : randomValue(rng)),
     },
     {
@@ -126,6 +142,7 @@ describe("Differential Fuzzing Harness: AOT === Ref across 5,000+ Randomized & A
       aotDecode: AOT.decodeStrictOrder,
       aotEncode: AOT.encodeStrictOrder,
       aotStringify: AOT.stringifyStrictOrder,
+      aotValidateStringify: AOT.validateStringifyStrictOrder,
       generator: (rng) => (rng() < 0.6 ? mutateValidOrder(rng) : randomValue(rng)),
     },
     {
@@ -134,6 +151,7 @@ describe("Differential Fuzzing Harness: AOT === Ref across 5,000+ Randomized & A
       aotIs: AOT.isPassthroughOrder,
       aotDecode: AOT.decodePassthroughOrder,
       aotStringify: AOT.stringifyPassthroughOrder,
+      aotValidateStringify: AOT.validateStringifyPassthroughOrder,
       generator: (rng) => (rng() < 0.6 ? mutateValidOrder(rng) : randomValue(rng)),
     },
     {
@@ -142,6 +160,7 @@ describe("Differential Fuzzing Harness: AOT === Ref across 5,000+ Randomized & A
       aotIs: AOT.isUnion20,
       aotDecode: AOT.decodeUnion20,
       aotStringify: AOT.stringifyUnion20,
+      aotValidateStringify: AOT.validateStringifyUnion20,
       generator: (rng) =>
         rng() < 0.6
           ? {
@@ -255,10 +274,7 @@ describe("Differential Fuzzing Harness: AOT === Ref across 5,000+ Randomized & A
           if (target.aotEncode !== undefined) {
             const expectedEnc = refEncode(target.schema as never, expectedDec.value as never);
             const actualEnc = target.aotEncode(actualDec.value as never);
-            expect(actualEnc.ok).toBe(expectedEnc.ok);
-            if (expectedEnc.ok && actualEnc.ok) {
-              expect(actualEnc.value).toEqual(expectedEnc.value);
-            }
+            expect(actualEnc).toEqual(expectedEnc);
           }
 
           // 4. `stringify` parity when available
@@ -269,6 +285,14 @@ describe("Differential Fuzzing Harness: AOT === Ref across 5,000+ Randomized & A
           }
         } else if (!expectedDec.ok && !actualDec.ok) {
           expect(actualDec.issues?.length ?? 0).toBeGreaterThan(0);
+          expect(actualDec.issues).toEqual(expectedDec.issues);
+        }
+
+        // 5. `validateStringify` parity (both valid and invalid inputs)
+        if (target.aotValidateStringify !== undefined) {
+          const expectedVs = refValidateStringify(target.schema, input);
+          const actualVs = target.aotValidateStringify(input);
+          expect(actualVs).toEqual(expectedVs);
         }
         totalChecks++;
       }

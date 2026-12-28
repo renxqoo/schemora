@@ -1235,9 +1235,10 @@ function _AllContainerCodec_str_root(v: unknown): string {
     for (let _i175 = 0; _i175 < _ks174.length; _i175++) {
       const _k176 = _ks174[_i175]!;
       const _kv177 = _sr171[_k176];
-      if (_kv177 === undefined) continue;
-      _s172 += _sep173 + _escStr(_k176) + ":" + '"' + (_kv177 as bigint).toString() + '"';
-      _sep173 = ",";
+      if (_kv177 !== undefined) {
+        _s172 += _sep173 + _escStr(_k176) + ":" + '"' + (_kv177 as bigint).toString() + '"';
+        _sep173 = ",";
+      }
     }
     _s158 += ',"recordCodec":' + _s172 + "}";
   }

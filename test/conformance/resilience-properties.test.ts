@@ -9,8 +9,8 @@ import {
   type Result,
 } from "../../src/index.ts";
 import { asyncSchema } from "../../src/async/index.ts";
-import { mergeIntersect } from "../../src/ref/helpers.ts";
-import { compileFastStringify } from "../../src/ref/fast-plan.ts";
+import { mergeIntersect } from "../../src/runtime/equality.ts";
+import { compileFastStringify } from "../../src/ref/fast-plan/index.ts";
 import { DEFAULT_MAX_DEPTH, refDecode, refIs, refStringify } from "../../src/ref/index.ts";
 import { emitSchemaModule } from "../../src/compiler/codegen/emit.ts";
 import { compileAndLoadAot } from "./property-support.ts";

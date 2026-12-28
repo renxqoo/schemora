@@ -15,12 +15,15 @@ bun install --frozen-lockfile
 
 | Path | Responsibility |
 | --- | --- |
-| `src/ir/` | Immutable schema IR nodes, builders, traversal, regex/number/format helpers |
+| `src/core/` | Zero-dependency primitives: result/issue types, Standard Schema adapter, safe object & JSON utilities |
+| `src/ir/` | Immutable schema IR nodes, builders, prototypes, traversal, regex/number/format/MIME helpers, pure JSON Schema export |
+| `src/runtime/` | AOT generated-code runtime helpers, equality/merge utilities, MIME matcher, built-in codec helpers |
 | `src/codecs/` | Built-in bidirectional codecs (`s.codec.*`) and coercions (`s.coerce.*`) |
-| `src/ref/` | Zero-`eval` reference interpreter (`interpreter.ts`) and cached closure fast planner (`fast-plan.ts`) |
-| `src/compiler/` | Static analysis, decision trees, escape-free analysis, and AOT JS/TS codegen (`emit.ts`) |
-| `src/driver/` | Build plugins (`bun-plugin`, `unplugin`), in-file `s.compile()` transformer, worker isolation |
-| `src/json-schema/` | JSON Schema Draft 2020-12 / 2019-09 importer and exporter |
+| `src/ref/` | Zero-`eval` reference interpreter (`index.ts`, `is.ts`, `convert.ts`, `stringify.ts`) and cached closure fast planner (`fast-plan/`) |
+| `src/schema/` | Public fluent `s` builder namespace (`api.ts`), pure-IR schema entry (`index.ts`), and runtime `s.compile()` adapter (`compile.ts`) |
+| `src/compiler/` | Static analysis (`mid/`), decision trees, escape-free analysis, and AOT JS/TS codegen (`codegen/`) |
+| `src/driver/` | Build plugins (`bun-plugin`, `unplugin`), in-file `s.compile()` transformer, tsconfig path resolution, worker isolation |
+| `src/json-schema/` | JSON Schema Draft 2020-12 / 2019-09 importer and exporter re-export |
 | `src/async/`, `src/audit/`, `src/errors/`, `src/standard/` | Optional subpath modules |
 | `test/conformance/` | Differential (`Ref === AOT`), property-based, and vendored JSON Schema conformance suites |
 | `bench/` | Multi-library business benchmarks, bundle-size checks, rebuild leak checks, and HTTP soak tests |

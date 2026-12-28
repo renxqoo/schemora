@@ -188,7 +188,7 @@ test("I6: recursive exits depend on feasible branches and projected object size"
 
 test("shared schema subgraphs stay shared after normalization and retain per-path warnings", () => {
   for (const depth of [1, 5, 12, 27]) {
-    let graph: import("../../src/ir/nodes.ts").EncodableSchema = s.int();
+    let graph: import("../../src/ir/schema-types.ts").EncodableSchema = s.int();
     for (let i = 0; i < depth; i++) graph = s.object({ left: graph, right: graph });
     const emitted = emitSchemaModule(graph, { name: "Shared", methods: ["is"] });
     // This family has 2^depth paths and only depth+1 distinct nodes.

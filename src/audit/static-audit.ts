@@ -66,7 +66,7 @@ function auditObjectNode(
   loc: string,
   findings: AuditFinding[],
   opts: Required<AuditOptions>,
-  visitedLazy: Set<string>,
+  visitedLazy: WeakMap<IRNode, Set<string>>,
   hasOuterDescription: boolean,
 ): void {
   if (opts.requireExplicitExtraKeys && !node.explicitExtraKeys) {
@@ -114,7 +114,7 @@ function walkAudit(
   path: string,
   findings: AuditFinding[],
   opts: Required<AuditOptions>,
-  visitedLazy: Set<string>,
+  visitedLazy: WeakMap<IRNode, Set<string>>,
   hasOuterDescription = false,
 ): void {
   if (!opts.llm && !opts.checkEncodable && !opts.requireExplicitExtraKeys) return;
@@ -169,7 +169,14 @@ function walkAudit(
         });
       }
       walkAudit(node.inner, path, findings, opts, visitedLazy, nextOuterDesc);
-      if (!opts.llm) walkAudit(node.output, path, findings, opts, visitedLazy, false);
+      walkAudit(
+        node.output,
+        path,
+        findings,
+        opts.llm ? { ...opts, llm: false } : opts,
+        visitedLazy,
+        false,
+      );
       return;
     case "codec":
       // Only the wire is visible to the LLM; both sides still check encoding & explicit extraKeys.
@@ -210,11 +217,18 @@ function walkAudit(
       walkAudit(node.right, `${loc}&R`, findings, opts, visitedLazy, false);
       return;
     case "lazy": {
-      // A lazy target can be reached as both a predicate and an encoded value.
-      const key = `${opts.llm}:${opts.checkEncodable}:${opts.requireExplicitExtraKeys}:${node.id}`;
-      if (visitedLazy.has(key)) return;
-      visitedLazy.add(key);
-      walkAudit(node.getter().__ir, path, findings, opts, visitedLazy, nextOuterDesc);
+      // A lazy target can be reached as both a predicate and an encoded value,
+      // and distinct recursive schemas may share the same explicit `id`.
+      const target = node.getter().__ir;
+      const modeKey = `${opts.llm}:${opts.checkEncodable}:${opts.requireExplicitExtraKeys}`;
+      let seenModes = visitedLazy.get(target);
+      if (seenModes?.has(modeKey)) return;
+      if (seenModes === undefined) {
+        seenModes = new Set();
+        visitedLazy.set(target, seenModes);
+      }
+      seenModes.add(modeKey);
+      walkAudit(target, path, findings, opts, visitedLazy, nextOuterDesc);
       return;
     }
     case "string":
@@ -300,7 +314,7 @@ export function auditSchema(schema: AnySchema, options: AuditOptions = {}): Audi
 
   const findings: AuditFinding[] = [];
   const checkEncodable = collectAnalysisFindings(schema, opts, findings);
-  walkAudit(schema.__ir, "", findings, { ...opts, checkEncodable }, new Set(), false);
+  walkAudit(schema.__ir, "", findings, { ...opts, checkEncodable }, new WeakMap(), false);
 
   const errors = findings.filter((f) => f.severity === "error");
   const warnings = findings.filter((f) => f.severity === "warn");

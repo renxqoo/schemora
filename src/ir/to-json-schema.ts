@@ -1,19 +1,61 @@
+// Pure IR to JSON Schema exporter (Draft 2020-12 & LLM-strict) — zero runtime/schema/ref deps.
 import {
+  DRAFT_2020_12_URI,
   jsonTarget,
   type JsonSchemaObject,
   type JsonSchemaOptions,
 } from "../core/json-schema-types.ts";
-import { getBuiltinCodecWireJsonSchema } from "../ir/builtin-codecs.ts";
-import { BUILTIN_FORMAT_META } from "../ir/format-patterns.ts";
-import { hasPropertyDefault, isUnconstrainedString } from "../ir/properties.ts";
-import { escapeRegexLiteral, scopedPattern } from "../ir/regex.ts";
-import type { AnySchema, IRNode, SchemaMeta } from "../ir/nodes.ts";
-import { setSafeProp } from "../runtime/helpers.ts";
-import { DRAFT_2020_12_URI, escapeJsonPointerSegment } from "./shared.ts";
+import { setSafeProp } from "../core/utils.ts";
+import type { IRNode, SchemaMeta } from "./ast.ts";
+import { getBuiltinCodecWireJsonSchema } from "./builtin-codecs.ts";
+import { BUILTIN_FORMAT_META } from "./format-patterns.ts";
+import { hasPropertyDefault, isUnconstrainedString } from "./properties.ts";
+import { escapeRegexLiteral, scopedPattern } from "./regex.ts";
+import type { AnySchema } from "./schema-types.ts";
 
 export type { JsonSchemaObject, JsonSchemaOptions };
 
+const JSON_POINTER_TILDE_RE = /~/g;
+const JSON_POINTER_SLASH_RE = /\//g;
 const META_ONLY_KEYS = new Set(["$id", "title", "description", "examples", "deprecated"]);
+
+function escapeJsonPointerSegment(seg: string): string {
+  return encodeURIComponent(
+    seg.replace(JSON_POINTER_TILDE_RE, "~0").replace(JSON_POINTER_SLASH_RE, "~1"),
+  );
+}
+
+function toJsonSafeDefault(value: unknown, seen = new WeakMap<object, unknown>()): unknown {
+  if (typeof value === "bigint") return Number(value);
+  if (value === null || typeof value !== "object") return value;
+  if (seen.has(value)) return seen.get(value);
+  if (Array.isArray(value)) {
+    const out: unknown[] = [];
+    seen.set(value, out);
+    for (let i = 0; i < value.length; i++) {
+      out.push(toJsonSafeDefault(value[i], seen));
+    }
+    return out;
+  }
+  const proto: unknown = Object.getPrototypeOf(value);
+  if (proto === Object.prototype || proto === null) {
+    const out: Record<string, unknown> = {};
+    seen.set(value, out);
+    for (const k of Object.keys(value)) {
+      setSafeProp(out, k, toJsonSafeDefault((value as Record<string, unknown>)[k], seen));
+    }
+    return out;
+  }
+  return value;
+}
+
+interface ExportState {
+  readonly opts: Required<JsonSchemaOptions>;
+  readonly defs: Record<string, JsonSchemaObject>;
+  readonly defTargets: Map<string, IRNode>;
+  readonly targetDefNames: WeakMap<IRNode, string>;
+  readonly visiting: Set<string>;
+}
 
 function makeLlmNullable(schema: JsonSchemaObject): JsonSchemaObject {
   if (Array.isArray(schema.anyOf)) {
@@ -39,21 +81,25 @@ function applyMeta(out: JsonSchemaObject, meta?: SchemaMeta): JsonSchemaObject {
   return target;
 }
 
-function nodeToJsonSchema(
-  node: IRNode,
-  opts: Required<JsonSchemaOptions>,
-  defs: Record<string, JsonSchemaObject>,
-  visiting: Set<string>,
-): JsonSchemaObject {
-  return applyMeta(nodeToJsonSchemaCore(node, opts, defs, visiting), node.meta);
+function resolveDefName(baseId: string, target: IRNode, state: ExportState): string {
+  const existing = state.targetDefNames.get(target);
+  if (existing !== undefined) return existing;
+  let name = baseId;
+  let seq = 1;
+  while (state.defTargets.has(name) && state.defTargets.get(name) !== target) {
+    name = `${baseId}_${seq++}`;
+  }
+  state.defTargets.set(name, target);
+  state.targetDefNames.set(target, name);
+  return name;
 }
 
-function nodeToJsonSchemaCore(
-  node: IRNode,
-  opts: Required<JsonSchemaOptions>,
-  defs: Record<string, JsonSchemaObject>,
-  visiting: Set<string>,
-): JsonSchemaObject {
+function nodeToJsonSchema(node: IRNode, state: ExportState): JsonSchemaObject {
+  return applyMeta(nodeToJsonSchemaCore(node, state), node.meta);
+}
+
+function nodeToJsonSchemaCore(node: IRNode, state: ExportState): JsonSchemaObject {
+  const { opts } = state;
   switch (node.kind) {
     case "string": {
       const out: JsonSchemaObject = { type: "string" };
@@ -111,25 +157,25 @@ function nodeToJsonSchemaCore(
     case "optional":
     case "catch":
     case "readonly":
-      return nodeToJsonSchema(node.inner, opts, defs, visiting);
+      return nodeToJsonSchema(node.inner, state);
     case "default": {
-      const inner = nodeToJsonSchema(node.inner, opts, defs, visiting);
+      const inner = nodeToJsonSchema(node.inner, state);
       if (!node.isFactory && node.defaultValue !== undefined) {
-        return { ...inner, default: node.defaultValue };
+        return { ...inner, default: toJsonSafeDefault(node.defaultValue) };
       }
       return inner;
     }
     case "nullable":
       return {
-        anyOf: [nodeToJsonSchema(node.inner, opts, defs, visiting), { type: "null" }],
+        anyOf: [nodeToJsonSchema(node.inner, state), { type: "null" }],
       };
     case "undefinable":
-      return nodeToJsonSchema(node.inner, opts, defs, visiting);
+      return nodeToJsonSchema(node.inner, state);
     case "object": {
       const properties: Record<string, JsonSchemaObject> = {};
       const required: string[] = [];
       for (const prop of node.props) {
-        const propSchema = nodeToJsonSchema(prop.schema, opts, defs, visiting);
+        const propSchema = nodeToJsonSchema(prop.schema, state);
         if (opts.target === "llm-strict" && prop.optional && !hasPropertyDefault(prop.schema)) {
           setSafeProp(properties, prop.key, makeLlmNullable(propSchema));
         } else {
@@ -158,7 +204,7 @@ function nodeToJsonSchemaCore(
     case "array": {
       const out: JsonSchemaObject = {
         type: "array",
-        items: nodeToJsonSchema(node.item, opts, defs, visiting),
+        items: nodeToJsonSchema(node.item, state),
       };
       if (node.min !== undefined) out.minItems = node.min;
       if (node.max !== undefined) out.maxItems = node.max;
@@ -168,11 +214,11 @@ function nodeToJsonSchemaCore(
     case "tuple": {
       const out: JsonSchemaObject = {
         type: "array",
-        prefixItems: node.items.map((it) => nodeToJsonSchema(it, opts, defs, visiting)),
+        prefixItems: node.items.map((it) => nodeToJsonSchema(it, state)),
         minItems: node.items.length,
       };
       if (node.rest !== undefined) {
-        out.items = nodeToJsonSchema(node.rest, opts, defs, visiting);
+        out.items = nodeToJsonSchema(node.rest, state);
       } else {
         out.items = false;
         out.maxItems = node.items.length;
@@ -182,10 +228,10 @@ function nodeToJsonSchemaCore(
     case "record": {
       const out: JsonSchemaObject = {
         type: "object",
-        additionalProperties: nodeToJsonSchema(node.value, opts, defs, visiting),
+        additionalProperties: nodeToJsonSchema(node.value, state),
       };
       if (!isUnconstrainedString(node.key)) {
-        out.propertyNames = nodeToJsonSchema(node.key, opts, defs, visiting);
+        out.propertyNames = nodeToJsonSchema(node.key, state);
       }
       if (node.minProps !== undefined) out.minProperties = node.minProps;
       if (node.maxProps !== undefined) out.maxProperties = node.maxProps;
@@ -199,72 +245,76 @@ function nodeToJsonSchemaCore(
       return {};
     case "union":
       return {
-        anyOf: node.options.map((o) => nodeToJsonSchema(o, opts, defs, visiting)),
+        anyOf: node.options.map((o) => nodeToJsonSchema(o, state)),
       };
     case "xor":
       return {
-        oneOf: node.options.map((o) => nodeToJsonSchema(o, opts, defs, visiting)),
+        oneOf: node.options.map((o) => nodeToJsonSchema(o, state)),
       };
     case "conditional": {
       const out: JsonSchemaObject = {
-        if: nodeToJsonSchema(node.condition, opts, defs, visiting),
+        if: nodeToJsonSchema(node.condition, state),
       };
       if (node.thenBranch !== undefined) {
-        out.then = nodeToJsonSchema(node.thenBranch, opts, defs, visiting);
+        out.then = nodeToJsonSchema(node.thenBranch, state);
       }
       if (node.elseBranch !== undefined) {
-        out.else = nodeToJsonSchema(node.elseBranch, opts, defs, visiting);
+        out.else = nodeToJsonSchema(node.elseBranch, state);
       }
       return out;
     }
     case "intersection":
       return {
-        allOf: [
-          nodeToJsonSchema(node.left, opts, defs, visiting),
-          nodeToJsonSchema(node.right, opts, defs, visiting),
-        ],
+        allOf: [nodeToJsonSchema(node.left, state), nodeToJsonSchema(node.right, state)],
       };
     case "refine":
-      return nodeToJsonSchema(node.inner, opts, defs, visiting);
+      return nodeToJsonSchema(node.inner, state);
     case "codec":
       if (opts.side === "wire" && node.builtin !== undefined) {
         const wireSchema = getBuiltinCodecWireJsonSchema(node.builtin);
         if (wireSchema !== undefined) return wireSchema;
       }
-      return nodeToJsonSchema(opts.side === "wire" ? node.wire : node.domain, opts, defs, visiting);
+      return nodeToJsonSchema(opts.side === "wire" ? node.wire : node.domain, state);
     case "transform":
-      return nodeToJsonSchema(
-        opts.side === "wire" ? node.inner : node.output,
-        opts,
-        defs,
-        visiting,
-      );
+      return nodeToJsonSchema(opts.side === "wire" ? node.inner : node.output, state);
     case "lazy": {
-      if (!Object.hasOwn(defs, node.id) && !visiting.has(node.id)) {
-        visiting.add(node.id);
-        setSafeProp(defs, node.id, nodeToJsonSchema(node.getter().__ir, opts, defs, visiting));
-        visiting.delete(node.id);
+      const target = node.getter().__ir;
+      const defName = resolveDefName(node.id, target, state);
+      if (!Object.hasOwn(state.defs, defName) && !state.visiting.has(defName)) {
+        state.visiting.add(defName);
+        setSafeProp(state.defs, defName, nodeToJsonSchema(target, state));
+        state.visiting.delete(defName);
       }
-      return { $ref: `#/$defs/${escapeJsonPointerSegment(node.id)}` };
+      return { $ref: `#/$defs/${escapeJsonPointerSegment(defName)}` };
     }
     case "custom":
       return {};
+    default: {
+      const _: never = node;
+      void _;
+      return {};
+    }
   }
 }
 
 export function toJsonSchema(schema: AnySchema, options?: JsonSchemaOptions): JsonSchemaObject {
-  const opts: Required<JsonSchemaOptions> = {
-    side: options?.side ?? "wire",
-    target: jsonTarget(options?.target ?? "draft-2020-12"),
+  const state: ExportState = {
+    opts: {
+      side: options?.side ?? "wire",
+      target: jsonTarget(options?.target ?? "draft-2020-12"),
+    },
+    defs: {},
+    defTargets: new Map(),
+    targetDefNames: new WeakMap(),
+    visiting: new Set(),
   };
-  const defs: Record<string, JsonSchemaObject> = {};
-  const root = nodeToJsonSchema(schema.__ir, opts, defs, new Set());
+  const root = nodeToJsonSchema(schema.__ir, state);
   const out: JsonSchemaObject = {
     $schema: DRAFT_2020_12_URI,
     ...root,
   };
-  if (Object.keys(defs).length > 0) {
-    out.$defs = defs;
+  if (Object.keys(state.defs).length > 0) {
+    out.$defs = state.defs;
   }
   return out;
 }

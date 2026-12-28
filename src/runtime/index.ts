@@ -17,7 +17,6 @@ export {
   isStringBoolWire,
 } from "./codecs.ts";
 export { extractDeps } from "../ir/deps.ts";
-export { FORMAT_PATTERNS } from "../ir/format-regexes.ts";
 export {
   validateIpv6,
   validateEmailDomain,
@@ -26,7 +25,8 @@ export {
   validateIsoDateTime,
   validateIsoTime,
 } from "../ir/formats.ts";
-export { deepEqual, hasUniqueItems, mergeIntersect } from "./equality.ts";
+export { hasUniqueItems, mergeIntersect, mergeJsonStrings } from "./equality.ts";
+export { matchesMime } from "./mime.ts";
 export {
   checkedJson,
   requireJsonText,
@@ -35,17 +35,15 @@ export {
   checkRecordKeyCount,
   claimRecordKey,
   describeType,
-  matchesMime,
   escStr,
   stringifyJsonWire,
   shareUnchanged,
-  setSafeProp,
 } from "./helpers.ts";
+export { setSafeProp } from "../core/utils.ts";
 export type { ErrResult, Issue, IssueCode, OkResult, PathSegment, Result } from "../core/result.ts";
 export { ValidationError } from "../core/result.ts";
 export {
   makeStandard,
-  standardResult,
   type StandardIssue,
   type StandardProps,
   type StandardResult,

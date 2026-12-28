@@ -1,9 +1,89 @@
-import type { IRNode } from "../ir/nodes.ts";
-import { DEFAULT_MAX_DEPTH, isEncodableNode, isNodePureIdentity } from "../ir/walk.ts";
+import type { IRNode } from "../ir/ast.ts";
+import { DEFAULT_MAX_DEPTH } from "../ir/depth.ts";
+import { encodesUndefinedValue, isEncodableNode, isNodePureIdentity } from "../ir/properties.ts";
+import { mergeJsonStrings } from "../runtime/equality.ts";
 import { claimRecordKey, escStr, requireJsonText, stringifyJsonWire } from "../runtime/helpers.ts";
 import { encodeNode } from "./convert.ts";
 import { declaredKeys, eventBranch, eventDispatch } from "./dispatch.ts";
 import { refIsNode } from "./is.ts";
+
+function stringifyUndefinedMember(
+  node: IRNode,
+  depth: number,
+  maxDepth: number,
+): string | undefined {
+  if (depth > maxDepth) {
+    throw new RangeError(`Max stringify depth (${maxDepth}) exceeded`);
+  }
+  switch (node.kind) {
+    case "optional":
+    case "default":
+    case "catch":
+    case "readonly":
+    case "refine":
+    case "nullable":
+      return stringifyUndefinedMember(node.inner, depth, maxDepth);
+    case "transform":
+      return stringifyUndefinedMember(node.output, depth, maxDepth);
+    case "lazy":
+      return stringifyUndefinedMember(node.getter().__ir, depth + 1, maxDepth);
+    case "codec": {
+      if (node.stringifyWireDirect !== undefined) {
+        return requireJsonText(node.stringifyWireDirect.call(undefined, undefined));
+      }
+      const domEnc = encodeNode(node.domain, undefined, [], [], depth, maxDepth);
+      if (!domEnc.ok) throw new TypeError("Invalid codec domain encoding");
+      if (node.builtin === "jsonString") return stringifyJsonWire(domEnc.value);
+      const wireVal = node.encode.call(undefined, domEnc.value);
+      if (node.builtin === undefined && !refIsNode(node.wire, wireVal, depth, maxDepth)) {
+        throw new TypeError(`Invalid wire value for codec ${node.name}`);
+      }
+      return wireVal === undefined
+        ? stringifyUndefinedMember(node.wire, depth, maxDepth)
+        : refStringifyNode(node.wire, wireVal, depth, maxDepth);
+    }
+    case "union":
+    case "xor": {
+      for (let i = 0; i < node.options.length; i++) {
+        const branch = node.options[i]!;
+        if (refIsNode(branch, undefined, depth, maxDepth)) {
+          return stringifyUndefinedMember(branch, depth, maxDepth);
+        }
+      }
+      return undefined;
+    }
+    case "conditional": {
+      if (refIsNode(node.condition, undefined, depth, maxDepth)) {
+        return node.thenBranch !== undefined
+          ? stringifyUndefinedMember(node.thenBranch, depth, maxDepth)
+          : undefined;
+      }
+      return node.elseBranch !== undefined
+        ? stringifyUndefinedMember(node.elseBranch, depth, maxDepth)
+        : undefined;
+    }
+    case "intersection": {
+      const left = stringifyUndefinedMember(node.left, depth, maxDepth);
+      const right = stringifyUndefinedMember(node.right, depth, maxDepth);
+      if (left === undefined) return right;
+      if (right === undefined) return left;
+      return mergeJsonStrings(left, right);
+    }
+    default:
+      return undefined;
+  }
+}
+
+function stringifyMember(
+  schema: IRNode,
+  value: unknown,
+  depth: number,
+  maxDepth: number,
+): string | undefined {
+  if (value !== undefined) return refStringifyNode(schema, value, depth, maxDepth);
+  if (!encodesUndefinedValue(schema)) return undefined;
+  return stringifyUndefinedMember(schema, depth, maxDepth);
+}
 
 // Reference `stringify` (serializes a valid Domain value to JSON Wire string).
 export function refStringifyNode(
@@ -71,11 +151,11 @@ export function refStringifyNode(
       for (let i = 0; i < node.props.length; i++) {
         const prop = node.props[i]!;
         if (!Object.hasOwn(obj, prop.key)) continue;
-        const propVal = obj[prop.key];
-        if (propVal === undefined) continue;
+        const propJson = stringifyMember(prop.schema, obj[prop.key], depth, maxDepth);
+        if (propJson === undefined) continue;
         if (!first) out += ",";
         first = false;
-        out += escStr(prop.key) + ":" + refStringifyNode(prop.schema, propVal, depth, maxDepth);
+        out += escStr(prop.key) + ":" + propJson;
       }
       if (node.extraKeys === "passthrough") {
         const known = declaredKeys(node);
@@ -131,11 +211,11 @@ export function refStringifyNode(
           const encoded = encodeNode(node.key, k, [], [], depth, maxDepth);
           key = claimRecordKey(seen, encoded.ok ? encoded.value : undefined);
         }
-        const v = obj[k];
-        if (v === undefined) continue;
+        const valJson = stringifyMember(node.value, obj[k], depth, maxDepth);
+        if (valJson === undefined) continue;
         if (!first) out += ",";
         first = false;
-        out += escStr(key) + ":" + refStringifyNode(node.value, v, depth, maxDepth);
+        out += escStr(key) + ":" + valJson;
       }
       return out + "}";
     }
@@ -168,7 +248,12 @@ export function refStringifyNode(
     case "transform":
       return refStringifyNode(node.output, value, depth, maxDepth);
     case "intersection": {
-      if (!isEncodableNode(node)) return JSON.stringify(value) ?? "null";
+      if (!isEncodableNode(node)) {
+        return mergeJsonStrings(
+          refStringifyNode(node.left, value, depth, maxDepth),
+          refStringifyNode(node.right, value, depth, maxDepth),
+        );
+      }
       const enc = encodeNode(node, value, [], [], depth, maxDepth);
       if (!enc.ok) throw new TypeError("Invalid intersection encoding");
       return JSON.stringify(enc.value) ?? "null";

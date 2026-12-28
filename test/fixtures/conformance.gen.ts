@@ -5463,9 +5463,10 @@ function _Record_str_root(v: unknown): string {
   for (let _i22 = 0; _i22 < _ks21.length; _i22++) {
     const _k23 = _ks21[_i22]!;
     const _kv24 = _sr18[_k23];
-    if (_kv24 === undefined) continue;
-    _s19 += _sep20 + '"' + _k23 + '"' + ":" + ("" + (_kv24 as number));
-    _sep20 = ",";
+    if (_kv24 !== undefined) {
+      _s19 += _sep20 + '"' + _k23 + '"' + ":" + ("" + (_kv24 as number));
+      _sep20 = ",";
+    }
   }
   return _s19 + "}";
 }

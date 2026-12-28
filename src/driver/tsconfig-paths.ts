@@ -59,7 +59,7 @@ const RESOLVE_EXTS: readonly string[] = [
   ...DIR_INDEX_EXTS,
 ];
 
-const ESM_EXPORT_CONDITION_SET = new Set(["import", "node", "default", "require"]);
+const ESM_EXPORT_CONDITION_SET = new Set(["import", "node", "default"]);
 
 function isSpaceCode(code: number): boolean {
   return code === 32 || code === 9 || code === 10 || code === 13;
@@ -409,25 +409,36 @@ function splitBarePackageSpecifier(spec: string): { pkgName: string; subpath: st
   return { pkgName: spec.slice(0, slash), subpath: `./${spec.slice(slash + 1)}` };
 }
 
-function resolveExportTargetValue(target: unknown): string | null {
+function resolveExportTargetValue(
+  target: unknown,
+  allowRequire: boolean,
+): string | null | undefined {
+  if (target === null) return null;
   if (typeof target === "string") return target;
   if (Array.isArray(target)) {
     for (const item of target) {
-      const found = resolveExportTargetValue(item);
-      if (found !== null) return found;
+      const found = resolveExportTargetValue(item, allowRequire);
+      if (typeof found === "string") return found;
     }
-    return null;
+    return undefined;
   }
-  if (target !== null && typeof target === "object") {
+  if (typeof target === "object") {
     const record = target as Record<string, unknown>;
     for (const cond of Object.keys(record)) {
-      if (ESM_EXPORT_CONDITION_SET.has(cond)) {
-        const found = resolveExportTargetValue(record[cond]);
-        if (found !== null) return found;
+      if (ESM_EXPORT_CONDITION_SET.has(cond) || (allowRequire && cond === "require")) {
+        const found = resolveExportTargetValue(record[cond], allowRequire);
+        if (found !== undefined) return found;
       }
     }
   }
-  return null;
+  return undefined;
+}
+
+function resolveExportTarget(target: unknown): string | null {
+  const esm = resolveExportTargetValue(target, false);
+  if (esm !== undefined) return esm;
+  const cjsFallback = resolveExportTargetValue(target, true);
+  return typeof cjsFallback === "string" ? cjsFallback : null;
 }
 
 function resolvePackageExportsTarget(exportsField: unknown, subpath: string): string | null {
@@ -435,7 +446,7 @@ function resolvePackageExportsTarget(exportsField: unknown, subpath: string): st
     return subpath === "." ? exportsField : null;
   }
   if (Array.isArray(exportsField)) {
-    return subpath === "." ? resolveExportTargetValue(exportsField) : null;
+    return subpath === "." ? resolveExportTarget(exportsField) : null;
   }
   if (exportsField === null || typeof exportsField !== "object") return null;
 
@@ -443,11 +454,11 @@ function resolvePackageExportsTarget(exportsField: unknown, subpath: string): st
   const keys = Object.keys(map);
   const isSubpathMap = keys.some((k) => k.startsWith("."));
   if (!isSubpathMap) {
-    return subpath === "." ? resolveExportTargetValue(map) : null;
+    return subpath === "." ? resolveExportTarget(map) : null;
   }
 
   if (subpath in map) {
-    return resolveExportTargetValue(map[subpath]);
+    return resolveExportTarget(map[subpath]);
   }
 
   // Match pattern exports such as `./*` -> `./dist/*.js` (longest prefix, then longest suffix).
@@ -475,7 +486,7 @@ function resolvePackageExportsTarget(exportsField: unknown, subpath: string): st
   }
 
   if (bestKey !== null) {
-    const rawTarget = resolveExportTargetValue(map[bestKey]);
+    const rawTarget = resolveExportTarget(map[bestKey]);
     if (rawTarget !== null) {
       return rawTarget.replaceAll("*", () => bestMatch);
     }
@@ -530,7 +541,7 @@ function resolvePackageDirEntrySync(pkgDir: string, subpath: string): string | n
   return resolveExistingFileSync(path.resolve(pkgDir, subpath));
 }
 
-function resolveEsmPackageFallbackSync(spec: string, sourceDir: string): string | null {
+export function resolveEsmPackageFallbackSync(spec: string, sourceDir: string): string | null {
   const parts = splitBarePackageSpecifier(spec);
   if (parts === null) return null;
 

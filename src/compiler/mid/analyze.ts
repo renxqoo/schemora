@@ -1,10 +1,10 @@
+import { sanitizeIdent } from "../../core/utils.ts";
 import type { StringPattern } from "../../ir/ast.ts";
 import { collectIrDeps } from "../../ir/deps.ts";
 import { isEncodableNode, isNodePureIdentity } from "../../ir/properties.ts";
+import { patternKey } from "../../ir/regex.ts";
 import type { AnySchema } from "../../ir/schema-types.ts";
-import { patternKey } from "../../ir/template-match.ts";
 import { walkNodes } from "../../ir/traverse.ts";
-import { sanitizeIdent } from "../codegen/utils.ts";
 import { normalizeGraph } from "./normalize.ts";
 import { canNodeTerminate, hasUnguardedCycle } from "./recursion.ts";
 import { detectReDoSRisk } from "./redos.ts";
@@ -23,7 +23,6 @@ export {
   type AnalyzedSchema,
   type AnalyzeOptions,
   type CompileWarning,
-  type DepEntry,
   type SchemaCompileErrorCode,
 };
 

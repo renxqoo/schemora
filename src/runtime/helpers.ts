@@ -1,16 +1,7 @@
 import type { Issue, PathSegment, Result } from "../core/result.ts";
+import { isJsonSafeString } from "../core/utils.ts";
 
 // Shared zero-eval runtime helpers used by both Reference Interpreter and AOT-generated code.
-
-export function isJsonSafeString(str: string): boolean {
-  for (let i = 0; i < str.length; i++) {
-    const c = str.charCodeAt(i);
-    if (c < 0x20 || c === 0x22 || c === 0x5c || (c >= 0xd800 && c <= 0xdfff)) {
-      return false;
-    }
-  }
-  return true;
-}
 
 // Fast JSON string escaper: zero regex, fast ASCII scan, falls back to JSON.stringify only on special chars.
 export function escStr(s: string): string {
@@ -50,19 +41,6 @@ export function claimRecordKey(seen: Set<string>, key: unknown): string {
   return key;
 }
 
-export function setSafeProp(target: Record<string, unknown>, key: string, value: unknown): void {
-  if (key === "__proto__") {
-    Object.defineProperty(target, key, {
-      value,
-      enumerable: true,
-      writable: true,
-      configurable: true,
-    });
-  } else {
-    target[key] = value;
-  }
-}
-
 // Only share a container when the projection kept its own keys, their order
 // and every child identity. Stripping and normalizing must never leak input.
 export function shareUnchanged<T extends object>(input: T, projected: T): T {
@@ -95,8 +73,6 @@ export function stringifyJsonWire(value: unknown): string {
   if (text === undefined) throw new TypeError("Value cannot be represented as JSON");
   return escStr(text);
 }
-
-export { matchesMime } from "../ir/mime.ts";
 
 export function describeType(v: unknown): string {
   if (v === null) return "null";

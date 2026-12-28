@@ -2,7 +2,7 @@ import { expect } from "bun:test";
 import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { emitSchemasModule } from "../../src/driver/compile-module.ts";
+import { emitSchemasModule } from "../../src/compiler/codegen/emit-module.ts";
 import { refDecode, refEncode, refIs, refValidateStringify } from "../../src/ref/index.ts";
 import { type AnySchema, type EncodableSchema, type Result } from "../../src/index.ts";
 
@@ -26,6 +26,7 @@ export async function compileAndLoadAot(
   schemas: Record<string, AnySchema>,
   opts?: {
     readonly maxDepth?: number;
+    readonly targetEngine?: "auto" | "bun" | "v8";
   },
 ): Promise<{
   readonly mod: Record<string, unknown>;

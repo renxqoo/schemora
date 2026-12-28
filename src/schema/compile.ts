@@ -1,4 +1,10 @@
-import { isEncodableNode } from "./ir/walk.ts";
+import { makeStandard } from "../core/standard.ts";
+import {
+  selectedMethods,
+  type CompileMethod,
+  type CompileSchemaOptions,
+} from "../ir/compile-methods.ts";
+import { isEncodableNode } from "../ir/properties.ts";
 import type {
   AnySchema,
   CertainKeys,
@@ -7,7 +13,7 @@ import type {
   InferIn,
   InferOut,
   IsEncodable,
-} from "./ir/nodes.ts";
+} from "../ir/schema-types.ts";
 import {
   refDecode,
   refEncode,
@@ -15,18 +21,8 @@ import {
   refParse,
   refStringify,
   refValidateStringify,
-} from "./ref/interpreter.ts";
-import { toStandardSchema, type StandardJsonSchemaV1 } from "./standard/index.ts";
-import { makeStandard } from "./runtime/index.ts";
-
-import {
-  selectedMethods,
-  type CompileMethod,
-  type CompileSchemaOptions,
-} from "./ir/compile-methods.ts";
-export type { CompileMethod, CompileSchemaOptions };
-
-export type { CompiledSchema } from "./ir/nodes.ts";
+} from "../ref/index.ts";
+import { toStandardSchema, type StandardJsonSchemaV1 } from "../standard/index.ts";
 
 type Contract<S extends AnySchema> = CompiledSchema<InferOut<S>, InferIn<S>, IsEncodable<S>>;
 type MethodKeys<M extends CompileMethod> =
