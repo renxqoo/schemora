@@ -10,11 +10,7 @@ import {
   needsProjectedObjectBounds,
 } from "../../ir/properties.ts";
 import { walkNodes } from "../../ir/traverse.ts";
-import {
-  emitBuiltinCodecDecodeExpr,
-  emitBuiltinCodecWireCheck,
-  emitBuiltinEncode,
-} from "./builtins.ts";
+import { emitBuiltinCodecWireCheck, emitBuiltinDecode, emitBuiltinEncode } from "./builtins.ts";
 import { ISSUE_TYPE, objectHeaderGuard, type EmitContext } from "./context.ts";
 import { emitConvertSubFn } from "./emit-convert.ts";
 import { emitIsSubFn } from "./emit-is.ts";
@@ -1152,9 +1148,13 @@ function emitColdCombinator(
             }
           }
           const decVar = ctx.v("_cd");
-          out.push(
-            `${ind}const ${decVar}${ctx.tsTypes ? ": unknown" : ""} = ${emitBuiltinCodecDecodeExpr(ctx, node.builtin, wireVal, wirePred === null)};`,
-          );
+          emitBuiltinDecode(ctx, node.builtin, wireVal, decVar, out, ind, true, wirePred === null);
+          if (node.builtin === "isoDateTime") {
+            const dExpr = ctx.tsTypes ? `(${decVar} as Date)` : decVar;
+            out.push(
+              `${ind}if (Number.isNaN(${dExpr}.getTime())) { issues.push({ path: [...path], code: "invalid_string", expected: "iso-datetime"${mf} }); return false; }`,
+            );
+          }
           out.push(
             `${ind}if (!${domFn}(${decVar}, path, issues${ctx.subDepthArg(node.domain, inLazy)})) return false;`,
           );

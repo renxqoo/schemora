@@ -67,16 +67,119 @@ function* compareObjects(a: object, b: object): Comparison {
     return a.source === b.source && a.flags === b.flags;
   }
 
-  if (a instanceof Uint8Array || b instanceof Uint8Array) {
-    if (!(a instanceof Uint8Array) || !(b instanceof Uint8Array)) return false;
+  if (ArrayBuffer.isView(a) || ArrayBuffer.isView(b)) {
+    if (!ArrayBuffer.isView(a) || !ArrayBuffer.isView(b)) return false;
+    if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
     if (a.byteLength !== b.byteLength) return false;
-    for (let i = 0; i < a.byteLength; i++) {
-      if (a[i] !== b[i]) return false;
+    if (a instanceof Uint8Array && b instanceof Uint8Array) {
+      for (let i = 0; i < a.byteLength; i++) {
+        if (a[i] !== b[i]) return false;
+      }
+      return true;
+    }
+    if (a instanceof DataView && b instanceof DataView) {
+      for (let i = 0; i < a.byteLength; i++) {
+        if (a.getUint8(i) !== b.getUint8(i)) return false;
+      }
+      return true;
+    }
+    const ta = a as unknown as ArrayLike<number | bigint>;
+    const tb = b as unknown as ArrayLike<number | bigint>;
+    if (ta.length !== tb.length) return false;
+    for (let i = 0; i < ta.length; i++) {
+      const va = ta[i];
+      const vb = tb[i];
+      if (va !== vb && !(Number.isNaN(va) && Number.isNaN(vb))) return false;
+    }
+    return true;
+  }
+
+  if (a instanceof ArrayBuffer || b instanceof ArrayBuffer) {
+    if (!(a instanceof ArrayBuffer) || !(b instanceof ArrayBuffer)) return false;
+    if (a.byteLength !== b.byteLength) return false;
+    const va = new Uint8Array(a);
+    const vb = new Uint8Array(b);
+    for (let i = 0; i < va.byteLength; i++) {
+      if (va[i] !== vb[i]) return false;
+    }
+    return true;
+  }
+
+  if (
+    typeof SharedArrayBuffer === "function" &&
+    (a instanceof SharedArrayBuffer || b instanceof SharedArrayBuffer)
+  ) {
+    if (!(a instanceof SharedArrayBuffer) || !(b instanceof SharedArrayBuffer)) return false;
+    if (a.byteLength !== b.byteLength) return false;
+    const va = new Uint8Array(a);
+    const vb = new Uint8Array(b);
+    for (let i = 0; i < va.byteLength; i++) {
+      if (va[i] !== vb[i]) return false;
     }
     return true;
   }
 
   if (typeof Blob === "function" && (a instanceof Blob || b instanceof Blob)) {
+    return a === b;
+  }
+
+  if (typeof URL === "function" && (a instanceof URL || b instanceof URL)) {
+    return a instanceof URL && b instanceof URL && a.href === b.href;
+  }
+
+  if (
+    typeof URLSearchParams === "function" &&
+    (a instanceof URLSearchParams || b instanceof URLSearchParams)
+  ) {
+    return (
+      a instanceof URLSearchParams && b instanceof URLSearchParams && a.toString() === b.toString()
+    );
+  }
+
+  if (a instanceof Error || b instanceof Error) {
+    if (!(a instanceof Error) || !(b instanceof Error)) return false;
+    if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+    if (a.name !== b.name || a.message !== b.message) return false;
+    const hasCauseA = Object.hasOwn(a, "cause");
+    const hasCauseB = Object.hasOwn(b, "cause");
+    if (hasCauseA !== hasCauseB) return false;
+    if (hasCauseA && !(yield [a.cause, b.cause])) return false;
+    if (
+      typeof AggregateError === "function" &&
+      (a instanceof AggregateError || b instanceof AggregateError)
+    ) {
+      if (!(a instanceof AggregateError) || !(b instanceof AggregateError)) return false;
+      if (!(yield [a.errors, b.errors])) return false;
+    }
+  }
+
+  if (a instanceof Number || b instanceof Number) {
+    if (!(a instanceof Number) || !(b instanceof Number)) return false;
+    const va = a.valueOf();
+    const vb = b.valueOf();
+    if (va !== vb && !(Number.isNaN(va) && Number.isNaN(vb))) return false;
+  } else if (a instanceof Boolean || b instanceof Boolean) {
+    if (!(a instanceof Boolean) || !(b instanceof Boolean)) return false;
+    if (a.valueOf() !== b.valueOf()) return false;
+  } else if (a instanceof String || b instanceof String) {
+    if (!(a instanceof String) || !(b instanceof String)) return false;
+    if (a.valueOf() !== b.valueOf()) return false;
+  } else if (a instanceof BigInt || b instanceof BigInt) {
+    if (!(a instanceof BigInt) || !(b instanceof BigInt)) return false;
+    if (a.valueOf() !== b.valueOf()) return false;
+  } else if (a instanceof Symbol || b instanceof Symbol) {
+    if (!(a instanceof Symbol) || !(b instanceof Symbol)) return false;
+    if (a.valueOf() !== b.valueOf()) return false;
+  }
+
+  if (
+    a instanceof WeakMap ||
+    b instanceof WeakMap ||
+    a instanceof WeakSet ||
+    b instanceof WeakSet ||
+    a instanceof Promise ||
+    b instanceof Promise
+  ) {
     return a === b;
   }
 
@@ -118,6 +221,11 @@ function* compareObjects(a: object, b: object): Comparison {
     return true;
   }
 
+  const plainA = isPlainObject(a);
+  const plainB = isPlainObject(b);
+  if (plainA !== plainB) return false;
+  if (!plainA && Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+
   const objA = a as Record<string, unknown>;
   const objB = b as Record<string, unknown>;
   const keysA = Object.keys(objA);
@@ -125,7 +233,7 @@ function* compareObjects(a: object, b: object): Comparison {
   if (keysA.length !== keysB.length) return false;
   for (let i = 0; i < keysA.length; i++) {
     const k = keysA[i]!;
-    if (!Object.hasOwn(objB, k)) return false;
+    if (!Object.prototype.propertyIsEnumerable.call(objB, k)) return false;
     if (!(yield [objA[k], objB[k]])) return false;
   }
   return true;

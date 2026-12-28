@@ -89,6 +89,17 @@ function buildConversion(node: IRNode, mode: Direction): CodecFn | null {
       const last = child(mode === "decode" ? node.domain : node.wire);
       if (first === null || last === null) return null;
       const convert = node[mode];
+      if (mode === "decode" && node.builtin === "bigintString") {
+        return (v) => {
+          const d = first(v);
+          if (d === REF_FAIL) return REF_FAIL;
+          try {
+            return last(convert(d));
+          } catch {
+            return REF_FAIL;
+          }
+        };
+      }
       return (v) => {
         const d = first(v);
         return d === REF_FAIL ? REF_FAIL : last(convert(d));

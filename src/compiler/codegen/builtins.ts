@@ -18,6 +18,7 @@ export interface BuiltinCodecStringifyCallbacks {
 interface BuiltinCodecSpec {
   readonly wireCheckHelper?: HelperName;
   readonly decodeExpr: (ctx: EmitContext, wireExpr: string, wireIsUnknown: boolean) => string;
+  readonly decodeMayThrow?: true;
   readonly encodeExpr: (ctx: EmitContext, domExpr: string, domIsUnknown: boolean) => string;
   readonly encodeMayThrow?: true;
   readonly stringifyExpr: (
@@ -74,6 +75,7 @@ const BUILTIN_CODEC_SPECS: Readonly<Record<BuiltinCodecId, BuiltinCodecSpec>> = 
   },
   bigintString: {
     decodeExpr: (ctx, wire, unk) => `BigInt(${asStr(ctx, wire, unk)})`,
+    decodeMayThrow: true,
     encodeExpr: (ctx, dom, unk) => `${asBigInt(ctx, dom, unk)}.toString()`,
     stringifyExpr: (ctx, _node, expr) =>
       `'"' + (${ctx.tsTypes ? `${expr} as bigint` : expr}).toString() + '"'`,
@@ -108,6 +110,7 @@ const BUILTIN_CODEC_SPECS: Readonly<Record<BuiltinCodecId, BuiltinCodecSpec>> = 
   coerceBigInt: {
     wireCheckHelper: "isCoerceBigIntWire",
     decodeExpr: (ctx, wire) => `${ctx.useHelper("decodeCoerceBigInt")}(${wire})`,
+    decodeMayThrow: true,
     encodeExpr: (ctx, dom, unk) => `${asBigInt(ctx, dom, unk)}.toString()`,
     stringifyExpr: (ctx, _node, expr) =>
       `'"' + (${ctx.tsTypes ? `${expr} as bigint` : expr}).toString() + '"'`,
@@ -170,13 +173,28 @@ export function emitBuiltinCodecWireCheck(
   return helper !== undefined ? `${ctx.useHelper(helper)}(${expr})` : null;
 }
 
-export function emitBuiltinCodecDecodeExpr(
+export function emitBuiltinDecode(
   ctx: EmitContext,
   builtin: BuiltinCodecId,
-  wireExpr: string,
+  wire: string,
+  result: string,
+  out: string[],
+  ind: string,
+  cold: boolean,
   wireIsUnknown = false,
-): string {
-  return BUILTIN_CODEC_SPECS[builtin].decodeExpr(ctx, wireExpr, wireIsUnknown);
+): void {
+  const spec = BUILTIN_CODEC_SPECS[builtin];
+  const expr = spec.decodeExpr(ctx, wire, wireIsUnknown);
+  const type = ctx.tsTypes ? ": unknown" : "";
+  if (!spec.decodeMayThrow) {
+    out.push(`${ind}const ${result}${type} = ${expr};`);
+    return;
+  }
+  const failure = cold
+    ? `issues.push({ path:[...path], code:"custom", message:e instanceof Error ? e.message : "codec ${builtin} decode failed" }); return false;`
+    : "return _FAIL;";
+  out.push(`${ind}let ${result}${type};`);
+  out.push(`${ind}try { ${result} = ${expr}; } catch${cold ? " (e)" : ""} { ${failure} }`);
 }
 
 export function emitBuiltinEncode(

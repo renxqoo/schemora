@@ -60,13 +60,18 @@ function checkLlmUnsupportedType(node: IRNode, loc: string, findings: AuditFindi
   }
 }
 
+interface AuditWalkState {
+  readonly visitedLazy: WeakMap<IRNode, Set<string>>;
+  readonly cleanCache: WeakMap<IRNode, Set<string>>;
+}
+
 function auditObjectNode(
   node: ObjectNode,
   path: string,
   loc: string,
   findings: AuditFinding[],
   opts: Required<AuditOptions>,
-  visitedLazy: WeakMap<IRNode, Set<string>>,
+  state: AuditWalkState,
   hasOuterDescription: boolean,
 ): void {
   if (opts.requireExplicitExtraKeys && !node.explicitExtraKeys) {
@@ -105,7 +110,7 @@ function auditObjectNode(
         suggestion: `Add .describe("...") on '${prop.key}'`,
       });
     }
-    walkAudit(prop.schema, propPath, findings, opts, visitedLazy, false);
+    walkAudit(prop.schema, propPath, findings, opts, state, false);
   }
 }
 
@@ -114,10 +119,32 @@ function walkAudit(
   path: string,
   findings: AuditFinding[],
   opts: Required<AuditOptions>,
-  visitedLazy: WeakMap<IRNode, Set<string>>,
+  state: AuditWalkState,
   hasOuterDescription = false,
 ): void {
   if (!opts.llm && !opts.checkEncodable && !opts.requireExplicitExtraKeys) return;
+  const cacheKey = `${opts.llm ? 1 : 0}${opts.checkEncodable ? 1 : 0}${opts.requireExplicitExtraKeys ? 1 : 0}${hasOuterDescription ? 1 : 0}${path.length === 0 ? 1 : 0}`;
+  if (state.cleanCache.get(node)?.has(cacheKey)) return;
+  const beforeCount = findings.length;
+  walkAuditBody(node, path, findings, opts, state, hasOuterDescription);
+  if (findings.length === beforeCount) {
+    let seen = state.cleanCache.get(node);
+    if (seen === undefined) {
+      seen = new Set();
+      state.cleanCache.set(node, seen);
+    }
+    seen.add(cacheKey);
+  }
+}
+
+function walkAuditBody(
+  node: IRNode,
+  path: string,
+  findings: AuditFinding[],
+  opts: Required<AuditOptions>,
+  state: AuditWalkState,
+  hasOuterDescription: boolean,
+): void {
   const loc = path.length > 0 ? path : "<root>";
 
   if (opts.llm) {
@@ -128,26 +155,26 @@ function walkAudit(
 
   switch (node.kind) {
     case "object":
-      auditObjectNode(node, path, loc, findings, opts, visitedLazy, hasOuterDescription);
+      auditObjectNode(node, path, loc, findings, opts, state, hasOuterDescription);
       return;
     case "array":
-      walkAudit(node.item, `${loc}[]`, findings, opts, visitedLazy, false);
+      walkAudit(node.item, `${loc}[]`, findings, opts, state, false);
       return;
     case "tuple":
       for (let i = 0; i < node.items.length; i++) {
-        walkAudit(node.items[i]!, `${loc}[${i}]`, findings, opts, visitedLazy, false);
+        walkAudit(node.items[i]!, `${loc}[${i}]`, findings, opts, state, false);
       }
       if (node.rest !== undefined) {
-        walkAudit(node.rest, `${loc}[...rest]`, findings, opts, visitedLazy, false);
+        walkAudit(node.rest, `${loc}[...rest]`, findings, opts, state, false);
       }
       return;
     case "record":
     case "map":
-      walkAudit(node.key, `${loc}.<key>`, findings, opts, visitedLazy, false);
-      walkAudit(node.value, `${loc}.<value>`, findings, opts, visitedLazy, false);
+      walkAudit(node.key, `${loc}.<key>`, findings, opts, state, false);
+      walkAudit(node.value, `${loc}.<value>`, findings, opts, state, false);
       return;
     case "set":
-      walkAudit(node.item, `${loc}.<item>`, findings, opts, visitedLazy, false);
+      walkAudit(node.item, `${loc}.<item>`, findings, opts, state, false);
       return;
     case "optional":
     case "nullable":
@@ -156,7 +183,7 @@ function walkAudit(
     case "catch":
     case "readonly":
     case "refine":
-      walkAudit(node.inner, path, findings, opts, visitedLazy, nextOuterDesc);
+      walkAudit(node.inner, path, findings, opts, state, nextOuterDesc);
       return;
     case "transform":
       if (opts.checkEncodable) {
@@ -168,32 +195,32 @@ function walkAudit(
           suggestion: "Use s.codec(...) if you need lossless encode() round-trips",
         });
       }
-      walkAudit(node.inner, path, findings, opts, visitedLazy, nextOuterDesc);
+      walkAudit(node.inner, path, findings, opts, state, nextOuterDesc);
       walkAudit(
         node.output,
         path,
         findings,
         opts.llm ? { ...opts, llm: false } : opts,
-        visitedLazy,
+        state,
         false,
       );
       return;
     case "codec":
       // Only the wire is visible to the LLM; both sides still check encoding & explicit extraKeys.
-      walkAudit(node.wire, path, findings, opts, visitedLazy, nextOuterDesc);
+      walkAudit(node.wire, path, findings, opts, state, nextOuterDesc);
       walkAudit(
         node.domain,
         path,
         findings,
         opts.llm ? { ...opts, llm: false } : opts,
-        visitedLazy,
+        state,
         false,
       );
       return;
     case "union":
     case "xor":
       for (let i = 0; i < node.options.length; i++) {
-        walkAudit(node.options[i]!, `${loc}|${i}`, findings, opts, visitedLazy, false);
+        walkAudit(node.options[i]!, `${loc}|${i}`, findings, opts, state, false);
       }
       return;
     case "conditional":
@@ -202,33 +229,33 @@ function walkAudit(
         `${loc}<if>`,
         findings,
         { ...opts, checkEncodable: false },
-        visitedLazy,
+        state,
         false,
       );
       if (node.thenBranch !== undefined) {
-        walkAudit(node.thenBranch, `${loc}<then>`, findings, opts, visitedLazy, false);
+        walkAudit(node.thenBranch, `${loc}<then>`, findings, opts, state, false);
       }
       if (node.elseBranch !== undefined) {
-        walkAudit(node.elseBranch, `${loc}<else>`, findings, opts, visitedLazy, false);
+        walkAudit(node.elseBranch, `${loc}<else>`, findings, opts, state, false);
       }
       return;
     case "intersection":
-      walkAudit(node.left, `${loc}&L`, findings, opts, visitedLazy, false);
-      walkAudit(node.right, `${loc}&R`, findings, opts, visitedLazy, false);
+      walkAudit(node.left, `${loc}&L`, findings, opts, state, false);
+      walkAudit(node.right, `${loc}&R`, findings, opts, state, false);
       return;
     case "lazy": {
       // A lazy target can be reached as both a predicate and an encoded value,
       // and distinct recursive schemas may share the same explicit `id`.
       const target = node.getter().__ir;
       const modeKey = `${opts.llm}:${opts.checkEncodable}:${opts.requireExplicitExtraKeys}`;
-      let seenModes = visitedLazy.get(target);
+      let seenModes = state.visitedLazy.get(target);
       if (seenModes?.has(modeKey)) return;
       if (seenModes === undefined) {
         seenModes = new Set();
-        visitedLazy.set(target, seenModes);
+        state.visitedLazy.set(target, seenModes);
       }
       seenModes.add(modeKey);
-      walkAudit(target, path, findings, opts, visitedLazy, nextOuterDesc);
+      walkAudit(target, path, findings, opts, state, nextOuterDesc);
       return;
     }
     case "string":
@@ -314,7 +341,11 @@ export function auditSchema(schema: AnySchema, options: AuditOptions = {}): Audi
 
   const findings: AuditFinding[] = [];
   const checkEncodable = collectAnalysisFindings(schema, opts, findings);
-  walkAudit(schema.__ir, "", findings, { ...opts, checkEncodable }, new WeakMap(), false);
+  const state: AuditWalkState = {
+    visitedLazy: new WeakMap(),
+    cleanCache: new WeakMap(),
+  };
+  walkAudit(schema.__ir, "", findings, { ...opts, checkEncodable }, state, false);
 
   const errors = findings.filter((f) => f.severity === "error");
   const warnings = findings.filter((f) => f.severity === "warn");

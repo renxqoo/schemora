@@ -3,15 +3,10 @@ const NEW_STMT_START_RE =
   /^(?:export\b|const\b|let\b|var\b|function\b|async\b|abstract\b|class\b|enum\b|type\b|interface\b|import\b|if\b|for\b|while\b|return\b|switch\b|try\b|throw\b|do\b|declare\b)/;
 
 const REGEX_PRECEDING_CHARS = new Set([
-  "(",
-  "[",
-  "{",
   ",",
-  ";",
   ":",
   "=",
   "!",
-  "?",
   "&",
   "|",
   "^",
@@ -24,7 +19,7 @@ const REGEX_PRECEDING_CHARS = new Set([
   ">",
 ]);
 
-const REGEX_PRECEDING_KEYWORDS = new Set([
+const EXPR_REGEX_KEYWORDS = new Set([
   "return",
   "case",
   "throw",
@@ -36,7 +31,29 @@ const REGEX_PRECEDING_KEYWORDS = new Set([
   "new",
   "void",
   "delete",
+  "default",
+  "instanceof",
 ]);
+
+const STMT_REGEX_KEYWORDS = new Set(["else", "do"]);
+
+const PAREN_HEADER_KEYWORDS = new Set(["if", "while", "for", "with"]);
+
+const NON_CODE_CACHE_MAX = 8;
+const nonCodeCache: { src: string; map: Map<number, number> }[] = [];
+
+type LexPrevKind =
+  | "start"
+  | "expr-op"
+  | "expr-kw"
+  | "stmt-kw"
+  | "paren-header"
+  | "open-bracket"
+  | "open-brace"
+  | "stmt-sep"
+  | "arrow"
+  | "value"
+  | "block-close";
 
 const ASI_BLOCKING_PREV_CHARS = new Set(["=", ",", ".", "?", ":", "+", "-", "*", "&", "|"]);
 
@@ -101,36 +118,8 @@ export function skipTrivia(src: string, start: number): number {
   return i;
 }
 
-function canStartRegexLiteral(src: string, slashIdx: number): boolean {
-  let j = slashIdx - 1;
-  while (j >= 0) {
-    if (isWhitespaceCode(src.charCodeAt(j))) {
-      j--;
-      continue;
-    }
-    if (src[j] === "/" && j > 0 && src[j - 1] === "*") {
-      j -= 2;
-      while (j > 0 && !(src[j - 1] === "/" && src[j] === "*")) j--;
-      j -= 2;
-      continue;
-    }
-    break;
-  }
-  if (j < 0) return true;
-  const prev = src[j]!;
-  if (REGEX_PRECEDING_CHARS.has(prev)) return true;
-  if (isIdentChar(prev.charCodeAt(0))) {
-    let start = j;
-    while (start > 0 && isIdentChar(src.charCodeAt(start - 1))) start--;
-    return REGEX_PRECEDING_KEYWORDS.has(src.slice(start, j + 1));
-  }
-  return false;
-}
-
-function scanRegexLiteralEnd(src: string, slashIdx: number): number {
+function scanRegexBodyEnd(src: string, slashIdx: number): number {
   const len = src.length;
-  if (src[slashIdx] !== "/" || src[slashIdx + 1] === "/" || src[slashIdx + 1] === "*") return -1;
-  if (!canStartRegexLiteral(src, slashIdx)) return -1;
   let i = slashIdx + 1;
   let inClass = false;
   while (i < len) {
@@ -177,52 +166,324 @@ export function scanStringLiteralEnd(src: string, quoteIdx: number): number {
 }
 
 /**
+ * Single linear forward lexical pass recording every comment, string literal, regex
+ * literal, and template literal span (including tokens nested inside template `${...}`).
+ * Forward state tracking avoids backward-scan ambiguity around comments, strings,
+ * templates, member accesses (`cfg.in / 2`), and statement-header parens (`if (x) /re/`).
+ */
+function buildNonCodeMap(src: string): Map<number, number> {
+  const map = new Map<number, number>();
+  const len = src.length;
+  let canStartRegex = true;
+  let afterDot = false;
+  let prevKind: LexPrevKind = "start";
+  const parenStack: boolean[] = [];
+  const braceStack: ("template" | "obj" | "block")[] = [];
+  const tplStartStack: number[] = [];
+
+  const scanTemplateTail = (startIdx: number, tplStart: number): number => {
+    let j = startIdx;
+    while (j < len) {
+      const ch = src[j]!;
+      if (ch === "\\") {
+        j += 2;
+        continue;
+      }
+      if (ch === "$" && src[j + 1] === "{") {
+        braceStack.push("template");
+        tplStartStack.push(tplStart);
+        canStartRegex = true;
+        afterDot = false;
+        prevKind = "expr-op";
+        return j + 2;
+      }
+      if (ch === "`") {
+        map.set(tplStart, j + 1);
+        canStartRegex = false;
+        afterDot = false;
+        prevKind = "value";
+        return j + 1;
+      }
+      j++;
+    }
+    map.set(tplStart, len);
+    canStartRegex = false;
+    afterDot = false;
+    prevKind = "value";
+    return len;
+  };
+
+  let i = 0;
+  while (i < len) {
+    const code = src.charCodeAt(i);
+    if (isWhitespaceCode(code)) {
+      i++;
+      continue;
+    }
+    const ch = src[i]!;
+
+    if (ch === "/") {
+      const next = src[i + 1];
+      if (next === "/") {
+        let j = i + 2;
+        while (j < len && src.charCodeAt(j) !== 10) j++;
+        map.set(i, j);
+        i = j;
+        continue;
+      }
+      if (next === "*") {
+        let j = i + 2;
+        while (j < len && !(src.charCodeAt(j) === 42 && src.charCodeAt(j + 1) === 47)) j++;
+        const end = j < len ? j + 2 : len;
+        map.set(i, end);
+        i = end;
+        continue;
+      }
+      if (canStartRegex) {
+        const reEnd = scanRegexBodyEnd(src, i);
+        if (reEnd !== -1) {
+          map.set(i, reEnd + 1);
+          i = reEnd + 1;
+          canStartRegex = false;
+          afterDot = false;
+          prevKind = "value";
+          continue;
+        }
+      }
+      i += next === "=" ? 2 : 1;
+      canStartRegex = true;
+      afterDot = false;
+      prevKind = "expr-op";
+      continue;
+    }
+
+    if (ch === "'" || ch === '"') {
+      const end = scanStringLiteralEnd(src, i);
+      map.set(i, end);
+      i = end;
+      canStartRegex = false;
+      afterDot = false;
+      prevKind = "value";
+      continue;
+    }
+
+    if (ch === "`") {
+      i = scanTemplateTail(i + 1, i);
+      continue;
+    }
+
+    if (ch === "(") {
+      parenStack.push(prevKind === "paren-header");
+      canStartRegex = true;
+      afterDot = false;
+      prevKind = "expr-op";
+      i++;
+      continue;
+    }
+
+    if (ch === ")") {
+      const wasHeader = parenStack.pop() ?? false;
+      canStartRegex = wasHeader;
+      prevKind = wasHeader ? "stmt-kw" : "value";
+      afterDot = false;
+      i++;
+      continue;
+    }
+
+    if (ch === "{") {
+      const isObj = prevKind === "expr-op" || prevKind === "expr-kw" || prevKind === "open-bracket";
+      braceStack.push(isObj ? "obj" : "block");
+      canStartRegex = true;
+      afterDot = false;
+      prevKind = "open-brace";
+      i++;
+      continue;
+    }
+
+    if (ch === "}") {
+      const kind = braceStack.pop();
+      if (kind === "template") {
+        const tplStart = tplStartStack.pop()!;
+        i = scanTemplateTail(i + 1, tplStart);
+        continue;
+      }
+      if (kind === "obj") {
+        canStartRegex = false;
+        prevKind = "value";
+      } else {
+        canStartRegex = true;
+        prevKind = "block-close";
+      }
+      afterDot = false;
+      i++;
+      continue;
+    }
+
+    if (ch === "[") {
+      canStartRegex = true;
+      afterDot = false;
+      prevKind = "open-bracket";
+      i++;
+      continue;
+    }
+
+    if (ch === "]") {
+      canStartRegex = false;
+      afterDot = false;
+      prevKind = "value";
+      i++;
+      continue;
+    }
+
+    if (ch === ";") {
+      canStartRegex = true;
+      afterDot = false;
+      prevKind = "stmt-sep";
+      i++;
+      continue;
+    }
+
+    if (ch === ".") {
+      if (src[i + 1] === "." && src[i + 2] === ".") {
+        canStartRegex = true;
+        afterDot = false;
+        prevKind = "expr-op";
+        i += 3;
+      } else {
+        canStartRegex = false;
+        afterDot = true;
+        prevKind = "value";
+        i++;
+      }
+      continue;
+    }
+
+    if (ch === "#") {
+      canStartRegex = false;
+      afterDot = true;
+      prevKind = "value";
+      i++;
+      continue;
+    }
+
+    if (ch === "?") {
+      const next = src[i + 1];
+      const next2 = src.charCodeAt(i + 2);
+      if (next === "." && !(next2 >= 48 && next2 <= 57)) {
+        canStartRegex = false;
+        afterDot = true;
+        prevKind = "value";
+        i += 2;
+      } else {
+        canStartRegex = true;
+        afterDot = false;
+        prevKind = "expr-op";
+        i++;
+      }
+      continue;
+    }
+
+    if (ch === "=" && src[i + 1] === ">") {
+      canStartRegex = true;
+      afterDot = false;
+      prevKind = "arrow";
+      i += 2;
+      continue;
+    }
+
+    if ((ch === "+" && src[i + 1] === "+") || (ch === "-" && src[i + 1] === "-")) {
+      canStartRegex = false;
+      afterDot = false;
+      prevKind = "value";
+      i += 2;
+      continue;
+    }
+
+    if (REGEX_PRECEDING_CHARS.has(ch)) {
+      canStartRegex = true;
+      afterDot = false;
+      prevKind = "expr-op";
+      i++;
+      continue;
+    }
+
+    if (isIdentStart(code)) {
+      const end = readIdentEnd(src, i);
+      if (afterDot) {
+        canStartRegex = false;
+        prevKind = "value";
+      } else {
+        const word = src.slice(i, end);
+        if (PAREN_HEADER_KEYWORDS.has(word)) {
+          canStartRegex = false;
+          prevKind = "paren-header";
+        } else if (STMT_REGEX_KEYWORDS.has(word)) {
+          canStartRegex = true;
+          prevKind = "stmt-kw";
+        } else if (EXPR_REGEX_KEYWORDS.has(word)) {
+          canStartRegex = true;
+          prevKind = "expr-kw";
+        } else {
+          canStartRegex = false;
+          prevKind = "value";
+        }
+      }
+      afterDot = false;
+      i = end;
+      continue;
+    }
+
+    if (code >= 48 && code <= 57) {
+      const isHex = ch === "0" && (src[i + 1] === "x" || src[i + 1] === "X");
+      let j = i + 1;
+      while (j < len) {
+        const c = src.charCodeAt(j);
+        if (isIdentChar(c) || c === 46) {
+          j++;
+          if (!isHex && (c === 101 || c === 69) && (src[j] === "+" || src[j] === "-")) j++;
+          continue;
+        }
+        break;
+      }
+      canStartRegex = false;
+      afterDot = false;
+      prevKind = "value";
+      i = j;
+      continue;
+    }
+
+    canStartRegex = false;
+    afterDot = false;
+    prevKind = "value";
+    i++;
+  }
+
+  while (tplStartStack.length > 0) {
+    map.set(tplStartStack.pop()!, len);
+  }
+  return map;
+}
+
+function getNonCodeMap(src: string): Map<number, number> {
+  for (let i = nonCodeCache.length - 1; i >= 0; i--) {
+    const entry = nonCodeCache[i]!;
+    if (entry.src === src) return entry.map;
+  }
+  const map = buildNonCodeMap(src);
+  nonCodeCache.push({ src, map });
+  if (nonCodeCache.length > NON_CODE_CACHE_MAX) nonCodeCache.shift();
+  return map;
+}
+
+/**
  * If `start` begins a comment, regex literal, string literal, or template literal,
  * returns the offset immediately after that non-code token (for `//`, stops right
  * before `\n` so ASI boundary checks still see line endings). Otherwise returns `start`.
  */
 export function nonCodeEnd(src: string, start: number): number {
-  const len = src.length;
-  const ch = src[start]!;
-  const next = src[start + 1];
-
-  if (ch === "/" && next === "/") {
-    let i = start + 2;
-    while (i < len && src.charCodeAt(i) !== 10) i++;
-    return i;
-  }
-  if (ch === "/" && next === "*") {
-    let i = start + 2;
-    while (i < len && !(src.charCodeAt(i) === 42 && src.charCodeAt(i + 1) === 47)) i++;
-    return i < len ? i + 2 : len;
-  }
-  if (ch === "/") {
-    const reEnd = scanRegexLiteralEnd(src, start);
-    if (reEnd !== -1) return reEnd + 1;
-  }
-  if (ch === "'" || ch === '"') {
-    return scanStringLiteralEnd(src, start);
-  }
-  if (ch === "`") {
-    let i = start + 1;
-    while (i < len) {
-      if (src[i] === "\\") {
-        i += 2;
-        continue;
-      }
-      if (src[i] === "$" && src[i + 1] === "{") {
-        const closeBrace = findMatchingClose(src, i + 1, "{", "}");
-        if (closeBrace === -1) return len;
-        i = closeBrace + 1;
-        continue;
-      }
-      if (src[i] === "`") return i + 1;
-      i++;
-    }
-    return len;
-  }
-
-  return start;
+  const ch = src[start];
+  if (ch !== "/" && ch !== "'" && ch !== '"' && ch !== "`") return start;
+  return getNonCodeMap(src).get(start) ?? start;
 }
 
 export function findMatchingClose(

@@ -224,7 +224,9 @@ function resolveExtendsPathSync(spec: string, fromDir: string): string | null {
 }
 
 function expandConfigDir(value: string, rootConfigDir: string): string {
-  return value.includes("${configDir}") ? value.replaceAll("${configDir}", rootConfigDir) : value;
+  return value.includes("${configDir}")
+    ? value.replaceAll("${configDir}", () => rootConfigDir)
+    : value;
 }
 
 interface MergedConfigState {

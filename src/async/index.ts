@@ -91,5 +91,10 @@ function pipeline<Out, In>(decode: (input: unknown) => Promise<Result<Out>>): As
 }
 
 export function asyncSchema<Out, In>(source: Decoder<Out, In>): AsyncSchema<Out, In> {
-  return pipeline((input) => Promise.resolve(source.decode(input)));
+  return pipeline(
+    (input) =>
+      new Promise((resolve) => {
+        resolve(source.decode(input));
+      }),
+  );
 }

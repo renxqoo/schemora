@@ -109,6 +109,22 @@ export function buildStandaloneCombinator(
   }
 }
 
+function requireOptionalNumber(value: unknown, keyword: string): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "number") {
+    throw new UnsupportedJsonSchemaError(`Invalid ${keyword}`);
+  }
+  return value;
+}
+
+function requireSchemaRecord(value: unknown, keyword: string): Record<string, unknown> | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new UnsupportedJsonSchemaError(`Invalid ${keyword}`);
+  }
+  return value as Record<string, unknown>;
+}
+
 export function buildNumberSchema(
   obj: Record<string, unknown>,
   isInteger: boolean,
@@ -122,11 +138,22 @@ export function buildNumberSchema(
     multipleOf?: number;
   } = {};
   if (isInteger) numOpts.int = true;
-  if (typeof obj.minimum === "number") numOpts.min = obj.minimum;
-  if (typeof obj.maximum === "number") numOpts.max = obj.maximum;
-  if (typeof obj.exclusiveMinimum === "number") numOpts.exclusiveMin = obj.exclusiveMinimum;
-  if (typeof obj.exclusiveMaximum === "number") numOpts.exclusiveMax = obj.exclusiveMaximum;
-  if (typeof obj.multipleOf === "number") numOpts.multipleOf = obj.multipleOf;
+  const minimum = requireOptionalNumber(obj.minimum, "minimum");
+  const maximum = requireOptionalNumber(obj.maximum, "maximum");
+  const multipleOf = requireOptionalNumber(obj.multipleOf, "multipleOf");
+  if (minimum !== undefined) numOpts.min = minimum;
+  if (maximum !== undefined) numOpts.max = maximum;
+  if (multipleOf !== undefined) numOpts.multipleOf = multipleOf;
+  if (obj.exclusiveMinimum !== undefined) {
+    if (typeof obj.exclusiveMinimum === "number") numOpts.exclusiveMin = obj.exclusiveMinimum;
+    else if (typeof obj.exclusiveMinimum !== "boolean")
+      throw new UnsupportedJsonSchemaError("Invalid exclusiveMinimum");
+  }
+  if (obj.exclusiveMaximum !== undefined) {
+    if (typeof obj.exclusiveMaximum === "number") numOpts.exclusiveMax = obj.exclusiveMaximum;
+    else if (typeof obj.exclusiveMaximum !== "boolean")
+      throw new UnsupportedJsonSchemaError("Invalid exclusiveMaximum");
+  }
   // Older drafts use a boolean modifier on the adjacent bound.
   if (obj.exclusiveMinimum === true && numOpts.min !== undefined) {
     numOpts.exclusiveMin = numOpts.min;
@@ -149,15 +176,26 @@ export function buildStringSchema(
     pattern?: RegExp;
     format?: StringOptions["format"];
   } = {};
+  const minLength = requireOptionalNumber(obj.minLength, "minLength");
+  const maxLength = requireOptionalNumber(obj.maxLength, "maxLength");
+  if (Number.isNaN(minLength) || Number.isNaN(maxLength)) {
+    throw new RangeError("Invalid bound");
+  }
   const useCpLen = opts.unicodeCodePointLength === true;
   if (!useCpLen) {
-    if (typeof obj.minLength === "number") strOpts.min = obj.minLength;
-    if (typeof obj.maxLength === "number") strOpts.max = obj.maxLength;
+    if (minLength !== undefined) strOpts.min = minLength;
+    if (maxLength !== undefined) strOpts.max = maxLength;
   }
-  if (typeof obj.pattern === "string") {
+  if (obj.pattern !== undefined) {
+    if (typeof obj.pattern !== "string") {
+      throw new UnsupportedJsonSchemaError("Invalid pattern");
+    }
     strOpts.pattern = compileUnicodeRegex(obj.pattern, RegExp);
   }
-  if (opts.validateFormats && typeof obj.format === "string") {
+  if (opts.validateFormats && obj.format !== undefined) {
+    if (typeof obj.format !== "string") {
+      throw new UnsupportedJsonSchemaError("Invalid format");
+    }
     const mapped = Object.hasOwn(JSON_SCHEMA_TO_IR_FORMAT, obj.format)
       ? JSON_SCHEMA_TO_IR_FORMAT[obj.format]
       : undefined;
@@ -167,13 +205,15 @@ export function buildStringSchema(
     strOpts.format = mapped;
   }
   let strSchema: Schema<string> = s.string(strOpts as StringOptions);
-  if (useCpLen && typeof obj.minLength === "number") {
-    const minL = obj.minLength;
-    strSchema = strSchema.refine((x) => codePointLength(x) >= minL, { id: `cpMin_${minL}` });
+  if (useCpLen && minLength !== undefined) {
+    strSchema = strSchema.refine((x) => codePointLength(x) >= minLength, {
+      id: `cpMin_${minLength}`,
+    });
   }
-  if (useCpLen && typeof obj.maxLength === "number") {
-    const maxL = obj.maxLength;
-    strSchema = strSchema.refine((x) => codePointLength(x) <= maxL, { id: `cpMax_${maxL}` });
+  if (useCpLen && maxLength !== undefined) {
+    strSchema = strSchema.refine((x) => codePointLength(x) <= maxLength, {
+      id: `cpMax_${maxLength}`,
+    });
   }
   return strSchema;
 }
@@ -195,12 +235,18 @@ export function buildArraySchema(
   const { matches } = ctx.scope;
   // Tuple-form items scopes additionalItems to this schema object.
   const tuple = Array.isArray(obj.items);
+  if (obj.prefixItems !== undefined && !Array.isArray(obj.prefixItems)) {
+    throw new UnsupportedJsonSchemaError("Invalid prefixItems");
+  }
   const prefix = tuple ? obj.items : obj.prefixItems;
   const tail = tuple ? obj.additionalItems : obj.items;
   entry.prefix = Array.isArray(prefix) ? prefix.length : 0;
   entry.hasTail = tail !== undefined;
-  const minItems = typeof obj.minItems === "number" ? obj.minItems : undefined;
-  const maxItems = typeof obj.maxItems === "number" ? obj.maxItems : undefined;
+  const minItems = requireOptionalNumber(obj.minItems, "minItems");
+  const maxItems = requireOptionalNumber(obj.maxItems, "maxItems");
+  if (obj.uniqueItems !== undefined && typeof obj.uniqueItems !== "boolean") {
+    throw new UnsupportedJsonSchemaError("Invalid uniqueItems");
+  }
   const unique = obj.uniqueItems === true;
 
   let arrSchema: EncodableSchema;
@@ -246,8 +292,11 @@ export function buildArraySchema(
   if (obj.contains !== undefined) {
     const containsSchema = ctx.compileChild(obj.contains);
     if (ctx.scope.resources.containsEvaluatesItems(obj)) entry.contains = containsSchema;
-    const minC = typeof obj.minContains === "number" ? obj.minContains : 1;
-    const maxC = typeof obj.maxContains === "number" ? obj.maxContains : undefined;
+    const minC = requireOptionalNumber(obj.minContains, "minContains") ?? 1;
+    const maxC = requireOptionalNumber(obj.maxContains, "maxContains");
+    if (Number.isNaN(minC) || Number.isNaN(maxC)) {
+      throw new RangeError("Invalid bound");
+    }
     arrSchema = refineWithDepth(
       arrSchema as Schema<unknown[]>,
       (arr, remaining) =>
@@ -286,11 +335,14 @@ export function buildObjectSchema(
   if (!hasObjectKw) return s.record(s.string(), s.unknown());
 
   const { matches } = ctx.scope;
-  const propsObj =
-    typeof obj.properties === "object" && obj.properties !== null && !Array.isArray(obj.properties)
-      ? (obj.properties as Record<string, unknown>)
-      : {};
-  const reqSet = new Set<string>(Array.isArray(obj.required) ? (obj.required as string[]) : []);
+  const propsObj = requireSchemaRecord(obj.properties, "properties") ?? {};
+  if (
+    obj.required !== undefined &&
+    (!Array.isArray(obj.required) || !obj.required.every((x) => typeof x === "string"))
+  ) {
+    throw new UnsupportedJsonSchemaError("Invalid required");
+  }
+  const reqSet = new Set<string>(Array.isArray(obj.required) ? obj.required : []);
   const shape: Record<string, EncodableSchema> = {};
   const allKnown = new Set<string>([...Object.keys(propsObj), ...reqSet]);
   for (const k of allKnown) {
@@ -300,12 +352,9 @@ export function buildObjectSchema(
   }
 
   const patternEntries: { readonly re: RegExp; readonly schema: EncodableSchema }[] = [];
-  if (
-    typeof obj.patternProperties === "object" &&
-    obj.patternProperties !== null &&
-    !Array.isArray(obj.patternProperties)
-  ) {
-    for (const [pat, subRaw] of Object.entries(obj.patternProperties as Record<string, unknown>)) {
+  const patternPropsObj = requireSchemaRecord(obj.patternProperties, "patternProperties");
+  if (patternPropsObj !== undefined) {
+    for (const [pat, subRaw] of Object.entries(patternPropsObj)) {
       patternEntries.push({
         re: compileUnicodeRegex(pat, RegExp),
         schema: ctx.compileChild(subRaw),
@@ -315,6 +364,15 @@ export function buildObjectSchema(
 
   if (patternEntries.length) entry.patterns = patternEntries;
   const hasPatternProps = patternEntries.length > 0;
+  if (
+    obj.additionalProperties !== undefined &&
+    typeof obj.additionalProperties !== "boolean" &&
+    (typeof obj.additionalProperties !== "object" ||
+      obj.additionalProperties === null ||
+      Array.isArray(obj.additionalProperties))
+  ) {
+    throw new UnsupportedJsonSchemaError("Invalid additionalProperties");
+  }
   const rejectAdditional = obj.additionalProperties === false;
   const extraValueSchema =
     typeof obj.additionalProperties === "object" && obj.additionalProperties !== null
@@ -326,8 +384,8 @@ export function buildObjectSchema(
   const extraMode: ExtraKeysMode =
     rejectAdditional && !hasPatternProps && !hasRequiredOutsideProps ? "reject" : "passthrough";
 
-  const minProps = typeof obj.minProperties === "number" ? obj.minProperties : undefined;
-  const maxProps = typeof obj.maxProperties === "number" ? obj.maxProperties : undefined;
+  const minProps = requireOptionalNumber(obj.minProperties, "minProperties");
+  const maxProps = requireOptionalNumber(obj.maxProperties, "maxProperties");
   const propNameSchema =
     obj.propertyNames !== undefined ? ctx.compileChild(obj.propertyNames) : undefined;
 

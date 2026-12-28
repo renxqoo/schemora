@@ -595,7 +595,11 @@ function tryScanConstStatement(
     const declaratorText = src.slice(declStart, j).trim();
     const containsCompileSite = calls.some((c) => c.start < j && c.end > declStart);
     if (declaratorText.length > 0 && !containsCompileSite && !names.some((n) => writes.has(n))) {
-      entries.push({ names, code: `const ${declaratorText};`, isImport: false });
+      entries.push({
+        names,
+        code: `const ${declaratorText}${declaratorText.includes("//") ? "\n" : ""};`,
+        isImport: false,
+      });
     }
 
     if (endedByComma) {

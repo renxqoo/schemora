@@ -2,7 +2,7 @@
 export const mode = "aot";
 import type { InferIn, InferOut } from "schemora";
 import type * as _Schemas from "./ai-first.schema.ts";
-import { CreateOrderV2Schema as _src_CreateOrderV2Schema } from "./ai-first.schema.ts";
+import { CreateOrderV2Schema as _src_CreateOrderV2 } from "./ai-first.schema.ts";
 import {
   ValidationError as _ValidationError,
   checkedJson as _checkedJson,
@@ -956,6 +956,10 @@ function _CreateOrderV2_cold_11(v: unknown, path: (string | number)[], issues: _
 function _CreateOrderV2_cold_9(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_CreateOrderV2_cold_11(v, path, issues)) return false;
   const _cd64: unknown = new Date(v as string);
+  if (Number.isNaN((_cd64 as Date).getTime())) {
+    issues.push({ path: [...path], code: "invalid_string", expected: "iso-datetime" });
+    return false;
+  }
   if (!_CreateOrderV2_cold_10(_cd64, path, issues)) return false;
   return true;
 }
@@ -3286,4 +3290,4 @@ export function validateStringifyWebhookPayload(v: unknown): _Result<string> {
   return { ok: false, issues };
 }
 
-__bind_CreateOrderV2_Deps(_extractDeps(_src_CreateOrderV2Schema));
+__bind_CreateOrderV2_Deps(_extractDeps(_src_CreateOrderV2));

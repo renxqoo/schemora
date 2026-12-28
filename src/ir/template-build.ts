@@ -71,7 +71,14 @@ export function source(part: TemplatePart): string {
   if ("base" in part) return source(part.base);
   if ("parts" in part) return part.parts.map(source).join("");
   if ("anyOf" in part) return `(?:${part.anyOf.map(source).join("|")})`;
-  if ("min" in part) return `[\\s\\S]{${part.min},${part.max ?? ""}}`;
+  if ("min" in part) {
+    const min = Math.max(0, Math.ceil(part.min));
+    const max = part.max !== undefined && part.max !== null ? Math.floor(part.max) : undefined;
+    if (!Number.isFinite(min) || (max !== undefined && (Number.isNaN(max) || min > max)))
+      return "(?!)";
+    const maxStr = max !== undefined && Number.isFinite(max) ? String(max) : "";
+    return `[\\s\\S]{${min},${maxStr}}`;
+  }
   const re =
     "format" in part ? FORMAT_PATTERNS[part.format] : "expression" in part ? part.expression : part;
   let src = re.source;

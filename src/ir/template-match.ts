@@ -20,6 +20,24 @@ export function acceptsString(node: StringNode, value: unknown): value is string
 
 const expressions = new WeakMap<RegExp, RegExp>();
 
+function compareDecimalToBigInt(value: string, bound: bigint): number {
+  const neg = value.charCodeAt(0) === 45;
+  let i = neg ? 1 : 0;
+  while (i < value.length - 1 && value.charCodeAt(i) === 48) i++;
+  const digits = value.slice(i);
+  const vNeg = neg && digits !== "0";
+  const bNeg = bound < 0n;
+  if (vNeg !== bNeg) return vNeg ? -1 : 1;
+  const bDigits = (bNeg ? -bound : bound).toString();
+  if (digits.length !== bDigits.length) {
+    const cmp = digits.length < bDigits.length ? -1 : 1;
+    return vNeg ? -cmp : cmp;
+  }
+  if (digits === bDigits) return 0;
+  const cmp = digits < bDigits ? -1 : 1;
+  return vNeg ? -cmp : cmp;
+}
+
 function accepts(part: TemplatePart, value: string): boolean {
   if (typeof part === "string") return part === value;
   if ("base" in part) {
@@ -27,8 +45,10 @@ function accepts(part: TemplatePart, value: string): boolean {
     const c = part.constraints;
     if (c.kind === "number") return matchesNumberConstraints(c, Number(value));
     if (c.kind === "bigint") {
-      const n = BigInt(value);
-      return (c.min === undefined || n >= c.min) && (c.max === undefined || n <= c.max);
+      return (
+        (c.min === undefined || compareDecimalToBigInt(value, c.min) >= 0) &&
+        (c.max === undefined || compareDecimalToBigInt(value, c.max) <= 0)
+      );
     }
     return matchesStringConstraints(c, value);
   }
@@ -63,6 +83,10 @@ export function matchTemplate(parts: readonly TemplatePart[], value: string): bo
     // Length-only parts accept intervals. Merge overlaps before scanning,
     // so each candidate offset in overlapping intervals is tested once.
     const range = typeof part !== "string" && "min" in part ? part : undefined;
+    const rangeMin = range ? Math.max(0, Math.ceil(range.min)) : 0;
+    const rangeMax =
+      range?.max !== undefined && range.max !== null ? Math.floor(range.max) : value.length;
+    if (range && rangeMin > rangeMax) return false;
     const starts = range && offsets.size > 1 ? [...offsets].sort((a, b) => a - b) : offsets;
     const literal = typeof next === "string" ? next : undefined;
     const finalStart =
@@ -74,13 +98,9 @@ export function matchTemplate(parts: readonly TemplatePart[], value: string): bo
       } else if (typeof part === "string") {
         if (value.startsWith(part, start)) ends.add(start + part.length);
       } else {
-        // Never move backwards even if a part carries a negative `min` length bound.
-        const min = range ? Math.max(scanned + 1, start, start + range.min) : start;
-        const max =
-          range?.max !== undefined && range.max !== null
-            ? Math.min(value.length, start + range.max)
-            : value.length;
-        scanned = max;
+        const min = range ? Math.max(scanned + 1, start + rangeMin) : start;
+        const max = range ? Math.min(value.length, start + rangeMax) : value.length;
+        if (range && min <= max) scanned = max;
         const first = finalStart === undefined ? min : Math.max(min, finalStart);
         const last = finalStart === undefined ? max : Math.min(max, finalStart);
         for (let end = first; end <= last; end++) {

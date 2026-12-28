@@ -868,6 +868,10 @@ function decodeNodeInner(
         });
         return { ok: false, value };
       }
+      if (node.builtin === "isoDateTime" && Number.isNaN((decoded as Date).getTime())) {
+        issues.push({ path: [...path], code: "invalid_string", expected: "iso-datetime" });
+        return { ok: false, value };
+      }
       return decodeNode(node.domain, decoded, path, issues, depth, maxDepth);
     }
     case "transform": {

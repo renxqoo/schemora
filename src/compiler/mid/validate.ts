@@ -101,6 +101,23 @@ export function assertNonNegIntRange(
   }
 }
 
+const F64_BUF = new ArrayBuffer(8);
+const F64_VIEW = new Float64Array(F64_BUF);
+const U64_VIEW = new BigUint64Array(F64_BUF);
+
+function nextFloatUp(x: number): number {
+  if (x === -Infinity) return -Number.MAX_VALUE;
+  if (!Number.isFinite(x)) return x;
+  if (x === 0) return Number.MIN_VALUE;
+  F64_VIEW[0] = x;
+  U64_VIEW[0] = x > 0 ? U64_VIEW[0]! + 1n : U64_VIEW[0]! - 1n;
+  return F64_VIEW[0];
+}
+
+function nextFloatDown(x: number): number {
+  return -nextFloatUp(-x);
+}
+
 function validateNumberBounds(node: NumberNode, path: string): void {
   const low =
     node.min !== undefined && node.exclusiveMin !== undefined
@@ -110,6 +127,44 @@ function validateNumberBounds(node: NumberNode, path: string): void {
     node.max !== undefined && node.exclusiveMax !== undefined
       ? Math.min(node.max, node.exclusiveMax)
       : (node.max ?? node.exclusiveMax);
+
+  if (node.exclusiveMin === Infinity) {
+    throw new SchemaCompileError(
+      "Unsatisfiable number range: exclusiveMin cannot be Infinity",
+      path,
+      "unsatisfiable",
+    );
+  }
+  if (node.exclusiveMax === -Infinity) {
+    throw new SchemaCompileError(
+      "Unsatisfiable number range: exclusiveMax cannot be -Infinity",
+      path,
+      "unsatisfiable",
+    );
+  }
+  if (node.finite || node.int || node.safeInt) {
+    if (node.min === Infinity || node.max === -Infinity) {
+      throw new SchemaCompileError(
+        "Unsatisfiable number range: finite number cannot satisfy Infinity bound",
+        path,
+        "unsatisfiable",
+      );
+    }
+    if (node.exclusiveMin !== undefined && node.exclusiveMin >= Number.MAX_VALUE) {
+      throw new SchemaCompileError(
+        `Unsatisfiable number range: no finite number exists above ${node.exclusiveMin}`,
+        path,
+        "unsatisfiable",
+      );
+    }
+    if (node.exclusiveMax !== undefined && node.exclusiveMax <= -Number.MAX_VALUE) {
+      throw new SchemaCompileError(
+        `Unsatisfiable number range: no finite number exists below ${node.exclusiveMax}`,
+        path,
+        "unsatisfiable",
+      );
+    }
+  }
 
   if (node.min !== undefined && node.max !== undefined && node.min > node.max) {
     throw new SchemaCompileError(
@@ -135,7 +190,7 @@ function validateNumberBounds(node: NumberNode, path: string): void {
   if (
     node.exclusiveMin !== undefined &&
     node.exclusiveMax !== undefined &&
-    node.exclusiveMin >= node.exclusiveMax
+    (node.exclusiveMin >= node.exclusiveMax || nextFloatUp(node.exclusiveMin) >= node.exclusiveMax)
   ) {
     throw new SchemaCompileError(
       `Unsatisfiable number range: exclusiveMin (${node.exclusiveMin}) >= exclusiveMax (${node.exclusiveMax})`,
@@ -143,18 +198,32 @@ function validateNumberBounds(node: NumberNode, path: string): void {
       "unsatisfiable",
     );
   }
-  if (node.int && low !== undefined && high !== undefined) {
-    const minInt =
-      node.exclusiveMin !== undefined && low === node.exclusiveMin
-        ? Math.floor(low) + 1
-        : Math.ceil(low);
-    const maxInt =
-      node.exclusiveMax !== undefined && high === node.exclusiveMax
-        ? Math.ceil(high) - 1
-        : Math.floor(high);
+  if (node.int || node.safeInt) {
+    let minInt = -Number.MAX_VALUE;
+    if (low !== undefined) {
+      if (node.exclusiveMin !== undefined && low === node.exclusiveMin) {
+        const candidate = Math.floor(low) + 1;
+        minInt = Math.max(minInt, candidate > low ? candidate : Math.ceil(nextFloatUp(low)));
+      } else {
+        minInt = Math.max(minInt, Math.ceil(low));
+      }
+    }
+    let maxInt = Number.MAX_VALUE;
+    if (high !== undefined) {
+      if (node.exclusiveMax !== undefined && high === node.exclusiveMax) {
+        const candidate = Math.ceil(high) - 1;
+        maxInt = Math.min(maxInt, candidate < high ? candidate : Math.floor(nextFloatDown(high)));
+      } else {
+        maxInt = Math.min(maxInt, Math.floor(high));
+      }
+    }
+    if (node.safeInt) {
+      minInt = Math.max(minInt, Number.MIN_SAFE_INTEGER);
+      maxInt = Math.min(maxInt, Number.MAX_SAFE_INTEGER);
+    }
     if (minInt > maxInt) {
       throw new SchemaCompileError(
-        `Unsatisfiable integer range: no integer exists between ${low} and ${high}`,
+        `Unsatisfiable integer range: no ${node.safeInt ? "safe " : ""}integer exists between ${low ?? minInt} and ${high ?? maxInt}`,
         path,
         "unsatisfiable",
       );

@@ -247,17 +247,11 @@ export function refStringifyNode(
     }
     case "transform":
       return refStringifyNode(node.output, value, depth, maxDepth);
-    case "intersection": {
-      if (!isEncodableNode(node)) {
-        return mergeJsonStrings(
-          refStringifyNode(node.left, value, depth, maxDepth),
-          refStringifyNode(node.right, value, depth, maxDepth),
-        );
-      }
-      const enc = encodeNode(node, value, [], [], depth, maxDepth);
-      if (!enc.ok) throw new TypeError("Invalid intersection encoding");
-      return JSON.stringify(enc.value) ?? "null";
-    }
+    case "intersection":
+      return mergeJsonStrings(
+        refStringifyNode(node.left, value, depth, maxDepth),
+        refStringifyNode(node.right, value, depth, maxDepth),
+      );
     case "codec": {
       if (node.stringifyWireDirect !== undefined) {
         return requireJsonText(node.stringifyWireDirect.call(undefined, value));

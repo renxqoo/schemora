@@ -181,12 +181,20 @@ function buildJsonSchema(
     if (standalone !== undefined) return standalone;
   }
 
-  const allowedTypes: readonly string[] =
-    typeof obj.type === "string"
-      ? [obj.type]
-      : Array.isArray(obj.type)
-        ? (obj.type as string[])
-        : ALL_JSON_TYPES;
+  let allowedTypes: readonly string[];
+  if (obj.type === undefined) {
+    allowedTypes = ALL_JSON_TYPES;
+  } else if (typeof obj.type === "string") {
+    allowedTypes = [obj.type];
+  } else if (
+    Array.isArray(obj.type) &&
+    obj.type.length > 0 &&
+    obj.type.every((t): t is string => typeof t === "string")
+  ) {
+    allowedTypes = obj.type;
+  } else {
+    throw new UnsupportedJsonSchemaError("Invalid type");
+  }
 
   const branchSchemas: EncodableSchema[] = [];
   for (const t of allowedTypes) {

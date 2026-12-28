@@ -2,7 +2,7 @@
 export const mode = "aot";
 import type { InferIn, InferOut } from "schemora";
 import type * as _Schemas from "./exhaustive.schema.ts";
-import { AllContainerCodecSchema as _src_AllContainerCodecSchema } from "./exhaustive.schema.ts";
+import { AllContainerCodecSchema as _src_AllContainerCodec } from "./exhaustive.schema.ts";
 import {
   ValidationError as _ValidationError,
   checkMultipleOf as _checkMultipleOf,
@@ -78,7 +78,12 @@ function _AllContainerCodec_dec_3(v: unknown): unknown {
 
 function _AllContainerCodec_dec_4(v: unknown): unknown {
   if (typeof v !== "string" || !_AllContainerCodec_re0.test(v)) return _FAIL;
-  const _cd60: unknown = BigInt(v);
+  let _cd60: unknown;
+  try {
+    _cd60 = BigInt(v);
+  } catch {
+    return _FAIL;
+  }
   if (typeof _cd60 !== "bigint") return _FAIL;
   return _cd60;
 }
@@ -141,6 +146,10 @@ function _AllContainerCodec_cold_5(
 ): boolean {
   if (!_AllContainerCodec_cold_7(v, path, issues)) return false;
   const _cd69: unknown = new Date(v as string);
+  if (Number.isNaN((_cd69 as Date).getTime())) {
+    issues.push({ path: [...path], code: "invalid_string", expected: "iso-datetime" });
+    return false;
+  }
   if (!_AllContainerCodec_cold_6(_cd69, path, issues)) return false;
   return true;
 }
@@ -191,7 +200,17 @@ function _AllContainerCodec_cold_8(
   issues: _Issue[],
 ): boolean {
   if (!_AllContainerCodec_cold_10(v, path, issues)) return false;
-  const _cd71: unknown = BigInt(v as string);
+  let _cd71: unknown;
+  try {
+    _cd71 = BigInt(v as string);
+  } catch (e) {
+    issues.push({
+      path: [...path],
+      code: "custom",
+      message: e instanceof Error ? e.message : "codec bigintString decode failed",
+    });
+    return false;
+  }
   if (!_AllContainerCodec_cold_9(_cd71, path, issues)) return false;
   return true;
 }
@@ -787,7 +806,12 @@ function _AllContainerCodec_dec_root(v: unknown): unknown {
   if (_r31 !== undefined || (_pl25 ? "optCodec" in _o23 : Object.hasOwn(_o23, "optCodec"))) {
     const _r32 = _pl25 ? _r31 : _o23.optCodec;
     if (typeof _r32 !== "string" || !_AllContainerCodec_re0.test(_r32)) return _FAIL;
-    const _cd33: unknown = BigInt(_r32);
+    let _cd33: unknown;
+    try {
+      _cd33 = BigInt(_r32);
+    } catch {
+      return _FAIL;
+    }
     if (typeof _cd33 !== "bigint") return _FAIL;
     _opt30 = _cd33;
     _h29 = true;
@@ -817,7 +841,12 @@ function _AllContainerCodec_dec_root(v: unknown): unknown {
   _tup38[0] = _cd40;
   const _t42: unknown = _r37[1];
   if (typeof _t42 !== "string" || !_AllContainerCodec_re0.test(_t42)) return _FAIL;
-  const _cd43: unknown = BigInt(_t42);
+  let _cd43: unknown;
+  try {
+    _cd43 = BigInt(_t42);
+  } catch {
+    return _FAIL;
+  }
   if (typeof _cd43 !== "bigint") return _FAIL;
   _tup38[1] = _cd43;
   for (let _i44 = 2, _len45 = _r37.length; _i44 < _len45; _i44++) {
@@ -837,7 +866,12 @@ function _AllContainerCodec_dec_root(v: unknown): unknown {
     if (typeof _k53 !== "string" || _k53.length < 1) return _FAIL;
     const _rv54 = _rec49[_k53];
     if (typeof _rv54 !== "string" || !_AllContainerCodec_re0.test(_rv54)) return _FAIL;
-    const _cd55: unknown = BigInt(_rv54);
+    let _cd55: unknown;
+    try {
+      _cd55 = BigInt(_rv54);
+    } catch {
+      return _FAIL;
+    }
     if (typeof _cd55 !== "bigint") return _FAIL;
     _setSafeProp(_ro50, String(_k53), _cd55);
   }
@@ -4765,7 +4799,12 @@ function _RecursiveCodecTree_dec_lazy_CodecTreeNode(v: unknown, _depth = 0): unk
     return _FAIL;
   if (Array.isArray(_o9)) return _FAIL;
   if (typeof _r10 !== "string" || !_RecursiveCodecTree_re0.test(_r10)) return _FAIL;
-  const _cd11: unknown = BigInt(_r10);
+  let _cd11: unknown;
+  try {
+    _cd11 = BigInt(_r10);
+  } catch {
+    return _FAIL;
+  }
   if (typeof _cd11 !== "bigint") return _FAIL;
   const _r12 = _o9.at;
   if (
@@ -4842,7 +4881,17 @@ function _RecursiveCodecTree_cold_1(
   _depth = 0,
 ): boolean {
   if (!_RecursiveCodecTree_cold_3(v, path, issues, _depth)) return false;
-  const _cd26: unknown = BigInt(v as string);
+  let _cd26: unknown;
+  try {
+    _cd26 = BigInt(v as string);
+  } catch (e) {
+    issues.push({
+      path: [...path],
+      code: "custom",
+      message: e instanceof Error ? e.message : "codec bigintString decode failed",
+    });
+    return false;
+  }
   if (!_RecursiveCodecTree_cold_2(_cd26, path, issues, _depth)) return false;
   return true;
 }
@@ -4908,6 +4957,10 @@ function _RecursiveCodecTree_cold_4(
 ): boolean {
   if (!_RecursiveCodecTree_cold_6(v, path, issues, _depth)) return false;
   const _cd30: unknown = new Date(v as string);
+  if (Number.isNaN((_cd30 as Date).getTime())) {
+    issues.push({ path: [...path], code: "invalid_string", expected: "iso-datetime" });
+    return false;
+  }
   if (!_RecursiveCodecTree_cold_5(_cd30, path, issues, _depth)) return false;
   return true;
 }
@@ -9278,4 +9331,4 @@ export function validateStringifyWeirdKeys(v: unknown): _Result<string> {
   return { ok: false, issues };
 }
 
-__bind_AllContainerCodec_Deps(_extractDeps(_src_AllContainerCodecSchema));
+__bind_AllContainerCodec_Deps(_extractDeps(_src_AllContainerCodec));

@@ -61,6 +61,8 @@ function pointer(root: unknown, path: string): unknown {
   return node;
 }
 
+const EMPTY_BINDINGS: Bindings = new Map();
+
 /** Per-import, offline registry. A retrieval URI and an $id may name the same resource. */
 export class SchemaResources {
   readonly root: unknown;
@@ -71,6 +73,7 @@ export class SchemaResources {
   private readonly indexed = new WeakMap<object, Map<string, RawSchema>>();
   private readonly bases = new WeakMap<object, string>();
   private readonly resources = new Map<string, unknown>();
+  private readonly pendingRefs: RawSchema[] = [];
   get tracksEvaluation(): boolean {
     return this._tracksEvaluation;
   }
@@ -86,6 +89,42 @@ export class SchemaResources {
       const uri = absolute(name, base);
       this.register(uri, this.index(document, uri, true));
     }
+    // Index JSON Pointer targets referenced from non-schema positions (e.g. default/examples)
+    // in a fixpoint loop before compilation so cross-resource $id registrations, bases,
+    // dialects, dynamic anchors, and unevaluated* tracking are complete regardless of order.
+    let pending: { owner: RawSchema; key: (typeof REFERENCE_KEYS)[number] }[] = [];
+    let cursor = 0;
+    for (;;) {
+      while (cursor < this.pendingRefs.length) {
+        const owner = this.pendingRefs[cursor++]!;
+        for (const key of REFERENCE_KEYS) {
+          if (Object.hasOwn(owner, key)) pending.push({ owner, key });
+        }
+      }
+      if (pending.length === 0) break;
+      const beforeResources = this.resources.size;
+      const beforePending = this.pendingRefs.length;
+      const beforeCount = pending.length;
+      const unresolved: typeof pending = [];
+      for (const item of pending) {
+        try {
+          this.resolve(item.owner, item.key, EMPTY_BINDINGS);
+        } catch {
+          // Retry on subsequent passes if another ref registers a new embedded $id;
+          // genuinely broken refs inside unreachable subschemas fail only if compiled.
+          unresolved.push(item);
+        }
+      }
+      pending = unresolved;
+      if (
+        unresolved.length === beforeCount &&
+        this.resources.size === beforeResources &&
+        this.pendingRefs.length === beforePending
+      ) {
+        break;
+      }
+    }
+    this.pendingRefs.length = 0;
     // Static references still see every registered URI. Only names a
     // dynamic reference can consult should specialize the compiled graph.
     for (const [base, anchors] of this.dynamic) {
@@ -122,6 +161,7 @@ export class SchemaResources {
       if (dialect) this.dialects.set(base, dialect);
     }
     if (obj.$id !== undefined) this.register(base, obj);
+    if (REFERENCE_KEYS.some((key) => Object.hasOwn(obj, key))) this.pendingRefs.push(obj);
     if (obj.$recursiveRef === "#") this.referencedNames.add(recursiveName);
     if (typeof obj.$dynamicRef === "string") {
       const ref = obj.$dynamicRef;
@@ -220,7 +260,20 @@ export class SchemaResources {
         return scope.get(recursiveName) ?? root;
       return root;
     }
-    if (fragment.startsWith("/")) return exact ? this.resources.get(uri) : pointer(root, fragment);
+    if (fragment.startsWith("/")) {
+      if (exact) return this.resources.get(uri);
+      const target = pointer(root, fragment);
+      const canonical = root && typeof root === "object" ? (this.bases.get(root) ?? base) : base;
+      if (
+        target &&
+        typeof target === "object" &&
+        !Array.isArray(target) &&
+        !this.bases.has(target)
+      ) {
+        return this.index(target, canonical);
+      }
+      return target;
+    }
     const canonical = root && typeof root === "object" ? (this.bases.get(root) ?? base) : base;
     const address = exact ? uri : canonical + "#" + fragment;
     if (!this.resources.has(address))

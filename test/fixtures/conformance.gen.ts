@@ -3,9 +3,9 @@ export const mode = "aot";
 import type { InferIn, InferOut } from "schemora";
 import type * as _Schemas from "./conformance.schema.ts";
 import {
-  BidirectionalOrderSchema as _src_BidirectionalOrderSchema,
-  OptionalsAndDefaultsSchema as _src_OptionalsAndDefaultsSchema,
-  PipelineTransformSchema as _src_PipelineTransformSchema,
+  BidirectionalOrderSchema as _src_BidirectionalOrder,
+  OptionalsAndDefaultsSchema as _src_OptionalsAndDefaults,
+  PipelineTransformSchema as _src_PipelineTransform,
 } from "./conformance.schema.ts";
 import {
   ValidationError as _ValidationError,
@@ -151,6 +151,10 @@ function _BidirectionalOrder_cold_3(
 ): boolean {
   if (!_BidirectionalOrder_cold_5(v, path, issues)) return false;
   const _cd58: unknown = new Date(v as string);
+  if (Number.isNaN((_cd58 as Date).getTime())) {
+    issues.push({ path: [...path], code: "invalid_string", expected: "iso-datetime" });
+    return false;
+  }
   if (!_BidirectionalOrder_cold_4(_cd58, path, issues)) return false;
   return true;
 }
@@ -280,7 +284,17 @@ function _BidirectionalOrder_cold_9(
   issues: _Issue[],
 ): boolean {
   if (!_BidirectionalOrder_cold_11(v, path, issues)) return false;
-  const _cd63: unknown = BigInt(v as string);
+  let _cd63: unknown;
+  try {
+    _cd63 = BigInt(v as string);
+  } catch (e) {
+    issues.push({
+      path: [...path],
+      code: "custom",
+      message: e instanceof Error ? e.message : "codec bigintString decode failed",
+    });
+    return false;
+  }
   if (!_BidirectionalOrder_cold_10(_cd63, path, issues)) return false;
   return true;
 }
@@ -782,7 +796,12 @@ function _BidirectionalOrder_dec_root(v: unknown): unknown {
   if (typeof _cd26 !== "number" || !Number.isFinite(_cd26) || _cd26 < 0) return _FAIL;
   const _r27 = _o19.ledgerId;
   if (typeof _r27 !== "string" || !_BidirectionalOrder_re0.test(_r27)) return _FAIL;
-  const _cd28: unknown = BigInt(_r27);
+  let _cd28: unknown;
+  try {
+    _cd28 = BigInt(_r27);
+  } catch {
+    return _FAIL;
+  }
   if (typeof _cd28 !== "bigint") return _FAIL;
   const _r29 = _o19.exchangeRate;
   if (typeof _r29 !== "string" || !_BidirectionalOrder_re1.test(_r29)) return _FAIL;
@@ -11113,6 +11132,6 @@ export function validateStringifyUniqueArray(v: unknown): _Result<string> {
   return { ok: false, issues };
 }
 
-__bind_BidirectionalOrder_Deps(_extractDeps(_src_BidirectionalOrderSchema));
-__bind_OptionalsAndDefaults_Deps(_extractDeps(_src_OptionalsAndDefaultsSchema));
-__bind_PipelineTransform_Deps(_extractDeps(_src_PipelineTransformSchema));
+__bind_BidirectionalOrder_Deps(_extractDeps(_src_BidirectionalOrder));
+__bind_OptionalsAndDefaults_Deps(_extractDeps(_src_OptionalsAndDefaults));
+__bind_PipelineTransform_Deps(_extractDeps(_src_PipelineTransform));

@@ -47,7 +47,7 @@ function selectNeededDecls(
     if (!call.moduleScope) continue;
     const expr =
       call.optsArgText !== undefined
-        ? `${call.schemaArgText} ${call.optsArgText}`
+        ? `${call.schemaArgText}\n${call.optsArgText}`
         : call.schemaArgText;
     for (const id of collectIdentifiers(expr)) {
       if (!visitedNames.has(id)) {
@@ -110,7 +110,7 @@ export async function evaluateCompileSlices(
     ...calls.map((c) =>
       !c.moduleScope
         ? '  {ok:false, error:"dynamic runtime scope"},'
-        : `  (() => { try { return { ok: true, value: (${c.schemaArgText}), opts: (${c.optsArgText ?? "undefined"}) }; } catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e) }; } })(),`,
+        : `  (() => { try { return { ok: true, value: (${c.schemaArgText}\n), opts: (${c.optsArgText ?? "undefined"}\n) }; } catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e) }; } })(),`,
     ),
     "];",
   ];

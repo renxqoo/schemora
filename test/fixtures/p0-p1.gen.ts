@@ -2,7 +2,7 @@
 export const mode = "aot";
 import type { InferIn, InferOut } from "schemora";
 import type * as _Schemas from "./p0-p1.schema.ts";
-import { DateRangeAnchoredSchema as _src_DateRangeAnchoredSchema } from "./p0-p1.schema.ts";
+import { DateRangeAnchoredSchema as _src_DateRangeAnchored } from "./p0-p1.schema.ts";
 import {
   ValidationError as _ValidationError,
   checkedJson as _checkedJson,
@@ -836,6 +836,10 @@ function _DateRangeAnchored_cold_4(
 ): boolean {
   if (!_DateRangeAnchored_cold_6(v, path, issues)) return false;
   const _cd25: unknown = new Date(v as string);
+  if (Number.isNaN((_cd25 as Date).getTime())) {
+    issues.push({ path: [...path], code: "invalid_string", expected: "iso-datetime" });
+    return false;
+  }
   if (!_DateRangeAnchored_cold_5(_cd25, path, issues)) return false;
   return true;
 }
@@ -1388,7 +1392,17 @@ function _EnvAndQuery_cold_8(v: unknown, path: (string | number)[], issues: _Iss
     });
     return false;
   }
-  const _cd35: unknown = _decodeCoerceBigInt(v);
+  let _cd35: unknown;
+  try {
+    _cd35 = _decodeCoerceBigInt(v);
+  } catch (e) {
+    issues.push({
+      path: [...path],
+      code: "custom",
+      message: e instanceof Error ? e.message : "codec coerceBigInt decode failed",
+    });
+    return false;
+  }
   if (!_EnvAndQuery_cold_9(_cd35, path, issues)) return false;
   return true;
 }
@@ -1610,7 +1624,12 @@ function _EnvAndQuery_dec_root(v: unknown): unknown {
   if (!(_pl11 ? "accountId" in _o9 : Object.hasOwn(_o9, "accountId"))) return _FAIL;
   const _r19 = _o9.accountId;
   if (!_isCoerceBigIntWire(_r19)) return _FAIL;
-  const _cd20: unknown = _decodeCoerceBigInt(_r19);
+  let _cd20: unknown;
+  try {
+    _cd20 = _decodeCoerceBigInt(_r19);
+  } catch {
+    return _FAIL;
+  }
   if (typeof _cd20 !== "bigint") return _FAIL;
   if (!(_pl11 ? "since" in _o9 : Object.hasOwn(_o9, "since"))) return _FAIL;
   const _r21 = _o9.since;
@@ -3715,4 +3734,4 @@ export function validateStringifyTemplateLiterals(v: unknown): _Result<string> {
   return { ok: false, issues };
 }
 
-__bind_DateRangeAnchored_Deps(_extractDeps(_src_DateRangeAnchoredSchema));
+__bind_DateRangeAnchored_Deps(_extractDeps(_src_DateRangeAnchored));

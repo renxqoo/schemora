@@ -26,7 +26,10 @@ function escapeJsonPointerSegment(seg: string): string {
 }
 
 function toJsonSafeDefault(value: unknown, seen = new WeakMap<object, unknown>()): unknown {
-  if (typeof value === "bigint") return Number(value);
+  if (typeof value === "bigint") {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : value.toString();
+  }
   if (value === null || typeof value !== "object") return value;
   if (seen.has(value)) return seen.get(value);
   if (Array.isArray(value)) {
@@ -75,7 +78,7 @@ function applyMeta(out: JsonSchemaObject, meta?: SchemaMeta): JsonSchemaObject {
   if (meta.title !== undefined) target.title = meta.title;
   if (meta.description !== undefined) target.description = meta.description;
   if (meta.examples !== undefined && meta.examples.length > 0) {
-    target.examples = [...meta.examples];
+    target.examples = meta.examples.map((ex) => toJsonSafeDefault(ex));
   }
   if (meta.deprecated === true) target.deprecated = true;
   return target;
@@ -120,15 +123,27 @@ function nodeToJsonSchemaCore(node: IRNode, state: ExportState): JsonSchemaObjec
     }
     case "number": {
       const out: JsonSchemaObject = { type: node.int || node.safeInt ? "integer" : "number" };
-      if (node.min !== undefined) out.minimum = node.min;
-      if (node.max !== undefined) out.maximum = node.max;
+      if (node.min !== undefined && Number.isFinite(node.min)) out.minimum = node.min;
+      if (node.max !== undefined && Number.isFinite(node.max)) out.maximum = node.max;
       if (node.safeInt) {
-        out.minimum = Math.max(node.min ?? -Infinity, Number.MIN_SAFE_INTEGER);
-        out.maximum = Math.min(node.max ?? Infinity, Number.MAX_SAFE_INTEGER);
+        const min = node.min !== undefined && Number.isFinite(node.min) ? node.min : -Infinity;
+        const max = node.max !== undefined && Number.isFinite(node.max) ? node.max : Infinity;
+        out.minimum = Math.max(min, Number.MIN_SAFE_INTEGER);
+        out.maximum = Math.min(max, Number.MAX_SAFE_INTEGER);
       }
-      if (node.exclusiveMin !== undefined) out.exclusiveMinimum = node.exclusiveMin;
-      if (node.exclusiveMax !== undefined) out.exclusiveMaximum = node.exclusiveMax;
-      if (node.multipleOf !== undefined) out.multipleOf = node.multipleOf;
+      if (node.exclusiveMin !== undefined && Number.isFinite(node.exclusiveMin)) {
+        out.exclusiveMinimum = node.exclusiveMin;
+      }
+      if (node.exclusiveMax !== undefined && Number.isFinite(node.exclusiveMax)) {
+        out.exclusiveMaximum = node.exclusiveMax;
+      }
+      if (
+        node.multipleOf !== undefined &&
+        Number.isFinite(node.multipleOf) &&
+        node.multipleOf > 0
+      ) {
+        out.multipleOf = node.multipleOf;
+      }
       return out;
     }
     case "boolean":
@@ -142,8 +157,14 @@ function nodeToJsonSchemaCore(node: IRNode, state: ExportState): JsonSchemaObjec
       return { not: {} };
     case "bigint": {
       const out: JsonSchemaObject = { type: "integer" };
-      if (node.min !== undefined) out.minimum = Number(node.min);
-      if (node.max !== undefined) out.maximum = Number(node.max);
+      if (node.min !== undefined) {
+        const n = Number(node.min);
+        if (Number.isFinite(n)) out.minimum = n;
+      }
+      if (node.max !== undefined) {
+        const n = Number(node.max);
+        if (Number.isFinite(n)) out.maximum = n;
+      }
       return out;
     }
     case "date":
@@ -151,9 +172,9 @@ function nodeToJsonSchemaCore(node: IRNode, state: ExportState): JsonSchemaObjec
     case "symbol":
       return {};
     case "literal":
-      return { const: typeof node.value === "bigint" ? Number(node.value) : node.value };
+      return { const: toJsonSafeDefault(node.value) };
     case "enum":
-      return { enum: [...node.values] };
+      return { enum: node.values.map((v) => toJsonSafeDefault(v)) };
     case "optional":
     case "catch":
     case "readonly":

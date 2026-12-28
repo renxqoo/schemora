@@ -597,15 +597,6 @@ function emitStringifyExpr(
         allowEscapeFree,
       );
     case "intersection": {
-      if (isEncodableNode(node, ctx.analyzed.lazyDefs)) {
-        const encFn = emitConvertSubFn(ctx, node, "encode");
-        const ev = ctx.v("_si");
-        out.push(`${ind}const ${ev} = ${encFn}(${expr}${ctx.subDepthArg(node, inLazy)});`);
-        out.push(
-          `${ind}if (${ev} === _FAIL) throw new TypeError("Invalid intersection encoding");`,
-        );
-        return `(JSON.stringify(${ev}) ?? "null")`;
-      }
       const leftFn = emitStringifySubFn(ctx, node.left, allowEscapeFree);
       const rightFn = emitStringifySubFn(ctx, node.right, allowEscapeFree);
       return `${ctx.useHelper("mergeJsonStrings")}(${leftFn}(${expr}${ctx.subDepthArg(node.left, inLazy)}), ${rightFn}(${expr}${ctx.subDepthArg(node.right, inLazy)}))`;

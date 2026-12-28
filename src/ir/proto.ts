@@ -31,6 +31,7 @@ const toLowerCaseFn = (v: unknown): string => requireString(v).toLowerCase();
 const toUpperCaseFn = (v: unknown): string => requireString(v).toUpperCase();
 
 const PROTO_SETS = new WeakMap<object, SchemaProtoSet>();
+const STRING_OUTPUT_CACHE = new WeakMap<IRNode, boolean>();
 
 /**
  * Returns true iff the schema's TS output type can satisfy `[Out] extends [string]`
@@ -38,38 +39,49 @@ const PROTO_SETS = new WeakMap<object, SchemaProtoSet>();
  * `never`, `custom<string>`, `recursive<string>`, or unions/conditionals containing them).
  */
 function isStringOutputNode(node: IRNode): boolean {
+  const cached = STRING_OUTPUT_CACHE.get(node);
+  if (cached !== undefined) return cached;
+  let result: boolean;
   switch (node.kind) {
     case "string":
     case "never":
     case "custom":
     case "lazy":
-      return true;
+      result = true;
+      break;
     case "literal":
-      return typeof node.value === "string";
+      result = typeof node.value === "string";
+      break;
     case "enum":
-      return node.values.length > 0 && node.values.every((v) => typeof v === "string");
+      result = node.values.length > 0 && node.values.every((v) => typeof v === "string");
+      break;
     case "optional":
     case "default":
     case "catch":
     case "readonly":
     case "refine":
-      return isStringOutputNode(node.inner);
+      result = isStringOutputNode(node.inner);
+      break;
     case "transform":
-      return isStringOutputNode(node.output);
+      result = isStringOutputNode(node.output);
+      break;
     case "codec":
-      return isStringOutputNode(node.domain);
+      result = isStringOutputNode(node.domain);
+      break;
     case "union":
     case "xor":
-      return node.options.length > 0 && node.options.every(isStringOutputNode);
+      result = node.options.length > 0 && node.options.every(isStringOutputNode);
+      break;
     case "conditional":
-      return (
+      result =
         node.thenBranch !== undefined &&
         node.elseBranch !== undefined &&
         isStringOutputNode(node.thenBranch) &&
-        isStringOutputNode(node.elseBranch)
-      );
+        isStringOutputNode(node.elseBranch);
+      break;
     case "intersection":
-      return isStringOutputNode(node.left) || isStringOutputNode(node.right);
+      result = isStringOutputNode(node.left) || isStringOutputNode(node.right);
+      break;
     case "number":
     case "boolean":
     case "bigint":
@@ -89,13 +101,17 @@ function isStringOutputNode(node: IRNode): boolean {
     case "map":
     case "set":
     case "instanceof":
-      return false;
+      result = false;
+      break;
     default: {
       const _: never = node;
       void _;
-      return false;
+      result = false;
+      break;
     }
   }
+  STRING_OUTPUT_CACHE.set(node, result);
+  return result;
 }
 
 function protoForNode(node: IRNode, protos: SchemaProtoSet): object {

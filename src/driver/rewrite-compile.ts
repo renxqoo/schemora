@@ -650,7 +650,7 @@ export function buildCompileReplacements(
       const rewrittenArg = rewriteSchemaRootInExpr(call.schemaArgText, bindings, `${prefix}_s`);
       if (rewrittenArg.rewritten) needsPureSchemaImport = true;
       param = isTs ? "deps: readonly unknown[]" : "deps";
-      args = `${prefix}_extractDeps(${rewrittenArg.code})`;
+      args = `${prefix}_extractDeps(${rewrittenArg.code}${rewrittenArg.code.includes("//") ? "\n" : ""})`;
       locals.push(`${frag.fnNames.bindDeps}(deps);`);
     }
 

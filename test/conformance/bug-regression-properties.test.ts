@@ -3,7 +3,9 @@ import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { asyncSchema } from "../../src/async/index.ts";
 import { auditSchema } from "../../src/audit/index.ts";
+import { irToTsType } from "../../src/compiler/codegen/ir-types.ts";
 import {
   analyzeSchema,
   emitSchemaModule,
@@ -13,8 +15,14 @@ import {
 import { extractPatternBindingNames, extractTopLevelDecls } from "../../src/driver/decl-scan.ts";
 import { sanitizeExecArgv } from "../../src/driver/job.ts";
 import { generateSourceMap } from "../../src/driver/sourcemap.ts";
+import {
+  detectCompileBindings,
+  findCompileCalls,
+  moduleFacts,
+} from "../../src/driver/source-scan.ts";
 import { transformInFileCompile } from "../../src/driver/transform-source.ts";
 import {
+  loadTsConfigPathsSync,
   resolveEsmPackageFallbackSync,
   stripJsonComments,
 } from "../../src/driver/tsconfig-paths.ts";
@@ -25,6 +33,7 @@ import {
   s,
   toJsonSchema,
   treeifyIssues,
+  UnsupportedJsonSchemaError,
   type AnySchema,
   type Issue,
   type IssueTree,
@@ -32,8 +41,11 @@ import {
   type Schema,
 } from "../../src/index.ts";
 import type { TemplatePattern } from "../../src/ir/ast.ts";
+import { source as templatePartSource } from "../../src/ir/template-build.ts";
 import { matchTemplate } from "../../src/ir/template-match.ts";
+import { compileFastDecode } from "../../src/ref/fast-plan/convert.ts";
 import { refDecode, refIs, refStringify, refValidateStringify } from "../../src/ref/index.ts";
+import { deepEqual } from "../../src/runtime/equality.ts";
 import { compileAndLoadAot, createRng, pick } from "./property-support.ts";
 
 // Real Base64-VLQ decoder (independent oracle for SourceMap v3 verification)
@@ -1240,5 +1252,688 @@ export function dyn(n: number) { return s.compile(s.number({ min: n })); }
       ok: true,
       value: { a: "now-str", b: "ok", d: "z", e: 5, extra: 9 },
     });
+  });
+});
+
+// ============================================================================
+// Boundary-Value Audit Fixes — Generalized Ref === AOT Regression Properties
+// ============================================================================
+describe("Boundary-Value Audit Fixes — Generalized Ref === AOT Regression Properties", () => {
+  test("Boundary #1: fromJsonSchema $ref into default/examples indexes unevaluated*, nested $ref, recursion, and 2019-09 dialect", async () => {
+    const ClosedFromDefault = fromJsonSchema({
+      default: {
+        type: "object",
+        properties: { a: { type: "number" } },
+        unevaluatedProperties: false,
+      },
+      $ref: "#/default",
+    });
+    const SharedDefWithUneval = fromJsonSchema({
+      $defs: { p: { type: "object", properties: { a: { type: "number" } } } },
+      default: {
+        allOf: [{ $ref: "#/$defs/p" }],
+        unevaluatedProperties: false,
+      },
+      allOf: [{ $ref: "#/$defs/p" }, { $ref: "#/default" }],
+    });
+    const NestedRefFromExamples = fromJsonSchema({
+      $defs: { num: { type: "number" } },
+      examples: [{ $ref: "#/$defs/num" }],
+      $ref: "#/examples/0",
+    });
+    const RecursiveInDefault = fromJsonSchema({
+      default: {
+        type: "object",
+        properties: { next: { $ref: "#/default" } },
+        unevaluatedProperties: false,
+      },
+      $ref: "#/default",
+    });
+    const Draft2019InDefault = fromJsonSchema({
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      default: {
+        type: "array",
+        contains: { type: "number" },
+        unevaluatedItems: false,
+      },
+      $ref: "#/default",
+    });
+
+    // Cross-resource $ref into default referencing an embedded $id registered later in allOf
+    const ForwardCrossResourceUneval = fromJsonSchema({
+      $defs: { a: { properties: { foo: { type: "string" } } } },
+      allOf: [
+        { $ref: "#/$defs/a" },
+        { $ref: "https://example.com/sub#/default/x" },
+        { $ref: "#/default/embedded" },
+      ],
+      default: {
+        embedded: {
+          $id: "https://example.com/sub",
+          default: {
+            x: { $ref: "schemora://local/root#/$defs/a", unevaluatedProperties: false },
+          },
+        },
+      },
+    });
+
+    // Forward cross-resource $dynamicRef inside embedded $id default must keep root $dynamicAnchor live
+    const ForwardCrossResourceDynamic = fromJsonSchema({
+      $defs: { rootT: { $dynamicAnchor: "t", type: "string" } },
+      allOf: [{ $ref: "https://example.com/sub-dyn#/default/x" }, { $ref: "#/default/embedded" }],
+      default: {
+        embedded: {
+          $id: "https://example.com/sub-dyn",
+          default: {
+            x: { $dynamicRef: "#t", $defs: { t: { $dynamicAnchor: "t", type: "number" } } },
+          },
+        },
+      },
+    });
+
+    const schemas = {
+      ClosedFromDefault,
+      SharedDefWithUneval,
+      NestedRefFromExamples,
+      RecursiveInDefault,
+      Draft2019InDefault,
+      ForwardCrossResourceUneval,
+      ForwardCrossResourceDynamic,
+    };
+    const { mod, cleanup } = await compileAndLoadAot(schemas);
+    try {
+      const cases: readonly [keyof typeof schemas, unknown, boolean][] = [
+        ["ClosedFromDefault", { a: 1 }, true],
+        ["ClosedFromDefault", { a: 1, extra: "nope" }, false],
+        ["SharedDefWithUneval", { a: 1 }, true],
+        ["SharedDefWithUneval", { a: 1, extra: 2 }, false],
+        ["NestedRefFromExamples", 42, true],
+        ["NestedRefFromExamples", "42", false],
+        ["RecursiveInDefault", {}, true],
+        ["RecursiveInDefault", { next: {} }, true],
+        ["RecursiveInDefault", { next: { extra: 1 } }, false],
+        // Draft 2019-09: `contains` does NOT evaluate items, so [1] fails `unevaluatedItems: false`
+        ["Draft2019InDefault", [1], false],
+        ["ForwardCrossResourceUneval", { foo: "ok" }, true],
+        ["ForwardCrossResourceUneval", { foo: "ok", extra: 1 }, false],
+        ["ForwardCrossResourceDynamic", "hi", true],
+        ["ForwardCrossResourceDynamic", 123, false],
+      ];
+      for (const [name, input, expected] of cases) {
+        expect(refIs(schemas[name], input), `Ref ${name}`).toBe(expected);
+        expect((mod[`is${name}`] as (v: unknown) => boolean)(input), `AOT ${name}`).toBe(expected);
+      }
+    } finally {
+      await cleanup();
+    }
+  });
+
+  test("Boundary #2: encodable intersections never run toJSON() hooks, reject bare Uint8Array/Blob, preserve symbols & stringifyWireDirect across Ref === AOT", async () => {
+    const customDirect = s.codec({
+      name: "customDirect",
+      wire: s.string(),
+      domain: s.number(),
+      decode: (w) => Number(w),
+      encode: (d) => String(d),
+      stringifyWireDirect: (d) => JSON.stringify(`DIRECT_${d}`),
+    });
+
+    const ToJsonField = s.intersection(s.object({ a: s.int() }), s.object({ toJSON: s.unknown() }));
+    const PassthroughBoth = s.intersection(
+      s.object({ a: s.int() }).passthrough(),
+      s.object({ b: s.string() }).passthrough(),
+    );
+    const BareBinary = s.intersection(
+      s.object({ data: s.uint8Array() }),
+      s.object({ id: s.int() }),
+    );
+    const BareBlob = s.intersection(s.object({ f: s.blob() }), s.object({ id: s.int() }));
+    const SymInter = s.intersection(s.object({ sym: s.symbol() }), s.object({ id: s.int() }));
+    const DirectCodecInter = s.intersection(
+      s.object({ n: customDirect }),
+      s.object({ id: s.int() }),
+    );
+    const schemas = {
+      ToJsonField,
+      PassthroughBoth,
+      BareBinary,
+      BareBlob,
+      SymInter,
+      DirectCodecInter,
+    };
+
+    for (const targetEngine of ["bun", "v8"] as const) {
+      const { mod, cleanup } = await compileAndLoadAot(schemas, { targetEngine });
+      try {
+        const payload1 = { a: 1, toJSON: () => ({ hijacked: true }) };
+        expect(refValidateStringify(ToJsonField, payload1)).toEqual({
+          ok: true,
+          value: '{"a":1,"toJSON":null}',
+        });
+        expect(
+          (mod.validateStringifyToJsonField as (v: unknown) => Result<string>)(payload1),
+        ).toEqual(refValidateStringify(ToJsonField, payload1));
+
+        const payload2 = { a: 1, b: "ok", toJSON: () => "hijacked" };
+        expect(refValidateStringify(PassthroughBoth, payload2)).toEqual({
+          ok: true,
+          value: '{"a":1,"b":"ok","toJSON":null}',
+        });
+        expect(
+          (mod.validateStringifyPassthroughBoth as (v: unknown) => Result<string>)(payload2),
+        ).toEqual(refValidateStringify(PassthroughBoth, payload2));
+
+        const binInput = { data: new Uint8Array([1, 2]), id: 7 };
+        const rBin = refValidateStringify(BareBinary, binInput);
+        expect(rBin.ok).toBe(false);
+        if (!rBin.ok) expect(rBin.issues[0]?.code).toBe("not_encodable");
+        expect(
+          (mod.validateStringifyBareBinary as (v: unknown) => Result<string>)(binInput),
+        ).toEqual(rBin);
+
+        const blobInput = { f: new Blob(["secret"]), id: 7 };
+        const rBlob = refValidateStringify(BareBlob, blobInput);
+        expect(rBlob.ok).toBe(false);
+        if (!rBlob.ok) expect(rBlob.issues[0]?.code).toBe("not_encodable");
+        expect(
+          (mod.validateStringifyBareBlob as (v: unknown) => Result<string>)(blobInput),
+        ).toEqual(rBlob);
+
+        const symInput = { sym: Symbol("x"), id: 1 };
+        expect(refValidateStringify(SymInter, symInput)).toEqual({
+          ok: true,
+          value: '{"sym":null,"id":1}',
+        });
+        expect((mod.validateStringifySymInter as (v: unknown) => Result<string>)(symInput)).toEqual(
+          refValidateStringify(SymInter, symInput),
+        );
+
+        const dirInput = { n: 42, id: 1 };
+        expect(refValidateStringify(DirectCodecInter, dirInput)).toEqual({
+          ok: true,
+          value: '{"n":"DIRECT_42","id":1}',
+        });
+        expect(
+          (mod.validateStringifyDirectCodecInter as (v: unknown) => Result<string>)(dirInput),
+        ).toEqual(refValidateStringify(DirectCodecInter, dirInput));
+      } finally {
+        await cleanup();
+      }
+    }
+  });
+
+  test("Boundary #3: emitSchemasModule safely handles ES2022 string export names & prevents comment newline injection", () => {
+    const code1 = emitSchemasModule(
+      { "user-v1": s.string().refine((x) => x.length > 0) },
+      { schemaModuleImport: "./s.ts", ts: true },
+    );
+    expect(code1).toContain('(typeof _Schemas)["user-v1"]');
+    expect(code1).toContain('import { "user-v1" as _src_user_v1 } from "./s.ts";');
+    expect(code1).toContain("_extractDeps(_src_user_v1)");
+    expect(code1).not.toContain("_Schemas.user-v1");
+
+    const hostile = 'a\nconsole.log("INJECTED")//\u2028alert(1)';
+    const code2 = emitSchemasModule(
+      { [hostile]: s.string() },
+      { schemaModuleImport: "./s.ts", ts: false },
+    );
+    // Hostile newline / U+2028 must never escape the comment onto a standalone executable line
+    expect(
+      code2
+        .split(/\r?\n|\u2028|\u2029/)
+        .some((line) => line.trimStart().startsWith("console.log(")),
+    ).toBe(false);
+    expect(
+      code2.split(/\r?\n|\u2028|\u2029/).some((line) => line.trimStart().startsWith("alert(")),
+    ).toBe(false);
+  });
+
+  test("Boundary #4: s.templateLiteral handles fractional/negative/Infinity/inverted bounds & arbitrary-length bigint strings without BigInt overflow", () => {
+    expect(s.templateLiteral([s.string({ min: 1.5 }), "x", "y"]).is("axy")).toBe(false);
+    expect(s.templateLiteral([s.string({ min: 1.5 }), "x", "y"]).is("abxy")).toBe(true);
+    expect(s.templateLiteral([s.string({ min: 0.5 }), "x", "y"]).is("xy")).toBe(false);
+    expect(s.templateLiteral([s.string({ min: 0.5 }), "x", "y"]).is("axy")).toBe(true);
+    expect(
+      s
+        .templateLiteral([s.union([s.literal(""), s.literal("a")]), s.string({ max: 2.5 }), "x"])
+        .is("abcx"),
+    ).toBe(true);
+    expect(s.templateLiteral([s.string({ min: 5, max: 2 }), "x"]).is("abx")).toBe(false);
+    expect(s.templateLiteral([s.string({ min: Infinity }), "x"]).is("abx")).toBe(false);
+    expect(s.templateLiteral([s.string({ max: -1 }), "x"]).is("x")).toBe(false);
+    expect(templatePartSource({ min: 0, max: Number.NaN })).toBe("(?!)");
+    expect(templatePartSource({ min: Number.NaN, max: 5 })).toBe("(?!)");
+
+    // Exported JSON Schema regexes must compile cleanly under Unicode `/u` mode
+    for (const tmpl of [
+      s.templateLiteral([s.string({ min: -1 }), "x"]),
+      s.templateLiteral([s.string({ min: 1.5, max: 2.5 }), "x"]),
+      s.templateLiteral([s.string({ max: Infinity }), "x"]),
+      s.templateLiteral([s.string({ min: 5, max: 2 }), "x"]),
+      s.templateLiteral([s.string({ min: Infinity }), "x"]),
+    ]) {
+      expect(() => fromJsonSchema(toJsonSchema(tmpl))).not.toThrow();
+    }
+
+    // Exact decimal-to-BigInt comparison works without ever calling BigInt(value)
+    const hugePos = "9".repeat(500_000);
+    const hugeNeg = "-" + hugePos;
+    expect(s.templateLiteral(["id_", s.bigint({ max: 10n })]).is(`id_${hugePos}`)).toBe(false);
+    expect(s.templateLiteral(["id_", s.bigint({ min: 0n })]).is(`id_${hugePos}`)).toBe(true);
+    expect(s.templateLiteral(["id_", s.bigint({ min: 0n })]).is(`id_${hugeNeg}`)).toBe(false);
+    expect(s.templateLiteral(["id_", s.bigint({ min: -5n, max: 5n })]).is("id_-000")).toBe(true);
+    expect(s.templateLiteral(["id_", s.bigint({ min: -5n, max: 5n })]).is("id_-006")).toBe(false);
+    expect(s.templateLiteral(["id_", s.bigint({ min: -5n, max: 5n })]).is("id_-005")).toBe(true);
+  });
+
+  test("Boundary #5: deepEqual preserves symmetry with non-enumerable own keys and distinguishes URL/Error/TypedArray/ArrayBuffer/opaque built-ins", async () => {
+    const a = { x: 1 };
+    const b = Object.defineProperty({ y: 2 }, "x", { value: 1, enumerable: false });
+    expect(deepEqual(a, b)).toBe(false);
+    expect(deepEqual(b, a)).toBe(false);
+
+    const Arr = s.array(s.object({}).passthrough(), { unique: true });
+    const UrlArr = s.array(s.instanceOf(URL), { unique: true });
+    const UnkArr = s.array(s.unknown(), { unique: true });
+    const { mod, cleanup } = await compileAndLoadAot({ Arr, UrlArr, UnkArr });
+    try {
+      expect(Arr.is([a, b])).toBe(true);
+      expect(Arr.is([b, a])).toBe(true);
+      expect(Arr.decode([a, b]).ok).toBe(true);
+      expect((mod.isArr as (v: unknown) => boolean)([a, b])).toBe(true);
+      expect((mod.isArr as (v: unknown) => boolean)([b, a])).toBe(true);
+
+      const distinctUrls = [new URL("https://a.example"), new URL("https://b.example")];
+      const sameUrls = [new URL("https://a.example"), new URL("https://a.example")];
+      expect(UrlArr.is(distinctUrls)).toBe(true);
+      expect(UrlArr.is(sameUrls)).toBe(false);
+      expect((mod.isUrlArr as (v: unknown) => boolean)(distinctUrls)).toBe(true);
+      expect((mod.isUrlArr as (v: unknown) => boolean)(sameUrls)).toBe(false);
+
+      expect(UnkArr.is([{}, new Error("boom")])).toBe(true);
+      expect(UnkArr.is([new Error("a"), new Error("b")])).toBe(true);
+      expect(UnkArr.is([new Error("a"), new Error("a")])).toBe(false);
+      expect(UnkArr.is([new Int32Array([1]), { "0": 1 }])).toBe(true);
+      expect(UnkArr.is([new Int32Array([1]), new Uint32Array([1])])).toBe(true);
+      expect(UnkArr.is([new Int32Array([1]), new Int32Array([1])])).toBe(false);
+      expect(UnkArr.is([new ArrayBuffer(4), {}])).toBe(true);
+      expect(UnkArr.is([new WeakMap(), new WeakMap()])).toBe(true);
+      expect(deepEqual(new Float32Array([NaN]), new Float32Array([NaN]))).toBe(true);
+      expect(deepEqual({ a: 1 }, Object.assign(Object.create(null), { a: 1 }))).toBe(true);
+      expect(
+        deepEqual(
+          new AggregateError([new Error("a")], "m"),
+          new AggregateError([new Error("b")], "m"),
+        ),
+      ).toBe(false);
+      expect(
+        deepEqual(
+          new AggregateError([new Error("a")], "m"),
+          new AggregateError([new Error("a")], "m"),
+        ),
+      ).toBe(true);
+      expect(deepEqual(new SharedArrayBuffer(4), new SharedArrayBuffer(8))).toBe(false);
+      expect(deepEqual(new SharedArrayBuffer(4), new SharedArrayBuffer(4))).toBe(true);
+      expect(deepEqual(new URLSearchParams("a=1"), new URLSearchParams("b=2"))).toBe(false);
+      expect(deepEqual(new URLSearchParams("a=1"), new URLSearchParams("a=1"))).toBe(true);
+      expect(deepEqual(new Number(1), new Number(2))).toBe(false);
+      expect(deepEqual(new Number(NaN), new Number(NaN))).toBe(true);
+      expect(deepEqual(new Boolean(true), new Boolean(false))).toBe(false);
+      expect(deepEqual(Object(1n), Object(2n))).toBe(false);
+      expect(deepEqual(Object(Symbol("a")), Object(Symbol("b")))).toBe(false);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  test("Boundary #6: AOT hot/cold codegen and fast-plan wrap BigInt decoding in try/catch", () => {
+    const bigSchema = s.codec.bigintString();
+    const coerceSchema = s.coerce.bigint();
+    const bigMod = emitSchemaModule(bigSchema, { name: "BigStr" });
+    const coerceMod = emitSchemaModule(coerceSchema, { name: "CoerceBig" });
+
+    // Both hot decode and cold diagnostic paths must guard BigInt decode against overflow throws
+    const bigDecIdx = bigMod.code.indexOf("function _BigStr_dec_root");
+    const bigColdIdx = bigMod.code.indexOf("function _BigStr_cold_root");
+    expect(bigDecIdx).toBeGreaterThanOrEqual(0);
+    expect(bigColdIdx).toBeGreaterThan(bigDecIdx);
+    expect(bigMod.code.slice(bigDecIdx, bigColdIdx)).toContain("try {");
+    expect(bigMod.code.slice(bigColdIdx)).toContain("try {");
+
+    const coerceDecIdx = coerceMod.code.indexOf("function _CoerceBig_dec_root");
+    const coerceColdIdx = coerceMod.code.indexOf("function _CoerceBig_cold_root");
+    expect(coerceDecIdx).toBeGreaterThanOrEqual(0);
+    expect(coerceColdIdx).toBeGreaterThan(coerceDecIdx);
+    expect(coerceMod.code.slice(coerceDecIdx, coerceColdIdx)).toContain("try {");
+    expect(coerceMod.code.slice(coerceColdIdx)).toContain("try {");
+
+    // Fast-plan compiled decoder for bigintString handles normal and invalid inputs cleanly
+    const fastBig = compileFastDecode(bigSchema.__ir);
+    expect(fastBig).not.toBeNull();
+    expect(fastBig?.("42")).toBe(42n);
+    expect(typeof fastBig?.("not-a-bigint")).toBe("symbol");
+  });
+
+  test("Boundary #7: driver lexer handles // comments & statement-header parens before regexes, and in-file AOT handles trailing // comments", async () => {
+    const cases = [
+      {
+        name: "trailing // comment in compile arg",
+        src: `import { s } from "./src/index.ts";
+export const U = s.compile(
+  s.object({ name: s.string().refine((v) => v.length > 0) }) // user schema
+);`,
+      },
+      {
+        name: "trailing // comment in options arg",
+        src: `import { s } from "./src/index.ts";
+export const U = s.compile(
+  s.object({ name: s.string() }),
+  { methods: ["is", "decode"] } // slim methods
+);`,
+      },
+      {
+        name: "// comment before regex with quote",
+        src: `import { s } from "./src/index.ts";
+const q =
+  // match quote
+  /"/;
+export const U = s.compile(s.object({ name: s.string() }));`,
+      },
+      {
+        name: "// comment before regex with brace",
+        src: `import { s } from "./src/index.ts";
+const q =
+  // match open brace
+  /{/;
+export const U = s.compile(s.object({ name: s.string() }));`,
+      },
+      {
+        name: "// comment ending with */ before regex",
+        src: `import { s } from "./src/index.ts";
+const a = 1; // comment */
+const q = /"/;
+export const U = s.compile(s.object({ name: s.string() }));`,
+      },
+      {
+        name: "if (...) followed by regex with quote",
+        src: `import { s } from "./src/index.ts";
+function f(x: string) { if (x) /"/.test(x); }
+export const U = s.compile(s.object({ name: s.string() }));`,
+      },
+      {
+        name: "trailing // comment in schema arg followed by options identifier",
+        src: `import { s } from "./src/index.ts";
+const OPTS = { methods: ["is"] as const };
+export const U = s.compile(
+  s.object({ a: s.int() }) // schema comment
+  , OPTS
+);`,
+      },
+      {
+        name: "member-access keyword division cfg.in / 2 and cfg.of / 2",
+        src: `import { s } from "./src/index.ts";
+const cfg = { in: 10, of: 4 };
+export const U = s.compile(s.number().refine((x) => x > (cfg.in / 2) + cfg.of / 2));`,
+      },
+      {
+        name: "string containing /* before // note */ and regex",
+        src: `import { s } from "./src/index.ts";
+const marker = "/*";
+const x = 1 + // note */
+/"/.source.length;
+export const U = s.compile(s.object({ a: s.int() }));`,
+      },
+      {
+        name: "regex containing single quote before // comment and regex",
+        src: `import { s } from "./src/index.ts";
+const a = /'/.test("x") ? // comment
+/"/ : /y/;
+export const U = s.compile(s.object({ a: s.int() }));`,
+      },
+      {
+        name: "postfix ++ division does not start regex",
+        src: `import { s } from "./src/index.ts";
+let a = 10, b = 2;
+const r = a++ / b;
+const msg = "hello";
+export const U = s.compile(s.object({ name: s.string() }));`,
+      },
+    ] as const;
+
+    for (const c of cases) {
+      const res = await transformInFileCompile(c.src, path.resolve("__boundary_virt.ts"), {
+        coreImport: "./src/index.ts",
+        strictAot: true,
+      });
+      expect(res, c.name).not.toBeNull();
+      expect(res?.compiledCount, c.name).toBe(1);
+    }
+
+    // Division after grouping paren must NOT be treated as regex
+    const divSrc = `import { s } from "schemora";
+const v = (1 + 2) / 3; const w = (4 + 5) / 6;
+export const U = s.compile(s.object({ a: s.int() }));`;
+    const facts = moduleFacts(divSrc);
+    const bindings = detectCompileBindings(facts.imports, process.cwd());
+    expect(findCompileCalls(divSrc, bindings).length).toBe(1);
+
+    // decl-scan preserves newline before semicolon when trailing // comment is present
+    const declSrc = `const A = s.string() // note\nconst B = A\n`;
+    const df = moduleFacts(declSrc);
+    const { decls } = extractTopLevelDecls(declSrc, df.imports, df.writes, []);
+    expect(decls.get("A")?.code).toBe("const A = s.string() // note\n;");
+  });
+
+  test("Boundary #8: I40 shared depth-27 binary DAG stays linear in auditSchema(llm+strict) and bounded in irToTsType", () => {
+    let graph: AnySchema = s.int().describe("leaf");
+    for (let i = 0; i < 27; i++) {
+      graph = s.object({ left: graph, right: graph }, { extraKeys: "reject" }).describe("node");
+    }
+    const t0 = performance.now();
+    const report = auditSchema(graph, { llm: true, requireExplicitExtraKeys: true });
+    const t1 = performance.now();
+    expect(report.ok).toBe(true);
+    expect(report.findings.length).toBe(0);
+    expect(t1 - t0).toBeLessThan(500);
+
+    // Dirty shared child still produces per-path findings
+    const dirtyLeaf = s.object({ v: s.int() }); // implicit strip + missing description
+    const dirtyRoot = s
+      .object({ left: dirtyLeaf, right: dirtyLeaf }, { extraKeys: "reject" })
+      .describe("root");
+    const dirtyReport = auditSchema(dirtyRoot, { llm: true, requireExplicitExtraKeys: true });
+    const stripPaths = dirtyReport.findings
+      .filter((f) => f.code === "implicit_strip")
+      .map((f) => f.path);
+    expect(stripPaths).toEqual(["left", "right"]);
+
+    // irToTsType stays bounded instead of OOMing on a depth-27 binary DAG
+    const t2 = performance.now();
+    const tsOut = irToTsType(graph.__ir, "out");
+    const t3 = performance.now();
+    expect(tsOut).toBe("unknown");
+    expect(t3 - t2).toBeLessThan(200);
+
+    // Clean DAG wrapped inside s.recursive(...) also stays linear in auditSchema
+    const recGraph = s.recursive(() => graph);
+    const t4 = performance.now();
+    const recReport = auditSchema(recGraph, { llm: true, requireExplicitExtraKeys: true });
+    const t5 = performance.now();
+    expect(recReport.ok).toBe(true);
+    expect(recReport.findings.length).toBe(0);
+    expect(t5 - t4).toBeLessThan(500);
+
+    // Deeply shared record-key union DAG inside s.recursive(...) stays linear in irToTsType
+    let keyDag: Schema<"a"> = s.literal("a");
+    for (let i = 0; i < 27; i++) {
+      keyDag = s.union([keyDag, keyDag]);
+    }
+    const recKeyGraph = s.recursive(() => s.record(keyDag, s.string()));
+    const t6 = performance.now();
+    const recTsOut = irToTsType(recKeyGraph.__ir, "out");
+    const t7 = performance.now();
+    expect(recTsOut).toBe("unknown");
+    expect(t7 - t6).toBeLessThan(200);
+  });
+
+  test("Boundary #9: validateNumberBounds rejects ±Infinity and out-of-range safeInt; toJsonSchema serializes bigint examples & finite bounds cleanly", () => {
+    const unsatisfiable = [
+      s.number({ min: Infinity }),
+      s.number({ max: -Infinity }),
+      s.number({ exclusiveMin: Infinity, finite: false }),
+      s.number({ exclusiveMax: -Infinity, finite: false }),
+      s.int({ min: Infinity, max: Infinity }),
+      s.int({ min: Infinity, max: Infinity, finite: false }),
+      s.safeInt({ min: 1e20 }),
+      s.safeInt({ max: -1e20 }),
+      s.safeInt({ exclusiveMin: Number.MAX_SAFE_INTEGER }),
+      s.safeInt({ exclusiveMax: Number.MIN_SAFE_INTEGER }),
+      s.int({ exclusiveMin: 9007199254740992, exclusiveMax: 9007199254740994 }),
+      s.int({ exclusiveMin: Number.MAX_VALUE }),
+      s.int({ exclusiveMax: -Number.MAX_VALUE }),
+      s.number({ exclusiveMin: Number.MAX_VALUE }),
+      s.number({ exclusiveMax: -Number.MAX_VALUE }),
+      s.number({ exclusiveMin: 0, exclusiveMax: Number.MIN_VALUE }),
+      s.number({ exclusiveMin: Number.MAX_VALUE, exclusiveMax: Infinity, finite: false }),
+    ];
+    for (const schema of unsatisfiable) {
+      expect(() => analyzeSchema(schema)).toThrow(SchemaCompileError);
+    }
+    // Non-finite number allowing Infinity stays satisfiable
+    expect(() =>
+      analyzeSchema(s.number({ min: Infinity, max: Infinity, finite: false })),
+    ).not.toThrow();
+    expect(() =>
+      analyzeSchema(s.number({ exclusiveMin: Number.MAX_VALUE, finite: false })),
+    ).not.toThrow();
+
+    // JSON Schema export never produces unserializable BigInt or Infinity -> null
+    const bigMeta = s
+      .bigint({ min: 10n ** 400n })
+      .default(10n ** 400n)
+      .meta({ examples: [1n, 10n ** 400n] });
+    const js = toJsonSchema(bigMeta);
+    expect(() => JSON.stringify(js)).not.toThrow();
+    expect(js.minimum).toBeUndefined();
+    expect(js.examples).toEqual([1, (10n ** 400n).toString()]);
+    expect(toJsonSchema(s.literal(10n ** 400n)).const).toBe((10n ** 400n).toString());
+    expect(toJsonSchema(s.number({ multipleOf: 0 })).multipleOf).toBeUndefined();
+  });
+
+  test("Boundary #10: fromJsonSchema rejects invalid-typed core keywords instead of silently widening", () => {
+    for (const invalid of [
+      { type: 123 },
+      { type: [] },
+      { type: [123] },
+      { properties: "abc" },
+      { patternProperties: [] },
+      { required: "a" },
+      { required: [1] },
+      { additionalProperties: 42 },
+      { minLength: "2" },
+      { minimum: "5" },
+      { uniqueItems: "yes" },
+      { type: "array", prefixItems: "not-an-array" },
+    ]) {
+      expect(() => fromJsonSchema(invalid)).toThrow(UnsupportedJsonSchemaError);
+    }
+    expect(() =>
+      fromJsonSchema({ type: "string", minLength: Number.NaN }, { unicodeCodePointLength: true }),
+    ).toThrow(RangeError);
+  });
+
+  test("Boundary #11: tsconfig-paths expandConfigDir preserves $$ and $& in project directory paths", async () => {
+    const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "schemora-a$$b-$&-"));
+    try {
+      await fsp.writeFile(
+        path.join(dir, "tsconfig.json"),
+        JSON.stringify({
+          compilerOptions: {
+            baseUrl: "${configDir}/src",
+            paths: { "@app/*": ["${configDir}/src/*"] },
+          },
+        }),
+      );
+      const loaded = loadTsConfigPathsSync(dir);
+      expect(loaded?.baseUrl).toBe(path.join(dir, "src"));
+      expect(loaded?.paths[0]?.targets).toEqual([`${dir}/src/*`]);
+    } finally {
+      await fsp.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("Boundary #12: s.codec.isoDateTime() reports invalid_string on RFC 3339 leap second :60 across Ref === AOT while s.isoDateTime() accepts it", async () => {
+    const leap = "2024-06-30T23:59:60Z";
+    expect(s.isoDateTime().is(leap)).toBe(true);
+
+    const Iso = s.codec.isoDateTime();
+    const IsoCustomMsg = s.codec.isoDateTime({ message: "bad timestamp" });
+    const { mod, cleanup } = await compileAndLoadAot({ Iso, IsoCustomMsg });
+    try {
+      const r1 = Iso.decode(leap);
+      expect(r1).toEqual({
+        ok: false,
+        issues: [{ path: [], code: "invalid_string", expected: "iso-datetime" }],
+      });
+      expect((mod.decodeIso as (v: unknown) => Result<Date>)(leap)).toEqual(r1);
+
+      const r2 = IsoCustomMsg.decode(leap);
+      expect(r2).toEqual({
+        ok: false,
+        issues: [
+          { path: [], code: "invalid_string", expected: "iso-datetime", message: "bad timestamp" },
+        ],
+      });
+      expect((mod.decodeIsoCustomMsg as (v: unknown) => Result<Date>)(leap)).toEqual(r2);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  test("Boundary #13: asyncSchema(source).decode returns a rejected Promise on synchronous source.decode throws", async () => {
+    const throwingSource = {
+      decode(): Result<string> {
+        throw new Error("sync boom");
+      },
+      "~standard": {
+        version: 1 as const,
+        vendor: "schemora" as const,
+        validate() {
+          throw new Error("sync boom");
+        },
+      },
+    };
+    const wrapped = asyncSchema(throwingSource);
+    const p1 = wrapped.decode("x");
+    expect(p1).toBeInstanceOf(Promise);
+    await expect(p1).rejects.toThrow("sync boom");
+
+    const p2 = wrapped.refine(() => true).decode("x");
+    expect(p2).toBeInstanceOf(Promise);
+    await expect(p2).rejects.toThrow("sync boom");
+
+    // Non-Error synchronous throws must preserve the exact thrown rejection reason
+    const sentinel = { tag: "ABORT" };
+    const throwingNonError = {
+      decode(): Result<string> {
+        throw sentinel as unknown as Error;
+      },
+      "~standard": {
+        version: 1 as const,
+        vendor: "schemora" as const,
+        validate() {
+          throw sentinel as unknown as Error;
+        },
+      },
+    };
+    const p3 = asyncSchema(throwingNonError).decode("x");
+    expect(p3).toBeInstanceOf(Promise);
+    let caught: unknown;
+    try {
+      await p3;
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBe(sentinel);
   });
 });

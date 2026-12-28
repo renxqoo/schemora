@@ -3,9 +3,9 @@ export const mode = "aot";
 import type { InferIn, InferOut } from "schemora";
 import type * as _Schemas from "./production.schema.ts";
 import {
-  CatchReadonlyBrandSchema as _src_CatchReadonlyBrandSchema,
-  ChecksPipelineSchema as _src_ChecksPipelineSchema,
-  CollectionsAndClassSchema as _src_CollectionsAndClassSchema,
+  CatchReadonlyBrandSchema as _src_CatchReadonlyBrand,
+  ChecksPipelineSchema as _src_ChecksPipeline,
+  CollectionsAndClassSchema as _src_CollectionsAndClass,
 } from "./production.schema.ts";
 import {
   ValidationError as _ValidationError,
@@ -14,6 +14,7 @@ import {
   escStr as _escStr,
   extractDeps as _extractDeps,
   mergeIntersect as _mergeIntersect,
+  mergeJsonStrings as _mergeJsonStrings,
   runFactory as _runFactory,
   setSafeProp as _setSafeProp,
   shareUnchanged as _shareUnchanged,
@@ -2350,6 +2351,10 @@ function _IntersectionObject_cold_4(
 ): boolean {
   if (!_IntersectionObject_cold_6(v, path, issues)) return false;
   const _cd35: unknown = new Date(v as string);
+  if (Number.isNaN((_cd35 as Date).getTime())) {
+    issues.push({ path: [...path], code: "invalid_string", expected: "iso-datetime" });
+    return false;
+  }
   if (!_IntersectionObject_cold_5(_cd35, path, issues)) return false;
   return true;
 }
@@ -2636,52 +2641,31 @@ function _IntersectionObject_enc_15(v: unknown): unknown {
   return _out96;
 }
 
-function _IntersectionObject_enc_16(v: unknown): unknown {
-  if (typeof v !== "object" || v === null) return _FAIL;
-  const _o97 = v as _Obj;
-  const _r98 = _o97.id;
-  if (Object.getPrototypeOf(_o97) !== Object.prototype && !_IntersectionObject_own_0(_o97))
-    return _FAIL;
-  if (Array.isArray(_o97)) return _FAIL;
-  if (typeof _r98 !== "string" || !_IntersectionObject_fmt_ulid.test(_r98)) return _FAIL;
-  const _r99 = _o97.createdAt;
-  if (!(_r99 instanceof Date)) return _FAIL;
-  const _ms100 = _r99.getTime();
-  if (Number.isNaN(_ms100) || _ms100 < -62167219200000 || _ms100 > 253402300799999) return _FAIL;
-  const _ce101: unknown = _r99.toISOString();
+function _IntersectionObject_str_16(v: unknown): string {
+  const _so97 = v as _Obj;
+  const _sp98 = _so97.createdAt;
+  return (
+    '{"id":"' +
+    (_so97.id as string) +
+    '","createdAt":' +
+    '"' +
+    (_sp98 as Date).toISOString() +
+    '"' +
+    "}"
+  );
+}
+
+function _IntersectionObject_str_17(v: unknown): string {
+  const _so99 = v as _Obj;
+  let _s100 = '{"ip":"' + (_so99.ip as string) + '"';
+  const _sp101 = _so99.ipv6;
   if (
-    typeof _ce101 !== "string" ||
-    !_IntersectionObject_fmt_iso_datetime.test(_ce101) ||
-    !_validateIsoDateTime(_ce101)
-  )
-    return _FAIL;
-  const _out102: Record<string, unknown> = { id: _r98, createdAt: _ce101 };
-  const _ir103: unknown = v;
-  if (typeof _ir103 !== "object" || _ir103 === null) return _FAIL;
-  const _o104 = _ir103 as _Obj;
-  const _r105 = _o104.ip;
-  const _pl106 = Object.getPrototypeOf(_o104) === Object.prototype;
-  if (!_pl106 && !_IntersectionObject_own_1(_o104)) return _FAIL;
-  if (Array.isArray(_o104)) return _FAIL;
-  if (typeof _r105 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r105)) return _FAIL;
-  let _h108 = false;
-  let _opt109: unknown;
-  const _r110 = _pl106 ? _o104.ipv6 : undefined;
-  if (_r110 !== undefined || (_pl106 ? "ipv6" in _o104 : Object.hasOwn(_o104, "ipv6"))) {
-    const _r111 = _pl106 ? _r110 : _o104.ipv6;
-    if (
-      typeof _r111 !== "string" ||
-      !_IntersectionObject_fmt_ipv6.test(_r111) ||
-      !_validateIpv6(_r111)
-    )
-      return _FAIL;
-    _opt109 = _r111;
-    _h108 = true;
+    _sp101 !== undefined &&
+    (Object.getPrototypeOf(_so99) === Object.prototype || Object.hasOwn(_so99, "ipv6"))
+  ) {
+    _s100 += ',"ipv6":' + '"' + (_sp101 as string) + '"';
   }
-  const _out112: Record<string, unknown> = _h108 ? { ip: _r105, ipv6: _opt109 } : { ip: _r105 };
-  const _ix113 = _mergeIntersect(_out102, _out112);
-  if (!_ix113.ok) return _FAIL;
-  return _ix113.value;
+  return _s100 + "}";
 }
 
 function _IntersectionObject_is_root(v: unknown): boolean {
@@ -2882,9 +2866,7 @@ export function encodeIntersectionObject(
 }
 
 function _IntersectionObject_str_root(v: unknown): string {
-  const _si114 = _IntersectionObject_enc_16(v);
-  if (_si114 === _FAIL) throw new TypeError("Invalid intersection encoding");
-  return JSON.stringify(_si114) ?? "null";
+  return _mergeJsonStrings(_IntersectionObject_str_16(v), _IntersectionObject_str_17(v));
 }
 
 export function stringifyIntersectionObject(
@@ -2898,10 +2880,10 @@ function _IntersectionObject_coldDom_root(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok115 = true;
-  if (!_IntersectionObject_coldEnc_12(v, path, issues)) _ok115 = false;
-  if (!_IntersectionObject_cold_7(v, path, issues)) _ok115 = false;
-  if (!_ok115) return false;
+  let _ok102 = true;
+  if (!_IntersectionObject_coldEnc_12(v, path, issues)) _ok102 = false;
+  if (!_IntersectionObject_cold_7(v, path, issues)) _ok102 = false;
+  if (!_ok102) return false;
   return true;
 }
 
@@ -2974,13 +2956,12 @@ function _IntersectionScalar_cold_1(
   return true;
 }
 
-function _IntersectionScalar_enc_2(v: unknown): unknown {
-  if (typeof v !== "string" || v.length < 8 || !v.startsWith("usr_")) return _FAIL;
-  const _ir6: unknown = v;
-  if (typeof _ir6 !== "string" || !_ir6.endsWith("_v1") || !_ir6.includes("admin")) return _FAIL;
-  const _ix7 = _mergeIntersect(v, _ir6);
-  if (!_ix7.ok) return _FAIL;
-  return _ix7.value;
+function _IntersectionScalar_str_2(v: unknown): string {
+  return _escStr(v as string);
+}
+
+function _IntersectionScalar_str_3(v: unknown): string {
+  return _escStr(v as string);
 }
 
 function _IntersectionScalar_is_root(v: unknown): boolean {
@@ -3045,9 +3026,7 @@ export function encodeIntersectionScalar(
 }
 
 function _IntersectionScalar_str_root(v: unknown): string {
-  const _si8 = _IntersectionScalar_enc_2(v);
-  if (_si8 === _FAIL) throw new TypeError("Invalid intersection encoding");
-  return JSON.stringify(_si8) ?? "null";
+  return _mergeJsonStrings(_IntersectionScalar_str_2(v), _IntersectionScalar_str_3(v));
 }
 
 export function stringifyIntersectionScalar(
@@ -3179,6 +3158,10 @@ function _NestedEncodeError_cold_4(
 ): boolean {
   if (!_NestedEncodeError_cold_6(v, path, issues)) return false;
   const _cd48: unknown = new Date(v as string);
+  if (Number.isNaN((_cd48 as Date).getTime())) {
+    issues.push({ path: [...path], code: "invalid_string", expected: "iso-datetime" });
+    return false;
+  }
   if (!_NestedEncodeError_cold_5(_cd48, path, issues)) return false;
   return true;
 }
@@ -3229,7 +3212,17 @@ function _NestedEncodeError_cold_8(
   issues: _Issue[],
 ): boolean {
   if (!_NestedEncodeError_cold_10(v, path, issues)) return false;
-  const _cd52: unknown = BigInt(v as string);
+  let _cd52: unknown;
+  try {
+    _cd52 = BigInt(v as string);
+  } catch (e) {
+    issues.push({
+      path: [...path],
+      code: "custom",
+      message: e instanceof Error ? e.message : "codec bigintString decode failed",
+    });
+    return false;
+  }
   if (!_NestedEncodeError_cold_9(_cd52, path, issues)) return false;
   return true;
 }
@@ -3613,7 +3606,12 @@ function _NestedEncodeError_dec_root(v: unknown): unknown {
     return _FAIL;
   if (Array.isArray(_o23)) return _FAIL;
   if (typeof _r24 !== "string" || !_NestedEncodeError_re0.test(_r24)) return _FAIL;
-  const _cd25: unknown = BigInt(_r24);
+  let _cd25: unknown;
+  try {
+    _cd25 = BigInt(_r24);
+  } catch {
+    return _FAIL;
+  }
   if (typeof _cd25 !== "bigint") return _FAIL;
   const _out26: Record<string, unknown> = { ledgerId: _cd25 };
   const _r27 = _o17.items;
@@ -3941,6 +3939,6 @@ export function validateStringifyNestedEncodeError(v: unknown): _Result<string> 
   return { ok: false, issues };
 }
 
-__bind_CatchReadonlyBrand_Deps(_extractDeps(_src_CatchReadonlyBrandSchema));
-__bind_ChecksPipeline_Deps(_extractDeps(_src_ChecksPipelineSchema));
-__bind_CollectionsAndClass_Deps(_extractDeps(_src_CollectionsAndClassSchema));
+__bind_CatchReadonlyBrand_Deps(_extractDeps(_src_CatchReadonlyBrand));
+__bind_ChecksPipeline_Deps(_extractDeps(_src_ChecksPipeline));
+__bind_CollectionsAndClass_Deps(_extractDeps(_src_CollectionsAndClass));

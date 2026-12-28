@@ -8,8 +8,8 @@ import {
   isSafePlainKey,
 } from "../../ir/properties.ts";
 import {
-  emitBuiltinCodecDecodeExpr,
   emitBuiltinCodecWireCheck,
+  emitBuiltinDecode,
   emitBuiltinEncode,
   emitBuiltinTransformExpr,
   emitFallback,
@@ -275,9 +275,7 @@ function emitConvertNode(
             wireRes = emitConvertNode(ctx, node.wire, expr, out, ind, inLazy, "decode");
           }
           const decVar = ctx.v("_cd");
-          out.push(
-            `${ind}const ${decVar}${ctx.tsTypes ? ": unknown" : ""} = ${emitBuiltinCodecDecodeExpr(ctx, node.builtin, wireRes)};`,
-          );
+          emitBuiltinDecode(ctx, node.builtin, wireRes, decVar, out, ind, false, false);
           return emitConvertNode(ctx, node.domain, decVar, out, ind, inLazy, "decode");
         }
         const wireRes = emitConvertNode(ctx, node.wire, expr, out, ind, inLazy, "decode");

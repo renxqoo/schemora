@@ -13,7 +13,10 @@ const markAll: MarkLocations = (value, seen) => {
 // check because validation can short-circuit before all matches are known.
 function annotations(obj: Record<string, unknown>, scope: Scope, entry: Compiled): MarkLocations {
   const { matches } = scope;
-  const names = Object.keys(obj.properties ?? {});
+  const names =
+    typeof obj.properties === "object" && obj.properties !== null && !Array.isArray(obj.properties)
+      ? Object.keys(obj.properties)
+      : [];
   const patterns = entry.patterns ?? [];
   const allProperties = obj.additionalProperties !== undefined;
   const steps: MarkLocations[] = [];

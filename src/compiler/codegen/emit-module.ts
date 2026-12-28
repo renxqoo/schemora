@@ -3,7 +3,15 @@ import type { AnySchema } from "../../ir/schema-types.ts";
 import { isSchemaValue } from "../../ir/schema-value.ts";
 import type { AotCompileOptions } from "../types.ts";
 import { emitSchemaFragments } from "./emit.ts";
-import { emitTypeDeclarations } from "./utils.ts";
+import { emitTypeDeclarations, isValidIdent } from "./utils.ts";
+
+const LINE_SEP_RE = /\u2028/g;
+const PARA_SEP_RE = /\u2029/g;
+
+function formatExportComment(name: string): string {
+  if (isValidIdent(name)) return name;
+  return JSON.stringify(name).replace(LINE_SEP_RE, "\\u2028").replace(PARA_SEP_RE, "\\u2029");
+}
 
 export interface MultiSchemaEmitOptions extends AotCompileOptions {
   readonly schemaModuleImport: string;
@@ -49,13 +57,16 @@ export function emitSchemasModule(
   ];
 
   const blocks: string[] = [];
-  const needDepsEntries: { exportName: string; bindFn: string }[] = [];
+  const needDepsEntries: { exportName: string; baseName: string; bindFn: string }[] = [];
   const usedHelpers = new Set<string>();
   let needsFailSentinel = false;
 
   for (const entry of schemaEntries) {
-    const outTypeExpr = ts ? `InferOut<typeof _Schemas.${entry.exportName}>` : "unknown";
-    const inTypeExpr = ts ? `InferIn<typeof _Schemas.${entry.exportName}>` : "unknown";
+    const schemaTypeRef = isValidIdent(entry.exportName)
+      ? `typeof _Schemas.${entry.exportName}`
+      : `(typeof _Schemas)[${JSON.stringify(entry.exportName)}]`;
+    const outTypeExpr = ts ? `InferOut<${schemaTypeRef}>` : "unknown";
+    const inTypeExpr = ts ? `InferIn<${schemaTypeRef}>` : "unknown";
 
     const frag = emitSchemaFragments(entry.schema, {
       name: entry.baseName,
@@ -76,11 +87,15 @@ export function emitSchemasModule(
     for (const h of frag.usedHelpers) usedHelpers.add(h);
     if (frag.needsFailSentinel) needsFailSentinel = true;
     if (frag.bindFnName !== undefined) {
-      needDepsEntries.push({ exportName: entry.exportName, bindFn: frag.bindFnName });
+      needDepsEntries.push({
+        exportName: entry.exportName,
+        baseName: entry.baseName,
+        bindFn: frag.bindFnName,
+      });
       usedHelpers.add("extractDeps");
     }
 
-    blocks.push(`// === Schema: ${entry.exportName} ===\n${frag.body}`);
+    blocks.push(`// === Schema: ${formatExportComment(entry.exportName)} ===\n${frag.body}`);
   }
 
   if (ts && schemaEntries.length > 0) {
@@ -89,7 +104,10 @@ export function emitSchemasModule(
   }
 
   if (needDepsEntries.length > 0) {
-    const names = needDepsEntries.map((d) => `${d.exportName} as _src_${d.exportName}`);
+    const names = needDepsEntries.map((d) => {
+      const imported = isValidIdent(d.exportName) ? d.exportName : JSON.stringify(d.exportName);
+      return `${imported} as _src_${d.baseName}`;
+    });
     lines.push(`import { ${names.join(", ")} } from ${JSON.stringify(opts.schemaModuleImport)};`);
   }
 
@@ -103,7 +121,7 @@ export function emitSchemasModule(
   }
   if (needsFailSentinel) lines.push("const _FAIL = Symbol();");
 
-  const bindLines = needDepsEntries.map((d) => `${d.bindFn}(_extractDeps(_src_${d.exportName}));`);
+  const bindLines = needDepsEntries.map((d) => `${d.bindFn}(_extractDeps(_src_${d.baseName}));`);
 
   return (
     [lines.join("\n"), ...blocks, bindLines.join("\n")].filter((s) => s.length > 0).join("\n\n") +

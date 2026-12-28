@@ -94,39 +94,54 @@ export function isUnconstrainedString(node: IRNode): boolean {
   );
 }
 
+const GUARANTEED_STRING_CACHE = new WeakMap<IRNode, boolean>();
+const CAN_ACCEPT_UNDEF_WIRE = new WeakMap<IRNode, boolean>();
+const CAN_ACCEPT_UNDEF_DOMAIN = new WeakMap<IRNode, boolean>();
+
 /**
  * Sound conservative proof that decoding `node` ALWAYS yields a JS `string` when it succeeds.
  * Returns `false` for `default`/`catch` (which may supply unvalidated values), `custom`, and `lazy`.
  */
 export function isGuaranteedStringOutput(node: IRNode): boolean {
+  const cached = GUARANTEED_STRING_CACHE.get(node);
+  if (cached !== undefined) return cached;
+  let result: boolean;
   switch (node.kind) {
     case "string":
     case "never":
-      return true;
+      result = true;
+      break;
     case "literal":
-      return typeof node.value === "string";
+      result = typeof node.value === "string";
+      break;
     case "enum":
-      return node.values.length > 0 && node.values.every((v) => typeof v === "string");
+      result = node.values.length > 0 && node.values.every((v) => typeof v === "string");
+      break;
     case "optional":
     case "readonly":
     case "refine":
-      return isGuaranteedStringOutput(node.inner);
+      result = isGuaranteedStringOutput(node.inner);
+      break;
     case "transform":
-      return isGuaranteedStringOutput(node.output);
+      result = isGuaranteedStringOutput(node.output);
+      break;
     case "codec":
-      return isGuaranteedStringOutput(node.domain);
+      result = isGuaranteedStringOutput(node.domain);
+      break;
     case "union":
     case "xor":
-      return node.options.length > 0 && node.options.every(isGuaranteedStringOutput);
+      result = node.options.length > 0 && node.options.every(isGuaranteedStringOutput);
+      break;
     case "conditional":
-      return (
+      result =
         node.thenBranch !== undefined &&
         node.elseBranch !== undefined &&
         isGuaranteedStringOutput(node.thenBranch) &&
-        isGuaranteedStringOutput(node.elseBranch)
-      );
+        isGuaranteedStringOutput(node.elseBranch);
+      break;
     case "intersection":
-      return isGuaranteedStringOutput(node.left) || isGuaranteedStringOutput(node.right);
+      result = isGuaranteedStringOutput(node.left) || isGuaranteedStringOutput(node.right);
+      break;
     case "number":
     case "boolean":
     case "bigint":
@@ -150,13 +165,17 @@ export function isGuaranteedStringOutput(node: IRNode): boolean {
     case "instanceof":
     case "lazy":
     case "custom":
-      return false;
+      result = false;
+      break;
     default: {
       const _: never = node;
       void _;
-      return false;
+      result = false;
+      break;
     }
   }
+  GUARANTEED_STRING_CACHE.set(node, result);
+  return result;
 }
 
 export function canReturnSameRef(node: IRNode): boolean {
@@ -210,39 +229,51 @@ export function canReturnSameRef(node: IRNode): boolean {
 }
 
 export function canAcceptUndefined(node: IRNode, side: "wire" | "domain" = "wire"): boolean {
+  const cache = side === "wire" ? CAN_ACCEPT_UNDEF_WIRE : CAN_ACCEPT_UNDEF_DOMAIN;
+  const cached = cache.get(node);
+  if (cached !== undefined) return cached;
+  let result: boolean;
   switch (node.kind) {
     case "undefined":
     case "undefinable":
     case "unknown":
     case "lazy":
     case "custom":
-      return true;
+      result = true;
+      break;
     case "default":
     case "catch":
-      return side === "wire" ? true : canAcceptUndefined(node.inner, "domain");
+      result = side === "wire" ? true : canAcceptUndefined(node.inner, "domain");
+      break;
     case "transform":
-      return canAcceptUndefined(side === "wire" ? node.inner : node.output, side);
+      result = canAcceptUndefined(side === "wire" ? node.inner : node.output, side);
+      break;
     case "union":
     case "xor":
-      return node.options.some((o) => canAcceptUndefined(o, side));
+      result = node.options.some((o) => canAcceptUndefined(o, side));
+      break;
     case "conditional":
-      return (
+      result =
         node.thenBranch === undefined ||
         node.elseBranch === undefined ||
         canAcceptUndefined(node.thenBranch, side) ||
-        canAcceptUndefined(node.elseBranch, side)
-      );
+        canAcceptUndefined(node.elseBranch, side);
+      break;
     case "intersection":
-      return canAcceptUndefined(node.left, side) && canAcceptUndefined(node.right, side);
+      result = canAcceptUndefined(node.left, side) && canAcceptUndefined(node.right, side);
+      break;
     case "optional":
     case "nullable":
     case "readonly":
     case "refine":
-      return canAcceptUndefined(node.inner, side);
+      result = canAcceptUndefined(node.inner, side);
+      break;
     case "codec":
-      return side === "wire"
-        ? canAcceptUndefined(node.wire, "wire")
-        : canAcceptUndefined(node.domain, "domain");
+      result =
+        side === "wire"
+          ? canAcceptUndefined(node.wire, "wire")
+          : canAcceptUndefined(node.domain, "domain");
+      break;
     case "string":
     case "number":
     case "boolean":
@@ -262,13 +293,17 @@ export function canAcceptUndefined(node: IRNode, side: "wire" | "domain" = "wire
     case "map":
     case "set":
     case "instanceof":
-      return false;
+      result = false;
+      break;
     default: {
       const _: never = node;
       void _;
-      return false;
+      result = false;
+      break;
     }
   }
+  cache.set(node, result);
+  return result;
 }
 
 /**
@@ -282,6 +317,7 @@ export function encodesUndefinedValue(
   seen = new Set<IRNode>(),
 ): boolean {
   if (seen.has(node)) return false;
+  seen.add(node);
   switch (node.kind) {
     case "codec":
       return canAcceptUndefined(node.domain, "domain");
@@ -308,7 +344,6 @@ export function encodesUndefinedValue(
         encodesUndefinedValue(node.right, lazyDefs, seen)
       );
     case "lazy": {
-      seen.add(node);
       return encodesUndefinedValue(lazyDefs?.get(node.id) ?? node.getter().__ir, lazyDefs, seen);
     }
     case "string":
