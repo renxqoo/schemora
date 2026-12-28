@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { auditSchema } from "../../src/audit/index.ts";
 import {
   analyzeSchema,
@@ -1026,15 +1027,15 @@ export const helper = 1;
 `,
         "utf8",
       );
-      const srcIndex = path.resolve("src/index.ts");
-      const srcRuntime = path.resolve("src/runtime/index.ts");
-      const srcUnplugin = path.resolve("src/driver/unplugin.ts");
+      const srcIndexUrl = pathToFileURL(path.resolve("src/index.ts")).href;
+      const srcRuntimeUrl = pathToFileURL(path.resolve("src/runtime/index.ts")).href;
+      const srcUnpluginUrl = pathToFileURL(path.resolve("src/driver/unplugin.ts")).href;
 
       // Case 1: slice eval throws uncloneable circular cause -> streaming diagnostic sanitized
       const failFile = path.join(tmpDir, "uncloneable.ts");
       await fsp.writeFile(
         failFile,
-        `import { s } from ${JSON.stringify(srcIndex)};
+        `import { s } from ${JSON.stringify(srcIndexUrl)};
 import { helper } from "./boom.mjs";
 export const X = s.compile(s.literal(helper));
 `,
@@ -1045,7 +1046,7 @@ export const X = s.compile(s.literal(helper));
       const mixedFile = path.join(tmpDir, "mixed.ts");
       await fsp.writeFile(
         mixedFile,
-        `import { s } from ${JSON.stringify(srcIndex)};
+        `import { s } from ${JSON.stringify(srcIndexUrl)};
 export const Ok = s.compile(s.int());
 export function dyn(n: number) { return s.compile(s.number({ min: n })); }
 `,
@@ -1054,19 +1055,19 @@ export function dyn(n: number) { return s.compile(s.number({ min: n })); }
 
       const script = `
         import fs from "node:fs/promises";
-        const { schemoraVitePlugin } = await import(${JSON.stringify(srcUnplugin)});
+        const { schemoraVitePlugin } = await import(${JSON.stringify(srcUnpluginUrl)});
         const diags1 = [];
         const plugin1 = schemoraVitePlugin({
-          coreImport: ${JSON.stringify(srcIndex)},
-          runtimeImport: ${JSON.stringify(srcRuntime)},
+          coreImport: ${JSON.stringify(srcIndexUrl)},
+          runtimeImport: ${JSON.stringify(srcRuntimeUrl)},
           strictAot: false,
           onDiagnostic: (d) => diags1.push(d),
         });
         const res1 = await plugin1.transform(await fs.readFile(${JSON.stringify(failFile)}, "utf8"), ${JSON.stringify(failFile)});
         const diags2 = [];
         const plugin2 = schemoraVitePlugin({
-          coreImport: ${JSON.stringify(srcIndex)},
-          runtimeImport: ${JSON.stringify(srcRuntime)},
+          coreImport: ${JSON.stringify(srcIndexUrl)},
+          runtimeImport: ${JSON.stringify(srcRuntimeUrl)},
           strictAot: false,
           onDiagnostic: (d) => diags2.push(d),
         });

@@ -36,7 +36,8 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "bin": {
     "schemora": "./dist/cli.js"
@@ -93,9 +94,10 @@
   },
   "scripts": {
     "build": "bun run scripts/build.ts",
-    "prepublishOnly": "bun run build && bun run check && bun test && bun run test:integration",
+    "prepublishOnly": "bun run build && bun run check:tsc && bun test && bun run test:integration",
     "gen:fixtures": "bun run scripts/gen-fixtures.ts",
     "test": "bun test",
+    "test:examples": "bun run examples/01-basic-validation.ts && bun run examples/02-codecs-and-events.ts && bun run examples/03-async-and-audit.ts && bun run examples/04-aot-cli/run.ts && bun run examples/05-bundler-aot/build.ts && bun run examples/06-bun-backend-aot/build.ts",
     "test:integration": "bun scripts/integration.ts",
     "test:rebuild": "bun bench/rebuilds.ts && node --expose-gc bench/rebuilds.ts",
     "test:soak": "bun bench/stability.ts && node --expose-gc bench/stability.ts",

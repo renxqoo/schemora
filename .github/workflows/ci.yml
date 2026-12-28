@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -22,8 +25,8 @@ jobs:
           - os: ubuntu-latest
             node: 24
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
       - uses: oven-sh/setup-bun@v2
@@ -36,13 +39,15 @@ jobs:
       - run: bun run test:integration
       - if: runner.os != 'Windows' && matrix.node == 22
         run: bun run test:rebuild
+      - if: runner.os == 'Linux' && matrix.node == 24
+        run: bun run test:examples
 
   package-and-ts5:
     name: Package Audit (publint, attw, TS 5.8 consumer)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@v2
@@ -52,16 +57,15 @@ jobs:
       - run: bun run build
       - name: Verify package exports with publint & attw
         run: |
-          bun pm pack
           npx --yes publint --strict
           npx --yes @arethetypeswrong/cli --pack --profile esm-only
       - name: Type-check consumer with TypeScript 5.8 (NodeNext, skipLibCheck=false)
         run: |
           TMP=$(mktemp -d)
-          TGZ=$(ls schemora-*.tgz | head -n 1)
-          cp "$TGZ" "$TMP/"
+          bun pm pack --destination "$TMP"
           cp test/fixtures/consumer.mts "$TMP/consumer.mts"
           cd "$TMP"
+          TGZ=$(ls schemora-*.tgz | head -n 1)
           npm init -y >/dev/null
           npm install --no-audit --no-fund "./$TGZ" typescript@5.8 @types/node@22
           ./node_modules/.bin/tsc --strict --noEmit --module nodenext --moduleResolution nodenext --target es2023 --noUncheckedIndexedAccess --exactOptionalPropertyTypes --skipLibCheck false consumer.mts
@@ -71,8 +75,8 @@ jobs:
     name: Bun Canary Checks (check, check:aot, lint, fmt, test:aot)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@v2

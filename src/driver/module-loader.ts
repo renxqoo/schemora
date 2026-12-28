@@ -78,9 +78,13 @@ export async function loadFreshSchemaModule(
       const loader = path.join(dir, "load.mjs");
       await fs.writeFile(path.join(dir, "schema.mjs"), await result.outputs[0]!.text());
       await fs.writeFile(loader, 'export * as schema from "./schema.mjs";');
-      using graph = new Bun.ModuleGraph();
-      const { schema } = await graph.import<{ schema: Record<string, unknown> }>(loader);
-      return schema;
+      const graph = new Bun.ModuleGraph();
+      try {
+        const { schema } = await graph.import<{ schema: Record<string, unknown> }>(loader);
+        return schema;
+      } finally {
+        graph[Symbol.dispose]();
+      }
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

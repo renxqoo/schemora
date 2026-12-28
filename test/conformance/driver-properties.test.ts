@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { schemoraBunPlugin } from "../../src/driver/bun-plugin.ts";
 import { extractPatternBindingNames, extractTopLevelDecls } from "../../src/driver/decl-scan.ts";
 import { sanitizeExecArgv } from "../../src/driver/job.ts";
@@ -466,12 +467,19 @@ test("installed command generates runnable ESM without requiring Bun in a Node p
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-node-cli-"));
   try {
     const bin = path.join(dir, "node_modules", ".bin");
+    const nodeBin = Bun.which("node")!;
+    const isWin = process.platform === "win32";
     await fs.mkdir(bin, { recursive: true });
     await fs.symlink(process.cwd(), path.join(dir, "node_modules", "schemora"), "dir");
-    await fs.symlink(path.resolve("dist/cli.js"), path.join(bin, "schemora"));
-    await fs.symlink(Bun.which("node")!, path.join(bin, "node"));
+    if (!isWin) {
+      await fs.symlink(path.resolve("dist/cli.js"), path.join(bin, "schemora"));
+      await fs.symlink(nodeBin, path.join(bin, "node"));
+    }
     const run = (args: string[]) =>
-      Bun.spawnSync(args, { cwd: dir, env: { ...process.env, PATH: bin } });
+      Bun.spawnSync(args, {
+        cwd: dir,
+        env: { ...process.env, PATH: isWin ? path.dirname(nodeBin) : bin },
+      });
     for (const ext of ["mts", "mjs"]) {
       const input = "order.schema." + ext;
       const output = "order.generated." + ext;
@@ -479,10 +487,14 @@ test("installed command generates runnable ESM without requiring Bun in a Node p
         path.join(dir, input),
         'import {s} from "schemora";export const Order=s.object({n:s.int().refine(x=>x>0)});',
       );
-      const gen = run([path.join(bin, "schemora"), input, output, "--v8"]);
+      const gen = run(
+        isWin
+          ? [nodeBin, path.resolve("dist/cli.js"), input, output, "--v8"]
+          : [path.join(bin, "schemora"), input, output, "--v8"],
+      );
       expect(gen.exitCode, gen.stderr.toString()).toBe(0);
       const exec = run([
-        path.join(bin, "node"),
+        isWin ? nodeBin : path.join(bin, "node"),
         "--input-type=module",
         "-e",
         `import {isOrder} from "./${output}";for(let i=-4;i<5;i++)if(isOrder({n:i})!==(i>0))throw Error("invalid result")`,
@@ -836,7 +848,7 @@ test("bundler plugins filter non-JS/TS files in Rollup transform and scope Bun/e
 
   // Rollup resolveId strips `?query` from importer before computing dirname
   expect(rollup.resolveId("./schema.ts?aot", "/tmp/proj/src/app.ts?v=1&url=/nested/dir")).toBe(
-    "\0schemora-aot:/tmp/proj/src/schema.ts",
+    `\0schemora-aot:${path.resolve("/tmp/proj/src/schema.ts")}`,
   );
 
   // Rollup handleHotUpdate deduplicates overlapping modules
@@ -1490,7 +1502,7 @@ test("T9-fix #8: package exports follow condition order, suffix tie-break, multi
       checkScript,
       `import assert from "node:assert/strict";
 import path from "node:path";
-import { resolveBarePackageSync } from ${JSON.stringify(path.resolve("src/driver/tsconfig-paths.ts"))};
+import { resolveBarePackageSync } from ${JSON.stringify(pathToFileURL(path.resolve("src/driver/tsconfig-paths.ts")).href)};
 
 const dir = process.cwd();
 assert.equal(resolveBarePackageSync("cond-pkg", dir), path.join(dir, "node_modules", "cond-pkg", "node.mjs"));
