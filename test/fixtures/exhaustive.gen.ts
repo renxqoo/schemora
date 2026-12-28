@@ -314,12 +314,12 @@ function _AllContainerCodec_cold_17(
     });
     return false;
   }
-  let _ok82 = true;
+  let _ok83 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 characters" });
-    _ok82 = false;
+    _ok83 = false;
   }
-  if (!_ok82) return false;
+  if (!_ok83) return false;
   return true;
 }
 
@@ -340,11 +340,11 @@ function _AllContainerCodec_cold_16(
   const _rec78 = v as _Obj;
   let _ok79 = true;
   const _ks80 = Object.keys(_rec78);
-  for (let _i = 0; _i < _ks80.length; _i++) {
-    const _k81 = _ks80[_i]!;
-    path.push(_k81);
-    if (!_AllContainerCodec_cold_17(_k81, path, issues)) _ok79 = false;
-    if (!_AllContainerCodec_cold_8(_rec78[_k81], path, issues)) _ok79 = false;
+  for (let _i81 = 0; _i81 < _ks80.length; _i81++) {
+    const _k82 = _ks80[_i81]!;
+    path.push(_k82);
+    if (!_AllContainerCodec_cold_17(_k82, path, issues)) _ok79 = false;
+    if (!_AllContainerCodec_cold_8(_rec78[_k82], path, issues)) _ok79 = false;
     path.pop();
   }
   if (!_ok79) return false;
@@ -356,42 +356,42 @@ function _AllContainerCodec_cold_18(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _best83: _Issue[] | undefined;
-  let _bd84 = -1;
+  let _best84: _Issue[] | undefined;
+  let _bd85 = -1;
   {
-    const _bi85: _Issue[] = [];
-    if (_AllContainerCodec_cold_5(v, path, _bi85)) return true;
-    let _md86 = 0;
-    for (let _j87 = 0; _j87 < _bi85.length; _j87++) {
-      if (_bi85[_j87]!.path.length > _md86) _md86 = _bi85[_j87]!.path.length;
+    const _bi86: _Issue[] = [];
+    if (_AllContainerCodec_cold_5(v, path, _bi86)) return true;
+    let _md87 = 0;
+    for (let _j88 = 0; _j88 < _bi86.length; _j88++) {
+      if (_bi86[_j88]!.path.length > _md87) _md87 = _bi86[_j88]!.path.length;
     }
     if (
-      _best83 === undefined ||
-      _md86 > _bd84 ||
-      (_md86 === _bd84 && _bi85.length < _best83.length)
+      _best84 === undefined ||
+      _md87 > _bd85 ||
+      (_md87 === _bd85 && _bi86.length < _best84.length)
     ) {
-      _best83 = _bi85;
-      _bd84 = _md86;
+      _best84 = _bi86;
+      _bd85 = _md87;
     }
   }
   {
-    const _bi88: _Issue[] = [];
-    if (_AllContainerCodec_cold_8(v, path, _bi88)) return true;
-    let _md89 = 0;
-    for (let _j90 = 0; _j90 < _bi88.length; _j90++) {
-      if (_bi88[_j90]!.path.length > _md89) _md89 = _bi88[_j90]!.path.length;
+    const _bi89: _Issue[] = [];
+    if (_AllContainerCodec_cold_8(v, path, _bi89)) return true;
+    let _md90 = 0;
+    for (let _j91 = 0; _j91 < _bi89.length; _j91++) {
+      if (_bi89[_j91]!.path.length > _md90) _md90 = _bi89[_j91]!.path.length;
     }
     if (
-      _best83 === undefined ||
-      _md89 > _bd84 ||
-      (_md89 === _bd84 && _bi88.length < _best83.length)
+      _best84 === undefined ||
+      _md90 > _bd85 ||
+      (_md90 === _bd85 && _bi89.length < _best84.length)
     ) {
-      _best83 = _bi88;
-      _bd84 = _md89;
+      _best84 = _bi89;
+      _bd85 = _md90;
     }
   }
-  if (_best83 !== undefined && _best83.length > 0 && _bd84 > path.length) {
-    for (const issue of _best83) issues.push(issue);
+  if (_best84 !== undefined && _best84.length > 0 && _bd85 > path.length) {
+    for (const issue of _best84) issues.push(issue);
   } else {
     issues.push({ path: [...path], code: "invalid_union" });
   }
@@ -413,20 +413,20 @@ function _AllContainerCodec_cold_20(
     });
     return false;
   }
-  let _ok91 = true;
+  let _ok92 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok91 = false;
+    _ok92 = false;
   }
   if (!Number.isInteger(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
-    _ok91 = false;
+    _ok92 = false;
   }
   if (v < 0) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0" });
-    _ok91 = false;
+    _ok92 = false;
   }
-  if (!_ok91) return false;
+  if (!_ok92) return false;
   return true;
 }
 
@@ -453,9 +453,9 @@ function _AllContainerCodec_cold_19(
   issues: _Issue[],
 ): boolean {
   if (!_AllContainerCodec_cold_21(v, path, issues)) return false;
-  let _cd92: unknown;
+  let _cd93: unknown;
   try {
-    _cd92 = _AllContainerCodec_deps[0]!.call(undefined, v);
+    _cd93 = _AllContainerCodec_deps[0]!.call(undefined, v);
   } catch (e) {
     issues.push({
       path: [...path],
@@ -464,7 +464,7 @@ function _AllContainerCodec_cold_19(
     });
     return false;
   }
-  if (!_AllContainerCodec_cold_20(_cd92, path, issues)) return false;
+  if (!_AllContainerCodec_cold_20(_cd93, path, issues)) return false;
   return true;
 }
 
@@ -586,11 +586,11 @@ function _AllContainerCodec_coldEnc_29(
   const _rec143 = v as _Obj;
   let _ok144 = true;
   const _ks145 = Object.keys(_rec143);
-  for (let _i = 0; _i < _ks145.length; _i++) {
-    const _k146 = _ks145[_i]!;
-    path.push(_k146);
-    if (!_AllContainerCodec_cold_17(_k146, path, issues)) _ok144 = false;
-    if (!_AllContainerCodec_coldEnc_25(_rec143[_k146], path, issues)) _ok144 = false;
+  for (let _i146 = 0; _i146 < _ks145.length; _i146++) {
+    const _k147 = _ks145[_i146]!;
+    path.push(_k147);
+    if (!_AllContainerCodec_cold_17(_k147, path, issues)) _ok144 = false;
+    if (!_AllContainerCodec_coldEnc_25(_rec143[_k147], path, issues)) _ok144 = false;
     path.pop();
   }
   if (!_ok144) return false;
@@ -602,42 +602,42 @@ function _AllContainerCodec_coldEnc_30(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _best147: _Issue[] | undefined;
-  let _bd148 = -1;
+  let _best148: _Issue[] | undefined;
+  let _bd149 = -1;
   {
-    const _bi149: _Issue[] = [];
-    if (_AllContainerCodec_coldEnc_24(v, path, _bi149)) return true;
-    let _md150 = 0;
-    for (let _j151 = 0; _j151 < _bi149.length; _j151++) {
-      if (_bi149[_j151]!.path.length > _md150) _md150 = _bi149[_j151]!.path.length;
+    const _bi150: _Issue[] = [];
+    if (_AllContainerCodec_coldEnc_24(v, path, _bi150)) return true;
+    let _md151 = 0;
+    for (let _j152 = 0; _j152 < _bi150.length; _j152++) {
+      if (_bi150[_j152]!.path.length > _md151) _md151 = _bi150[_j152]!.path.length;
     }
     if (
-      _best147 === undefined ||
-      _md150 > _bd148 ||
-      (_md150 === _bd148 && _bi149.length < _best147.length)
+      _best148 === undefined ||
+      _md151 > _bd149 ||
+      (_md151 === _bd149 && _bi150.length < _best148.length)
     ) {
-      _best147 = _bi149;
-      _bd148 = _md150;
+      _best148 = _bi150;
+      _bd149 = _md151;
     }
   }
   {
-    const _bi152: _Issue[] = [];
-    if (_AllContainerCodec_coldEnc_25(v, path, _bi152)) return true;
-    let _md153 = 0;
-    for (let _j154 = 0; _j154 < _bi152.length; _j154++) {
-      if (_bi152[_j154]!.path.length > _md153) _md153 = _bi152[_j154]!.path.length;
+    const _bi153: _Issue[] = [];
+    if (_AllContainerCodec_coldEnc_25(v, path, _bi153)) return true;
+    let _md154 = 0;
+    for (let _j155 = 0; _j155 < _bi153.length; _j155++) {
+      if (_bi153[_j155]!.path.length > _md154) _md154 = _bi153[_j155]!.path.length;
     }
     if (
-      _best147 === undefined ||
-      _md153 > _bd148 ||
-      (_md153 === _bd148 && _bi152.length < _best147.length)
+      _best148 === undefined ||
+      _md154 > _bd149 ||
+      (_md154 === _bd149 && _bi153.length < _best148.length)
     ) {
-      _best147 = _bi152;
-      _bd148 = _md153;
+      _best148 = _bi153;
+      _bd149 = _md154;
     }
   }
-  if (_best147 !== undefined && _best147.length > 0 && _bd148 > path.length) {
-    for (const issue of _best147) issues.push(issue);
+  if (_best148 !== undefined && _best148.length > 0 && _bd149 > path.length) {
+    for (const issue of _best148) issues.push(issue);
   } else {
     issues.push({ path: [...path], code: "invalid_union" });
   }
@@ -651,9 +651,9 @@ function _AllContainerCodec_coldEnc_31(
   issues: _Issue[],
 ): boolean {
   if (!_AllContainerCodec_cold_20(v, path, issues)) return false;
-  let _ce155: unknown;
+  let _ce156: unknown;
   try {
-    _ce155 = _AllContainerCodec_deps[1]!.call(undefined, v);
+    _ce156 = _AllContainerCodec_deps[1]!.call(undefined, v);
   } catch (e) {
     issues.push({
       path: [...path],
@@ -662,7 +662,7 @@ function _AllContainerCodec_coldEnc_31(
     });
     return false;
   }
-  if (!_AllContainerCodec_cold_21(_ce155, path, issues)) return false;
+  if (!_AllContainerCodec_cold_21(_ce156, path, issues)) return false;
   return true;
 }
 
@@ -676,6 +676,37 @@ function _AllContainerCodec_str_33(v: unknown): string {
 
 function _AllContainerCodec_is_34(v: unknown): boolean {
   if (typeof v !== "string") return false;
+  return true;
+}
+
+function _AllContainerCodec_coldDom_35(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (typeof v !== "number" || Number.isNaN(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "number",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  let _ok184 = true;
+  if (!Number.isFinite(v)) {
+    issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
+    _ok184 = false;
+  }
+  if (!Number.isInteger(v)) {
+    issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
+    _ok184 = false;
+  }
+  if (v < 0) {
+    issues.push({ path: [...path], code: "too_small", expected: ">= 0" });
+    _ok184 = false;
+  }
+  if (!_ok184) return false;
   return true;
 }
 
@@ -1244,10 +1275,87 @@ export function stringifyAllContainerCodec(
   return _AllContainerCodec_str_root(v);
 }
 
+function _AllContainerCodec_coldDom_root(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "object",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  const _o182 = v as _Obj;
+  let _ok183 = true;
+  if (Object.hasOwn(_o182, "single")) {
+    path.push("single");
+    if (!_AllContainerCodec_coldEnc_24(_o182.single, path, issues)) _ok183 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "single"], code: "missing_key", expected: "single" });
+    _ok183 = false;
+  }
+  if (Object.hasOwn(_o182, "optCodec")) {
+    path.push("optCodec");
+    if (!_AllContainerCodec_coldEnc_25(_o182.optCodec, path, issues)) _ok183 = false;
+    path.pop();
+  }
+  if (Object.hasOwn(_o182, "nullableCodec")) {
+    path.push("nullableCodec");
+    if (!_AllContainerCodec_coldEnc_26(_o182.nullableCodec, path, issues)) _ok183 = false;
+    path.pop();
+  } else {
+    issues.push({
+      path: [...path, "nullableCodec"],
+      code: "missing_key",
+      expected: "nullableCodec",
+    });
+    _ok183 = false;
+  }
+  if (Object.hasOwn(_o182, "tupleCodec")) {
+    path.push("tupleCodec");
+    if (!_AllContainerCodec_coldEnc_27(_o182.tupleCodec, path, issues)) _ok183 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "tupleCodec"], code: "missing_key", expected: "tupleCodec" });
+    _ok183 = false;
+  }
+  if (Object.hasOwn(_o182, "recordCodec")) {
+    path.push("recordCodec");
+    if (!_AllContainerCodec_coldEnc_29(_o182.recordCodec, path, issues)) _ok183 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "recordCodec"], code: "missing_key", expected: "recordCodec" });
+    _ok183 = false;
+  }
+  if (Object.hasOwn(_o182, "unionCodec")) {
+    path.push("unionCodec");
+    if (!_AllContainerCodec_coldEnc_30(_o182.unionCodec, path, issues)) _ok183 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "unionCodec"], code: "missing_key", expected: "unionCodec" });
+    _ok183 = false;
+  }
+  if (Object.hasOwn(_o182, "throwing")) {
+    path.push("throwing");
+    if (!_AllContainerCodec_coldDom_35(_o182.throwing, path, issues)) _ok183 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "throwing"], code: "missing_key", expected: "throwing" });
+    _ok183 = false;
+  }
+  if (!_ok183) return false;
+  return true;
+}
+
 export function validateStringifyAllContainerCodec(v: unknown): _Result<string> {
   if (_AllContainerCodec_is_root(v)) return _checkedJson(() => _AllContainerCodec_str_root(v));
   const issues: _Issue[] = [];
-  _AllContainerCodec_coldEnc_root(v, [], issues);
+  _AllContainerCodec_coldDom_root(v, [], issues);
   if (issues.length === 0)
     issues.push({
       path: [],
@@ -1331,31 +1439,31 @@ function _BoolTagUnion_coldr_6(v: _Obj, path: (string | number)[], issues: _Issu
 }
 
 function _BoolTagUnion_coldr_8(v: _Obj, path: (string | number)[], issues: _Issue[]): boolean {
-  let _ok14 = true;
-  const _fv15 = v.reason;
-  const _pl16 = Object.getPrototypeOf(v) === Object.prototype;
-  if (!(_pl16 && typeof _fv15 === "string")) {
-    if (_pl16 ? "reason" in v : Object.hasOwn(v, "reason")) {
+  let _ok13 = true;
+  const _fv14 = v.reason;
+  const _pl15 = Object.getPrototypeOf(v) === Object.prototype;
+  if (!(_pl15 && typeof _fv14 === "string")) {
+    if (_pl15 ? "reason" in v : Object.hasOwn(v, "reason")) {
       path.push("reason");
-      if (!_BoolTagUnion_cold_7(_fv15, path, issues)) _ok14 = false;
+      if (!_BoolTagUnion_cold_7(_fv14, path, issues)) _ok13 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "reason"], code: "missing_key", expected: "reason" });
-      _ok14 = false;
+      _ok13 = false;
     }
   }
-  if (!_ok14) return false;
+  if (!_ok13) return false;
   return true;
 }
 
 function _BoolTagUnion_strr_9(v: _Obj): string {
-  const _sp19 = v.data;
-  return '{"ok":' + (v.ok ? "true" : "false") + ',"data":' + _escStr(_sp19 as string) + "}";
+  const _sp17 = v.data;
+  return '{"ok":' + (v.ok ? "true" : "false") + ',"data":' + _escStr(_sp17 as string) + "}";
 }
 
 function _BoolTagUnion_strr_10(v: _Obj): string {
-  const _sp20 = v.reason;
-  return '{"ok":' + (v.ok ? "true" : "false") + ',"reason":' + _escStr(_sp20 as string) + "}";
+  const _sp18 = v.reason;
+  return '{"ok":' + (v.ok ? "true" : "false") + ',"reason":' + _escStr(_sp18 as string) + "}";
 }
 
 function _BoolTagUnion_is_root(v: unknown): boolean {
@@ -1399,22 +1507,22 @@ function _BoolTagUnion_cold_root(v: unknown, path: (string | number)[], issues: 
     issues.push({ path: [...path], code: "invalid_union" });
     return false;
   }
-  const _uo18 = v as _Obj;
-  if (!Object.hasOwn(_uo18, "ok")) {
+  const _uo16 = v as _Obj;
+  if (!Object.hasOwn(_uo16, "ok")) {
     issues.push({ path: [...path, "ok"], code: "missing_key", expected: "ok" });
     return false;
   }
-  switch (_uo18.ok) {
+  switch (_uo16.ok) {
     case true:
-      return _BoolTagUnion_coldr_6(_uo18, path, issues);
+      return _BoolTagUnion_coldr_6(_uo16, path, issues);
     case false:
-      return _BoolTagUnion_coldr_8(_uo18, path, issues);
+      return _BoolTagUnion_coldr_8(_uo16, path, issues);
     default:
       issues.push({
         path: [...path, "ok"],
         code: "invalid_enum",
         expected: "true | false",
-        received: _describeType(_uo18.ok),
+        received: _describeType(_uo16.ok),
       });
       return false;
   }
@@ -1446,19 +1554,19 @@ export function encodeBoolTagUnion(
 }
 
 function _BoolTagUnion_str_root(v: unknown): string {
-  const _suo21 = v as _Obj;
-  let _su22: string;
-  switch (_suo21.ok) {
+  const _suo19 = v as _Obj;
+  let _su20: string;
+  switch (_suo19.ok) {
     case true:
-      _su22 = _BoolTagUnion_strr_9(_suo21);
+      _su20 = _BoolTagUnion_strr_9(_suo19);
       break;
     case false:
-      _su22 = _BoolTagUnion_strr_10(_suo21);
+      _su20 = _BoolTagUnion_strr_10(_suo19);
       break;
     default:
       throw new TypeError("Invalid union discriminator");
   }
-  return _su22;
+  return _su20;
 }
 
 export function stringifyBoolTagUnion(v: InferOut<typeof _Schemas.BoolTagUnionSchema>): string {
@@ -1618,8 +1726,8 @@ export function encodeGlobalRegex(
 }
 
 function _GlobalRegex_str_root(v: unknown): string {
-  const _so15 = v as _Obj;
-  return '{"g":"' + (_so15.g as string) + '","y":"' + (_so15.y as string) + '"}';
+  const _so14 = v as _Obj;
+  return '{"g":"' + (_so14.g as string) + '","y":"' + (_so14.y as string) + '"}';
 }
 
 export function stringifyGlobalRegex(v: InferOut<typeof _Schemas.GlobalRegexSchema>): string {
@@ -1890,12 +1998,12 @@ function _KeyTypeFullUnion_cold_19(
     });
     return false;
   }
-  let _ok63 = true;
+  let _ok62 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok63 = false;
+    _ok62 = false;
   }
-  if (!_ok63) return false;
+  if (!_ok62) return false;
   return true;
 }
 
@@ -1913,15 +2021,15 @@ function _KeyTypeFullUnion_cold_18(
     });
     return false;
   }
-  let _ok62 = true;
-  for (let _i64 = 0; _i64 < v.length; _i64++) {
-    const _it65: unknown = v[_i64];
-    if (typeof _it65 === "number" && Number.isFinite(_it65)) continue;
-    path.push(_i64);
-    if (!_KeyTypeFullUnion_cold_19(_it65, path, issues)) _ok62 = false;
+  let _ok61 = true;
+  for (let _i63 = 0; _i63 < v.length; _i63++) {
+    const _it64: unknown = v[_i63];
+    if (typeof _it64 === "number" && Number.isFinite(_it64)) continue;
+    path.push(_i63);
+    if (!_KeyTypeFullUnion_cold_19(_it64, path, issues)) _ok61 = false;
     path.pop();
   }
-  if (!_ok62) return false;
+  if (!_ok61) return false;
   return true;
 }
 
@@ -1956,29 +2064,29 @@ function _KeyTypeFullUnion_cold_17(
     });
     return false;
   }
-  const _o58 = v as _Obj;
-  let _ok59 = true;
-  const _fv60 = _o58.a;
-  const _pl61 = Object.getPrototypeOf(_o58) === Object.prototype;
-  if (Object.hasOwn(_o58, "x")) {
+  const _o57 = v as _Obj;
+  let _ok58 = true;
+  const _fv59 = _o57.a;
+  const _pl60 = Object.getPrototypeOf(_o57) === Object.prototype;
+  if (Object.hasOwn(_o57, "x")) {
     path.push("x");
-    if (!_KeyTypeFullUnion_cold_18(_o58.x, path, issues)) _ok59 = false;
+    if (!_KeyTypeFullUnion_cold_18(_o57.x, path, issues)) _ok58 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "x"], code: "missing_key", expected: "x" });
-    _ok59 = false;
+    _ok58 = false;
   }
-  if (!(_pl61 && _fv60 === "arr")) {
-    if (_pl61 ? "a" in _o58 : Object.hasOwn(_o58, "a")) {
+  if (!(_pl60 && _fv59 === "arr")) {
+    if (_pl60 ? "a" in _o57 : Object.hasOwn(_o57, "a")) {
       path.push("a");
-      if (!_KeyTypeFullUnion_cold_20(_fv60, path, issues)) _ok59 = false;
+      if (!_KeyTypeFullUnion_cold_20(_fv59, path, issues)) _ok58 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "a"], code: "missing_key", expected: "a" });
-      _ok59 = false;
+      _ok58 = false;
     }
   }
-  if (!_ok59) return false;
+  if (!_ok58) return false;
   return true;
 }
 
@@ -2030,32 +2138,32 @@ function _KeyTypeFullUnion_cold_21(
     });
     return false;
   }
-  const _o70 = v as _Obj;
-  let _ok71 = true;
-  const _fv72 = _o70.x;
-  const _pl73 = Object.getPrototypeOf(_o70) === Object.prototype;
-  if (!(_pl73 && typeof _fv72 === "string")) {
-    if (_pl73 ? "x" in _o70 : Object.hasOwn(_o70, "x")) {
+  const _o68 = v as _Obj;
+  let _ok69 = true;
+  const _fv70 = _o68.x;
+  const _pl71 = Object.getPrototypeOf(_o68) === Object.prototype;
+  if (!(_pl71 && typeof _fv70 === "string")) {
+    if (_pl71 ? "x" in _o68 : Object.hasOwn(_o68, "x")) {
       path.push("x");
-      if (!_KeyTypeFullUnion_cold_22(_fv72, path, issues)) _ok71 = false;
+      if (!_KeyTypeFullUnion_cold_22(_fv70, path, issues)) _ok69 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "x"], code: "missing_key", expected: "x" });
-      _ok71 = false;
+      _ok69 = false;
     }
   }
-  const _fv74 = _o70.s;
-  if (!(_pl73 && _fv74 === "str")) {
-    if (_pl73 ? "s" in _o70 : Object.hasOwn(_o70, "s")) {
+  const _fv72 = _o68.s;
+  if (!(_pl71 && _fv72 === "str")) {
+    if (_pl71 ? "s" in _o68 : Object.hasOwn(_o68, "s")) {
       path.push("s");
-      if (!_KeyTypeFullUnion_cold_23(_fv74, path, issues)) _ok71 = false;
+      if (!_KeyTypeFullUnion_cold_23(_fv72, path, issues)) _ok69 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "s"], code: "missing_key", expected: "s" });
-      _ok71 = false;
+      _ok69 = false;
     }
   }
-  if (!_ok71) return false;
+  if (!_ok69) return false;
   return true;
 }
 
@@ -2090,21 +2198,21 @@ function _KeyTypeFullUnion_cold_25(
     });
     return false;
   }
-  const _o83 = v as _Obj;
-  let _ok84 = true;
-  const _fv85 = _o83.k;
-  const _pl86 = Object.getPrototypeOf(_o83) === Object.prototype;
-  if (!(_pl86 && typeof _fv85 === "boolean")) {
-    if (_pl86 ? "k" in _o83 : Object.hasOwn(_o83, "k")) {
+  const _o80 = v as _Obj;
+  let _ok81 = true;
+  const _fv82 = _o80.k;
+  const _pl83 = Object.getPrototypeOf(_o80) === Object.prototype;
+  if (!(_pl83 && typeof _fv82 === "boolean")) {
+    if (_pl83 ? "k" in _o80 : Object.hasOwn(_o80, "k")) {
       path.push("k");
-      if (!_KeyTypeFullUnion_cold_26(_fv85, path, issues)) _ok84 = false;
+      if (!_KeyTypeFullUnion_cold_26(_fv82, path, issues)) _ok81 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "k"], code: "missing_key", expected: "k" });
-      _ok84 = false;
+      _ok81 = false;
     }
   }
-  if (!_ok84) return false;
+  if (!_ok81) return false;
   return true;
 }
 
@@ -2139,67 +2247,67 @@ function _KeyTypeFullUnion_cold_24(
     });
     return false;
   }
-  const _o79 = v as _Obj;
-  let _ok80 = true;
-  const _fv81 = _o79.o;
-  const _pl82 = Object.getPrototypeOf(_o79) === Object.prototype;
-  if (Object.hasOwn(_o79, "x")) {
+  const _o76 = v as _Obj;
+  let _ok77 = true;
+  const _fv78 = _o76.o;
+  const _pl79 = Object.getPrototypeOf(_o76) === Object.prototype;
+  if (Object.hasOwn(_o76, "x")) {
     path.push("x");
-    if (!_KeyTypeFullUnion_cold_25(_o79.x, path, issues)) _ok80 = false;
+    if (!_KeyTypeFullUnion_cold_25(_o76.x, path, issues)) _ok77 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "x"], code: "missing_key", expected: "x" });
-    _ok80 = false;
+    _ok77 = false;
   }
-  if (!(_pl82 && _fv81 === "obj")) {
-    if (_pl82 ? "o" in _o79 : Object.hasOwn(_o79, "o")) {
+  if (!(_pl79 && _fv78 === "obj")) {
+    if (_pl79 ? "o" in _o76 : Object.hasOwn(_o76, "o")) {
       path.push("o");
-      if (!_KeyTypeFullUnion_cold_27(_fv81, path, issues)) _ok80 = false;
+      if (!_KeyTypeFullUnion_cold_27(_fv78, path, issues)) _ok77 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "o"], code: "missing_key", expected: "o" });
-      _ok80 = false;
+      _ok77 = false;
     }
   }
-  if (!_ok80) return false;
+  if (!_ok77) return false;
   return true;
 }
 
 function _KeyTypeFullUnion_str_28(v: unknown): string {
-  const _so93 = v as _Obj;
-  const _sp94 = _so93.x;
-  const _sp95 = _so93.n;
+  const _so88 = v as _Obj;
+  const _sp89 = _so88.x;
+  const _sp90 = _so88.n;
   return '{"x":' + "null" + ',"n":' + '"null"' + "}";
 }
 
 function _KeyTypeFullUnion_str_29(v: unknown): string {
-  const _so96 = v as _Obj;
-  const _sp97 = _so96.x;
-  const _sa98 = _sp97 as readonly unknown[];
-  const _len99 = _sa98.length;
-  let _s100 = "[";
-  for (let _i101 = 0; _i101 < _len99; _i101++) {
-    const _it102 = _sa98[_i101];
-    _s100 += (_i101 ? "," : "") + ("" + (_it102 as number));
+  const _so91 = v as _Obj;
+  const _sp92 = _so91.x;
+  const _sa93 = _sp92 as readonly unknown[];
+  const _len94 = _sa93.length;
+  let _s95 = "[";
+  for (let _i96 = 0; _i96 < _len94; _i96++) {
+    const _it97 = _sa93[_i96];
+    _s95 += (_i96 ? "," : "") + ("" + (_it97 as number));
   }
-  _s100 += "]";
-  const _sp103 = _so96.a;
-  return '{"x":' + _s100 + ',"a":' + '"arr"' + "}";
+  _s95 += "]";
+  const _sp98 = _so91.a;
+  return '{"x":' + _s95 + ',"a":' + '"arr"' + "}";
 }
 
 function _KeyTypeFullUnion_str_30(v: unknown): string {
-  const _so104 = v as _Obj;
-  const _sp105 = _so104.x;
-  const _sp106 = _so104.s;
-  return '{"x":' + _escStr(_sp105 as string) + ',"s":' + '"str"' + "}";
+  const _so99 = v as _Obj;
+  const _sp100 = _so99.x;
+  const _sp101 = _so99.s;
+  return '{"x":' + _escStr(_sp100 as string) + ',"s":' + '"str"' + "}";
 }
 
 function _KeyTypeFullUnion_str_31(v: unknown): string {
-  const _so107 = v as _Obj;
-  const _sp108 = _so107.x;
-  const _so109 = _sp108 as _Obj;
-  const _sp110 = _so107.o;
-  return '{"x":' + '{"k":' + (_so109.k ? "true" : "false") + "}" + ',"o":' + '"obj"' + "}";
+  const _so102 = v as _Obj;
+  const _sp103 = _so102.x;
+  const _so104 = _sp103 as _Obj;
+  const _sp105 = _so102.o;
+  return '{"x":' + '{"k":' + (_so104.k ? "true" : "false") + "}" + ',"o":' + '"obj"' + "}";
 }
 
 function _KeyTypeFullUnion_is_root(v: unknown): boolean {
@@ -2266,67 +2374,67 @@ function _KeyTypeFullUnion_cold_root(
   let _best47: _Issue[] | undefined;
   let _bd48 = -1;
   {
-    const _bi55: _Issue[] = [];
-    if (_KeyTypeFullUnion_cold_13(v, path, _bi55)) return true;
-    let _md56 = 0;
-    for (let _j57 = 0; _j57 < _bi55.length; _j57++) {
-      if (_bi55[_j57]!.path.length > _md56) _md56 = _bi55[_j57]!.path.length;
+    const _bi54: _Issue[] = [];
+    if (_KeyTypeFullUnion_cold_13(v, path, _bi54)) return true;
+    let _md55 = 0;
+    for (let _j56 = 0; _j56 < _bi54.length; _j56++) {
+      if (_bi54[_j56]!.path.length > _md55) _md55 = _bi54[_j56]!.path.length;
     }
     if (
       _best47 === undefined ||
-      _md56 > _bd48 ||
-      (_md56 === _bd48 && _bi55.length < _best47.length)
+      _md55 > _bd48 ||
+      (_md55 === _bd48 && _bi54.length < _best47.length)
     ) {
-      _best47 = _bi55;
-      _bd48 = _md56;
+      _best47 = _bi54;
+      _bd48 = _md55;
     }
   }
   {
-    const _bi67: _Issue[] = [];
-    if (_KeyTypeFullUnion_cold_17(v, path, _bi67)) return true;
-    let _md68 = 0;
-    for (let _j69 = 0; _j69 < _bi67.length; _j69++) {
-      if (_bi67[_j69]!.path.length > _md68) _md68 = _bi67[_j69]!.path.length;
+    const _bi65: _Issue[] = [];
+    if (_KeyTypeFullUnion_cold_17(v, path, _bi65)) return true;
+    let _md66 = 0;
+    for (let _j67 = 0; _j67 < _bi65.length; _j67++) {
+      if (_bi65[_j67]!.path.length > _md66) _md66 = _bi65[_j67]!.path.length;
     }
     if (
       _best47 === undefined ||
-      _md68 > _bd48 ||
-      (_md68 === _bd48 && _bi67.length < _best47.length)
+      _md66 > _bd48 ||
+      (_md66 === _bd48 && _bi65.length < _best47.length)
     ) {
-      _best47 = _bi67;
-      _bd48 = _md68;
+      _best47 = _bi65;
+      _bd48 = _md66;
     }
   }
   {
-    const _bi76: _Issue[] = [];
-    if (_KeyTypeFullUnion_cold_21(v, path, _bi76)) return true;
-    let _md77 = 0;
-    for (let _j78 = 0; _j78 < _bi76.length; _j78++) {
-      if (_bi76[_j78]!.path.length > _md77) _md77 = _bi76[_j78]!.path.length;
+    const _bi73: _Issue[] = [];
+    if (_KeyTypeFullUnion_cold_21(v, path, _bi73)) return true;
+    let _md74 = 0;
+    for (let _j75 = 0; _j75 < _bi73.length; _j75++) {
+      if (_bi73[_j75]!.path.length > _md74) _md74 = _bi73[_j75]!.path.length;
     }
     if (
       _best47 === undefined ||
-      _md77 > _bd48 ||
-      (_md77 === _bd48 && _bi76.length < _best47.length)
+      _md74 > _bd48 ||
+      (_md74 === _bd48 && _bi73.length < _best47.length)
     ) {
-      _best47 = _bi76;
-      _bd48 = _md77;
+      _best47 = _bi73;
+      _bd48 = _md74;
     }
   }
   {
-    const _bi89: _Issue[] = [];
-    if (_KeyTypeFullUnion_cold_24(v, path, _bi89)) return true;
-    let _md90 = 0;
-    for (let _j91 = 0; _j91 < _bi89.length; _j91++) {
-      if (_bi89[_j91]!.path.length > _md90) _md90 = _bi89[_j91]!.path.length;
+    const _bi84: _Issue[] = [];
+    if (_KeyTypeFullUnion_cold_24(v, path, _bi84)) return true;
+    let _md85 = 0;
+    for (let _j86 = 0; _j86 < _bi84.length; _j86++) {
+      if (_bi84[_j86]!.path.length > _md85) _md85 = _bi84[_j86]!.path.length;
     }
     if (
       _best47 === undefined ||
-      _md90 > _bd48 ||
-      (_md90 === _bd48 && _bi89.length < _best47.length)
+      _md85 > _bd48 ||
+      (_md85 === _bd48 && _bi84.length < _best47.length)
     ) {
-      _best47 = _bi89;
-      _bd48 = _md90;
+      _best47 = _bi84;
+      _bd48 = _md85;
     }
   }
   if (_best47 !== undefined && _best47.length > 0 && _bd48 > path.length) {
@@ -2366,19 +2474,19 @@ export function encodeKeyTypeFullUnion(
 }
 
 function _KeyTypeFullUnion_str_root(v: unknown): string {
-  let _su92: string;
+  let _su87: string;
   if (_KeyTypeFullUnion_is_0(v)) {
-    _su92 = _KeyTypeFullUnion_str_28(v);
+    _su87 = _KeyTypeFullUnion_str_28(v);
   } else if (_KeyTypeFullUnion_is_2(v)) {
-    _su92 = _KeyTypeFullUnion_str_29(v);
+    _su87 = _KeyTypeFullUnion_str_29(v);
   } else if (_KeyTypeFullUnion_is_4(v)) {
-    _su92 = _KeyTypeFullUnion_str_30(v);
+    _su87 = _KeyTypeFullUnion_str_30(v);
   } else if (_KeyTypeFullUnion_is_6(v)) {
-    _su92 = _KeyTypeFullUnion_str_31(v);
+    _su87 = _KeyTypeFullUnion_str_31(v);
   } else {
     throw new RangeError("No union branch matches within the stringify depth limit");
   }
-  return _su92;
+  return _su87;
 }
 
 export function stringifyKeyTypeFullUnion(
@@ -2495,20 +2603,20 @@ function _MultiTagUnion_cold_9(v: unknown, path: (string | number)[], issues: _I
 }
 
 function _MultiTagUnion_coldr_8(v: _Obj, path: (string | number)[], issues: _Issue[]): boolean {
-  let _ok15 = true;
-  const _fv16 = v.gamma;
-  const _pl17 = Object.getPrototypeOf(v) === Object.prototype;
-  if (!(_pl17 && typeof _fv16 === "string")) {
-    if (_pl17 ? "gamma" in v : Object.hasOwn(v, "gamma")) {
+  let _ok14 = true;
+  const _fv15 = v.gamma;
+  const _pl16 = Object.getPrototypeOf(v) === Object.prototype;
+  if (!(_pl16 && typeof _fv15 === "string")) {
+    if (_pl16 ? "gamma" in v : Object.hasOwn(v, "gamma")) {
       path.push("gamma");
-      if (!_MultiTagUnion_cold_9(_fv16, path, issues)) _ok15 = false;
+      if (!_MultiTagUnion_cold_9(_fv15, path, issues)) _ok14 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "gamma"], code: "missing_key", expected: "gamma" });
-      _ok15 = false;
+      _ok14 = false;
     }
   }
-  if (!_ok15) return false;
+  if (!_ok14) return false;
   return true;
 }
 
@@ -2517,8 +2625,8 @@ function _MultiTagUnion_strr_10(v: _Obj): string {
 }
 
 function _MultiTagUnion_strr_11(v: _Obj): string {
-  const _sp20 = v.gamma;
-  return '{"kind":"' + (v.kind as string) + '","gamma":' + _escStr(_sp20 as string) + "}";
+  const _sp18 = v.gamma;
+  return '{"kind":"' + (v.kind as string) + '","gamma":' + _escStr(_sp18 as string) + "}";
 }
 
 function _MultiTagUnion_is_root(v: unknown): boolean {
@@ -2570,24 +2678,24 @@ function _MultiTagUnion_cold_root(
     issues.push({ path: [...path], code: "invalid_union" });
     return false;
   }
-  const _uo19 = v as _Obj;
-  if (!Object.hasOwn(_uo19, "kind")) {
+  const _uo17 = v as _Obj;
+  if (!Object.hasOwn(_uo17, "kind")) {
     issues.push({ path: [...path, "kind"], code: "missing_key", expected: "kind" });
     return false;
   }
-  switch (_uo19.kind) {
+  switch (_uo17.kind) {
     case "a":
     case "b":
-      return _MultiTagUnion_coldr_6(_uo19, path, issues);
+      return _MultiTagUnion_coldr_6(_uo17, path, issues);
     case "c":
     case "d":
-      return _MultiTagUnion_coldr_8(_uo19, path, issues);
+      return _MultiTagUnion_coldr_8(_uo17, path, issues);
     default:
       issues.push({
         path: [...path, "kind"],
         code: "invalid_enum",
         expected: "a | b | c | d",
-        received: _describeType(_uo19.kind),
+        received: _describeType(_uo17.kind),
       });
       return false;
   }
@@ -2619,21 +2727,21 @@ export function encodeMultiTagUnion(
 }
 
 function _MultiTagUnion_str_root(v: unknown): string {
-  const _suo21 = v as _Obj;
-  let _su22: string;
-  switch (_suo21.kind) {
+  const _suo19 = v as _Obj;
+  let _su20: string;
+  switch (_suo19.kind) {
     case "a":
     case "b":
-      _su22 = _MultiTagUnion_strr_10(_suo21);
+      _su20 = _MultiTagUnion_strr_10(_suo19);
       break;
     case "c":
     case "d":
-      _su22 = _MultiTagUnion_strr_11(_suo21);
+      _su20 = _MultiTagUnion_strr_11(_suo19);
       break;
     default:
       throw new TypeError("Invalid union discriminator");
   }
-  return _su22;
+  return _su20;
 }
 
 export function stringifyMultiTagUnion(v: InferOut<typeof _Schemas.MultiTagUnionSchema>): string {
@@ -3117,9 +3225,9 @@ function _NullishMatrix_cold_7(v: unknown, path: (string | number)[], issues: _I
   const _o35 = v as _Obj;
   let _ok36 = true;
   const _ks37 = Object.keys(_o35);
-  for (let _i = 0; _i < _ks37.length; _i++) {
-    const _k38 = _ks37[_i]!;
-    issues.push({ path: [...path, _k38], code: "unrecognized_key" });
+  for (let _i38 = 0; _i38 < _ks37.length; _i38++) {
+    const _k39 = _ks37[_i38]!;
+    issues.push({ path: [...path, _k39], code: "unrecognized_key" });
     _ok36 = false;
   }
   if (!_ok36) return false;
@@ -3465,62 +3573,62 @@ export function encodeNullishMatrix(
 }
 
 function _NullishMatrix_str_root(v: unknown): string {
-  const _so63 = v as _Obj;
-  let _s64 = "{";
-  let _sep65 = "";
-  if (Object.hasOwn(_so63, "nullOrUndef")) {
-    const _sp66 = _so63.nullOrUndef;
-    if (_sp66 !== undefined) {
-      let _sn67 = "null";
-      if (_sp66 !== null) {
-        let _su68 = "null";
-        if (_sp66 !== undefined) {
-          _su68 = _escStr(_sp66 as string);
+  const _so62 = v as _Obj;
+  let _s63 = "{";
+  let _sep64 = "";
+  if (Object.hasOwn(_so62, "nullOrUndef")) {
+    const _sp65 = _so62.nullOrUndef;
+    if (_sp65 !== undefined) {
+      let _sn66 = "null";
+      if (_sp65 !== null) {
+        let _su67 = "null";
+        if (_sp65 !== undefined) {
+          _su67 = _escStr(_sp65 as string);
         }
-        _sn67 = _su68;
+        _sn66 = _su67;
       }
-      _s64 += _sep65 + '"nullOrUndef":' + _sn67;
-      _sep65 = ",";
+      _s63 += _sep64 + '"nullOrUndef":' + _sn66;
+      _sep64 = ",";
     }
   }
-  if (Object.hasOwn(_so63, "optNullable")) {
-    const _sp69 = _so63.optNullable;
-    if (_sp69 !== undefined) {
-      let _sn70 = "null";
-      if (_sp69 !== null) {
-        _sn70 = "" + (_sp69 as number);
+  if (Object.hasOwn(_so62, "optNullable")) {
+    const _sp68 = _so62.optNullable;
+    if (_sp68 !== undefined) {
+      let _sn69 = "null";
+      if (_sp68 !== null) {
+        _sn69 = "" + (_sp68 as number);
       }
-      _s64 += _sep65 + '"optNullable":' + _sn70;
-      _sep65 = ",";
+      _s63 += _sep64 + '"optNullable":' + _sn69;
+      _sep64 = ",";
     }
   }
-  if (Object.hasOwn(_so63, "defaultNull")) {
-    const _sp71 = _so63.defaultNull;
-    if (_sp71 !== undefined) {
-      let _sn72 = "null";
-      if (_sp71 !== null) {
-        _sn72 = _escStr(_sp71 as string);
+  if (Object.hasOwn(_so62, "defaultNull")) {
+    const _sp70 = _so62.defaultNull;
+    if (_sp70 !== undefined) {
+      let _sn71 = "null";
+      if (_sp70 !== null) {
+        _sn71 = _escStr(_sp70 as string);
       }
-      _s64 += _sep65 + '"defaultNull":' + _sn72;
-      _sep65 = ",";
+      _s63 += _sep64 + '"defaultNull":' + _sn71;
+      _sep64 = ",";
     }
   }
-  if (Object.hasOwn(_so63, "emptyTuple")) {
-    const _sp73 = _so63.emptyTuple;
-    if (_sp73 !== undefined) {
-      const _st74 = _sp73 as readonly unknown[];
-      _s64 += _sep65 + '"emptyTuple":' + "[]";
-      _sep65 = ",";
+  if (Object.hasOwn(_so62, "emptyTuple")) {
+    const _sp72 = _so62.emptyTuple;
+    if (_sp72 !== undefined) {
+      const _st73 = _sp72 as readonly unknown[];
+      _s63 += _sep64 + '"emptyTuple":' + "[]";
+      _sep64 = ",";
     }
   }
-  if (Object.hasOwn(_so63, "emptyStrictObj")) {
-    const _sp75 = _so63.emptyStrictObj;
-    if (_sp75 !== undefined) {
-      const _so76 = _sp75 as _Obj;
-      _s64 += _sep65 + '"emptyStrictObj":' + "{}";
+  if (Object.hasOwn(_so62, "emptyStrictObj")) {
+    const _sp74 = _so62.emptyStrictObj;
+    if (_sp74 !== undefined) {
+      const _so75 = _sp74 as _Obj;
+      _s63 += _sep64 + '"emptyStrictObj":' + "{}";
     }
   }
-  return _s64 + "}";
+  return _s63 + "}";
 }
 
 export function stringifyNullishMatrix(v: InferOut<typeof _Schemas.NullishMatrixSchema>): string {
@@ -3647,20 +3755,20 @@ function _NumberTagUnion_cold_12(v: unknown, path: (string | number)[], issues: 
 }
 
 function _NumberTagUnion_coldr_11(v: _Obj, path: (string | number)[], issues: _Issue[]): boolean {
-  let _ok17 = true;
-  const _fv18 = v.err;
-  const _pl19 = Object.getPrototypeOf(v) === Object.prototype;
-  if (!(_pl19 && typeof _fv18 === "string")) {
-    if (_pl19 ? "err" in v : Object.hasOwn(v, "err")) {
+  let _ok16 = true;
+  const _fv17 = v.err;
+  const _pl18 = Object.getPrototypeOf(v) === Object.prototype;
+  if (!(_pl18 && typeof _fv17 === "string")) {
+    if (_pl18 ? "err" in v : Object.hasOwn(v, "err")) {
       path.push("err");
-      if (!_NumberTagUnion_cold_12(_fv18, path, issues)) _ok17 = false;
+      if (!_NumberTagUnion_cold_12(_fv17, path, issues)) _ok16 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "err"], code: "missing_key", expected: "err" });
-      _ok17 = false;
+      _ok16 = false;
     }
   }
-  if (!_ok17) return false;
+  if (!_ok16) return false;
   return true;
 }
 
@@ -3674,38 +3782,38 @@ function _NumberTagUnion_cold_14(v: unknown, path: (string | number)[], issues: 
     });
     return false;
   }
-  let _ok24 = true;
+  let _ok22 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok24 = false;
+    _ok22 = false;
   }
   if (!Number.isInteger(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
-    _ok24 = false;
+    _ok22 = false;
   }
   if (v < 0) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0" });
-    _ok24 = false;
+    _ok22 = false;
   }
-  if (!_ok24) return false;
+  if (!_ok22) return false;
   return true;
 }
 
 function _NumberTagUnion_coldr_13(v: _Obj, path: (string | number)[], issues: _Issue[]): boolean {
-  let _ok21 = true;
-  const _fv22 = v.retryAfter;
-  const _pl23 = Object.getPrototypeOf(v) === Object.prototype;
-  if (!(_pl23 && typeof _fv22 === "number" && Number.isInteger(_fv22) && _fv22 >= 0)) {
-    if (_pl23 ? "retryAfter" in v : Object.hasOwn(v, "retryAfter")) {
+  let _ok19 = true;
+  const _fv20 = v.retryAfter;
+  const _pl21 = Object.getPrototypeOf(v) === Object.prototype;
+  if (!(_pl21 && typeof _fv20 === "number" && Number.isInteger(_fv20) && _fv20 >= 0)) {
+    if (_pl21 ? "retryAfter" in v : Object.hasOwn(v, "retryAfter")) {
       path.push("retryAfter");
-      if (!_NumberTagUnion_cold_14(_fv22, path, issues)) _ok21 = false;
+      if (!_NumberTagUnion_cold_14(_fv20, path, issues)) _ok19 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "retryAfter"], code: "missing_key", expected: "retryAfter" });
-      _ok21 = false;
+      _ok19 = false;
     }
   }
-  if (!_ok21) return false;
+  if (!_ok19) return false;
   return true;
 }
 
@@ -3714,8 +3822,8 @@ function _NumberTagUnion_strr_15(v: _Obj): string {
 }
 
 function _NumberTagUnion_strr_16(v: _Obj): string {
-  const _sp27 = v.err;
-  return '{"code":' + (v.code as number) + ',"err":' + _escStr(_sp27 as string) + "}";
+  const _sp24 = v.err;
+  return '{"code":' + (v.code as number) + ',"err":' + _escStr(_sp24 as string) + "}";
 }
 
 function _NumberTagUnion_strr_17(v: _Obj): string {
@@ -3773,24 +3881,24 @@ function _NumberTagUnion_cold_root(
     issues.push({ path: [...path], code: "invalid_union" });
     return false;
   }
-  const _uo26 = v as _Obj;
-  if (!Object.hasOwn(_uo26, "code")) {
+  const _uo23 = v as _Obj;
+  if (!Object.hasOwn(_uo23, "code")) {
     issues.push({ path: [...path, "code"], code: "missing_key", expected: "code" });
     return false;
   }
-  switch (_uo26.code) {
+  switch (_uo23.code) {
     case 0:
-      return _NumberTagUnion_coldr_9(_uo26, path, issues);
+      return _NumberTagUnion_coldr_9(_uo23, path, issues);
     case 1:
-      return _NumberTagUnion_coldr_11(_uo26, path, issues);
+      return _NumberTagUnion_coldr_11(_uo23, path, issues);
     case 2:
-      return _NumberTagUnion_coldr_13(_uo26, path, issues);
+      return _NumberTagUnion_coldr_13(_uo23, path, issues);
     default:
       issues.push({
         path: [...path, "code"],
         code: "invalid_enum",
         expected: "0 | 1 | 2",
-        received: _describeType(_uo26.code),
+        received: _describeType(_uo23.code),
       });
       return false;
   }
@@ -3822,22 +3930,22 @@ export function encodeNumberTagUnion(
 }
 
 function _NumberTagUnion_str_root(v: unknown): string {
-  const _suo28 = v as _Obj;
-  let _su29: string;
-  switch (_suo28.code) {
+  const _suo25 = v as _Obj;
+  let _su26: string;
+  switch (_suo25.code) {
     case 0:
-      _su29 = _NumberTagUnion_strr_15(_suo28);
+      _su26 = _NumberTagUnion_strr_15(_suo25);
       break;
     case 1:
-      _su29 = _NumberTagUnion_strr_16(_suo28);
+      _su26 = _NumberTagUnion_strr_16(_suo25);
       break;
     case 2:
-      _su29 = _NumberTagUnion_strr_17(_suo28);
+      _su26 = _NumberTagUnion_strr_17(_suo25);
       break;
     default:
       throw new TypeError("Invalid union discriminator");
   }
-  return _su29;
+  return _su26;
 }
 
 export function stringifyNumberTagUnion(v: InferOut<typeof _Schemas.NumberTagUnionSchema>): string {
@@ -4035,12 +4143,6 @@ function _NumericTorture_cold_7(v: unknown, path: (string | number)[], issues: _
   return true;
 }
 
-function _NumericTorture_is_8(v: unknown): boolean {
-  if (typeof v !== "bigint" || v < -100000000000000000000n || v > 100000000000000000000n)
-    return false;
-  return true;
-}
-
 function _NumericTorture_is_root(v: unknown): boolean {
   if (typeof v !== "object" || v === null) return false;
   const _o0 = v as _Obj;
@@ -4218,7 +4320,12 @@ function _NumericTorture_cold_root(
     }
   }
   const _fv32 = _o17.big;
-  if (!(_pl20 && _NumericTorture_is_8(_fv32))) {
+  if (!(
+    _pl20 &&
+    typeof _fv32 === "bigint" &&
+    _fv32 >= -100000000000000000000n &&
+    _fv32 <= 100000000000000000000n
+  )) {
     if (_pl20 ? "big" in _o17 : Object.hasOwn(_o17, "big")) {
       path.push("big");
       if (!_NumericTorture_cold_7(_fv32, path, issues)) _ok18 = false;
@@ -4257,22 +4364,22 @@ export function encodeNumericTorture(
 }
 
 function _NumericTorture_str_root(v: unknown): string {
-  const _so34 = v as _Obj;
-  const _sp35 = _so34.big;
+  const _so33 = v as _Obj;
+  const _sp34 = _so33.big;
   throw new TypeError("Cannot JSON-stringify bare bigint without a codec (use bigintString)");
   return (
     '{"decStep":' +
-    (_so34.decStep as number) +
+    (_so33.decStep as number) +
     ',"quarterStep":' +
-    (_so34.quarterStep as number) +
+    (_so33.quarterStep as number) +
     ',"intStep":' +
-    (_so34.intStep as number) +
+    (_so33.intStep as number) +
     ',"hugeEven":' +
-    (_so34.hugeEven as number) +
+    (_so33.hugeEven as number) +
     ',"openInterval":' +
-    (_so34.openInterval as number) +
+    (_so33.openInterval as number) +
     ',"safe":' +
-    (_so34.safe as number) +
+    (_so33.safe as number) +
     ',"big":' +
     "" +
     "}"
@@ -4419,12 +4526,12 @@ function _OverlappingPriorityUnion_cold_9(
     });
     return false;
   }
-  let _ok29 = true;
+  let _ok28 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok29 = false;
+    _ok28 = false;
   }
-  if (!_ok29) return false;
+  if (!_ok28) return false;
   return true;
 }
 
@@ -4442,45 +4549,45 @@ function _OverlappingPriorityUnion_cold_8(
     });
     return false;
   }
-  const _o25 = v as _Obj;
-  let _ok26 = true;
-  const _fv27 = _o25.a;
-  const _pl28 = Object.getPrototypeOf(_o25) === Object.prototype;
-  if (!(_pl28 && typeof _fv27 === "string")) {
-    if (_pl28 ? "a" in _o25 : Object.hasOwn(_o25, "a")) {
+  const _o24 = v as _Obj;
+  let _ok25 = true;
+  const _fv26 = _o24.a;
+  const _pl27 = Object.getPrototypeOf(_o24) === Object.prototype;
+  if (!(_pl27 && typeof _fv26 === "string")) {
+    if (_pl27 ? "a" in _o24 : Object.hasOwn(_o24, "a")) {
       path.push("a");
-      if (!_OverlappingPriorityUnion_cold_7(_fv27, path, issues)) _ok26 = false;
+      if (!_OverlappingPriorityUnion_cold_7(_fv26, path, issues)) _ok25 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "a"], code: "missing_key", expected: "a" });
-      _ok26 = false;
+      _ok25 = false;
     }
   }
-  const _fv30 = _o25.b;
-  if (!(_pl28 && typeof _fv30 === "number" && Number.isFinite(_fv30))) {
-    if (_pl28 ? "b" in _o25 : Object.hasOwn(_o25, "b")) {
+  const _fv29 = _o24.b;
+  if (!(_pl27 && typeof _fv29 === "number" && Number.isFinite(_fv29))) {
+    if (_pl27 ? "b" in _o24 : Object.hasOwn(_o24, "b")) {
       path.push("b");
-      if (!_OverlappingPriorityUnion_cold_9(_fv30, path, issues)) _ok26 = false;
+      if (!_OverlappingPriorityUnion_cold_9(_fv29, path, issues)) _ok25 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "b"], code: "missing_key", expected: "b" });
-      _ok26 = false;
+      _ok25 = false;
     }
   }
-  if (!_ok26) return false;
+  if (!_ok25) return false;
   return true;
 }
 
 function _OverlappingPriorityUnion_str_10(v: unknown): string {
-  const _so36 = v as _Obj;
-  const _sp37 = _so36.a;
-  return '{"a":' + _escStr(_sp37 as string) + "}";
+  const _so34 = v as _Obj;
+  const _sp35 = _so34.a;
+  return '{"a":' + _escStr(_sp35 as string) + "}";
 }
 
 function _OverlappingPriorityUnion_str_11(v: unknown): string {
-  const _so38 = v as _Obj;
-  const _sp39 = _so38.a;
-  return '{"a":' + _escStr(_sp39 as string) + ',"b":' + (_so38.b as number) + "}";
+  const _so36 = v as _Obj;
+  const _sp37 = _so36.a;
+  return '{"a":' + _escStr(_sp37 as string) + ',"b":' + (_so36.b as number) + "}";
 }
 
 function _OverlappingPriorityUnion_is_root(v: unknown): boolean {
@@ -4514,35 +4621,35 @@ function _OverlappingPriorityUnion_cold_root(
   let _best15: _Issue[] | undefined;
   let _bd16 = -1;
   {
-    const _bi22: _Issue[] = [];
-    if (_OverlappingPriorityUnion_cold_6(v, path, _bi22)) return true;
-    let _md23 = 0;
-    for (let _j24 = 0; _j24 < _bi22.length; _j24++) {
-      if (_bi22[_j24]!.path.length > _md23) _md23 = _bi22[_j24]!.path.length;
+    const _bi21: _Issue[] = [];
+    if (_OverlappingPriorityUnion_cold_6(v, path, _bi21)) return true;
+    let _md22 = 0;
+    for (let _j23 = 0; _j23 < _bi21.length; _j23++) {
+      if (_bi21[_j23]!.path.length > _md22) _md22 = _bi21[_j23]!.path.length;
     }
     if (
       _best15 === undefined ||
-      _md23 > _bd16 ||
-      (_md23 === _bd16 && _bi22.length < _best15.length)
+      _md22 > _bd16 ||
+      (_md22 === _bd16 && _bi21.length < _best15.length)
     ) {
-      _best15 = _bi22;
-      _bd16 = _md23;
+      _best15 = _bi21;
+      _bd16 = _md22;
     }
   }
   {
-    const _bi32: _Issue[] = [];
-    if (_OverlappingPriorityUnion_cold_8(v, path, _bi32)) return true;
-    let _md33 = 0;
-    for (let _j34 = 0; _j34 < _bi32.length; _j34++) {
-      if (_bi32[_j34]!.path.length > _md33) _md33 = _bi32[_j34]!.path.length;
+    const _bi30: _Issue[] = [];
+    if (_OverlappingPriorityUnion_cold_8(v, path, _bi30)) return true;
+    let _md31 = 0;
+    for (let _j32 = 0; _j32 < _bi30.length; _j32++) {
+      if (_bi30[_j32]!.path.length > _md31) _md31 = _bi30[_j32]!.path.length;
     }
     if (
       _best15 === undefined ||
-      _md33 > _bd16 ||
-      (_md33 === _bd16 && _bi32.length < _best15.length)
+      _md31 > _bd16 ||
+      (_md31 === _bd16 && _bi30.length < _best15.length)
     ) {
-      _best15 = _bi32;
-      _bd16 = _md33;
+      _best15 = _bi30;
+      _bd16 = _md31;
     }
   }
   if (_best15 !== undefined && _best15.length > 0 && _bd16 > path.length) {
@@ -4582,15 +4689,15 @@ export function encodeOverlappingPriorityUnion(
 }
 
 function _OverlappingPriorityUnion_str_root(v: unknown): string {
-  let _su35: string;
+  let _su33: string;
   if (_OverlappingPriorityUnion_is_0(v)) {
-    _su35 = _OverlappingPriorityUnion_str_10(v);
+    _su33 = _OverlappingPriorityUnion_str_10(v);
   } else if (_OverlappingPriorityUnion_is_2(v)) {
-    _su35 = _OverlappingPriorityUnion_str_11(v);
+    _su33 = _OverlappingPriorityUnion_str_11(v);
   } else {
     throw new RangeError("No union branch matches within the stringify depth limit");
   }
-  return _su35;
+  return _su33;
 }
 
 export function stringifyOverlappingPriorityUnion(
@@ -4882,38 +4989,38 @@ function _RecursiveCodecTree_cold_lazy_CodecTreeNode(
 function _RecursiveCodecTree_enc_lazy_CodecTreeNode(v: unknown, _depth = 0): unknown {
   if (_depth > 128) return _FAIL;
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o35 = v as _Obj;
-  const _r36 = _o35.id;
-  if (Object.getPrototypeOf(_o35) !== Object.prototype && !_RecursiveCodecTree_own_0(_o35))
+  const _o34 = v as _Obj;
+  const _r35 = _o34.id;
+  if (Object.getPrototypeOf(_o34) !== Object.prototype && !_RecursiveCodecTree_own_0(_o34))
     return _FAIL;
-  if (Array.isArray(_o35)) return _FAIL;
-  if (typeof _r36 !== "bigint") return _FAIL;
-  const _ce37: unknown = _r36.toString();
-  if (typeof _ce37 !== "string" || !_RecursiveCodecTree_re0.test(_ce37)) return _FAIL;
-  const _r38 = _o35.at;
-  if (!(_r38 instanceof Date)) return _FAIL;
-  const _ms39 = _r38.getTime();
-  if (Number.isNaN(_ms39) || _ms39 < -62167219200000 || _ms39 > 253402300799999) return _FAIL;
-  const _ce40: unknown = _r38.toISOString();
+  if (Array.isArray(_o34)) return _FAIL;
+  if (typeof _r35 !== "bigint") return _FAIL;
+  const _ce36: unknown = _r35.toString();
+  if (typeof _ce36 !== "string" || !_RecursiveCodecTree_re0.test(_ce36)) return _FAIL;
+  const _r37 = _o34.at;
+  if (!(_r37 instanceof Date)) return _FAIL;
+  const _ms38 = _r37.getTime();
+  if (Number.isNaN(_ms38) || _ms38 < -62167219200000 || _ms38 > 253402300799999) return _FAIL;
+  const _ce39: unknown = _r37.toISOString();
   if (
-    typeof _ce40 !== "string" ||
-    !_RecursiveCodecTree_fmt_iso_datetime.test(_ce40) ||
-    !_validateIsoDateTime(_ce40)
+    typeof _ce39 !== "string" ||
+    !_RecursiveCodecTree_fmt_iso_datetime.test(_ce39) ||
+    !_validateIsoDateTime(_ce39)
   )
     return _FAIL;
-  const _r41 = _o35.children;
-  if (!Array.isArray(_r41)) return _FAIL;
-  const _len43 = _r41.length;
-  const _arr42 = new Array<unknown>(_len43);
-  for (let _i44 = 0; _i44 < _len43; _i44++) {
-    const _it45: unknown = _r41[_i44];
-    const _lz46 = _RecursiveCodecTree_enc_lazy_CodecTreeNode(_it45, _depth + 1);
-    if (_lz46 === _FAIL) return _FAIL;
-    _arr42[_i44] = _lz46;
+  const _r40 = _o34.children;
+  if (!Array.isArray(_r40)) return _FAIL;
+  const _len42 = _r40.length;
+  const _arr41 = new Array<unknown>(_len42);
+  for (let _i43 = 0; _i43 < _len42; _i43++) {
+    const _it44: unknown = _r40[_i43];
+    const _lz45 = _RecursiveCodecTree_enc_lazy_CodecTreeNode(_it44, _depth + 1);
+    if (_lz45 === _FAIL) return _FAIL;
+    _arr41[_i43] = _lz45;
   }
-  const _shared47 = _shareUnchanged(_r41, _arr42);
-  const _out48: Record<string, unknown> = { id: _ce37, at: _ce40, children: _shared47 };
-  return _out48;
+  const _shared46 = _shareUnchanged(_r40, _arr41);
+  const _out47: Record<string, unknown> = { id: _ce36, at: _ce39, children: _shared46 };
+  return _out47;
 }
 
 function _RecursiveCodecTree_coldEnc_9(
@@ -4949,12 +5056,12 @@ function _RecursiveCodecTree_coldEnc_10(
     });
     return false;
   }
-  let _ok52 = true;
+  let _ok51 = true;
   if (!_RecursiveCodecTree_re0.test(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "integer" });
-    _ok52 = false;
+    _ok51 = false;
   }
-  if (!_ok52) return false;
+  if (!_ok51) return false;
   return true;
 }
 
@@ -4965,8 +5072,8 @@ function _RecursiveCodecTree_coldEnc_8(
   _depth = 0,
 ): boolean {
   if (!_RecursiveCodecTree_coldEnc_9(v, path, issues, _depth)) return false;
-  const _ce51: unknown = (v as bigint).toString();
-  if (!_RecursiveCodecTree_coldEnc_10(_ce51, path, issues, _depth)) return false;
+  const _ce50: unknown = (v as bigint).toString();
+  if (!_RecursiveCodecTree_coldEnc_10(_ce50, path, issues, _depth)) return false;
   return true;
 }
 
@@ -4985,17 +5092,17 @@ function _RecursiveCodecTree_coldEnc_12(
     });
     return false;
   }
-  const _ms53 = v.getTime();
-  let _ok54 = true;
-  if (_ms53 < -62167219200000) {
+  const _ms52 = v.getTime();
+  let _ok53 = true;
+  if (_ms52 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
-    _ok54 = false;
+    _ok53 = false;
   }
-  if (_ms53 > 253402300799999) {
+  if (_ms52 > 253402300799999) {
     issues.push({ path: [...path], code: "too_big", expected: "<= 9999-12-31T23:59:59.999Z" });
-    _ok54 = false;
+    _ok53 = false;
   }
-  if (!_ok54) return false;
+  if (!_ok53) return false;
   return true;
 }
 
@@ -5014,12 +5121,12 @@ function _RecursiveCodecTree_coldEnc_13(
     });
     return false;
   }
-  let _ok56 = true;
+  let _ok55 = true;
   if (!_RecursiveCodecTree_fmt_iso_datetime.test(v) || !_validateIsoDateTime(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "iso-datetime" });
-    _ok56 = false;
+    _ok55 = false;
   }
-  if (!_ok56) return false;
+  if (!_ok55) return false;
   return true;
 }
 
@@ -5030,8 +5137,8 @@ function _RecursiveCodecTree_coldEnc_11(
   _depth = 0,
 ): boolean {
   if (!_RecursiveCodecTree_coldEnc_12(v, path, issues, _depth)) return false;
-  const _ce55: unknown = (v as Date).toISOString();
-  if (!_RecursiveCodecTree_coldEnc_13(_ce55, path, issues, _depth)) return false;
+  const _ce54: unknown = (v as Date).toISOString();
+  if (!_RecursiveCodecTree_coldEnc_13(_ce54, path, issues, _depth)) return false;
   return true;
 }
 
@@ -5050,14 +5157,14 @@ function _RecursiveCodecTree_coldEnc_14(
     });
     return false;
   }
-  let _ok57 = true;
-  for (let _i58 = 0; _i58 < v.length; _i58++) {
-    path.push(_i58);
-    if (!_RecursiveCodecTree_coldEnc_lazy_CodecTreeNode(v[_i58], path, issues, _depth + 1))
-      _ok57 = false;
+  let _ok56 = true;
+  for (let _i57 = 0; _i57 < v.length; _i57++) {
+    path.push(_i57);
+    if (!_RecursiveCodecTree_coldEnc_lazy_CodecTreeNode(v[_i57], path, issues, _depth + 1))
+      _ok56 = false;
     path.pop();
   }
-  if (!_ok57) return false;
+  if (!_ok56) return false;
   return true;
 }
 
@@ -5080,61 +5187,61 @@ function _RecursiveCodecTree_coldEnc_lazy_CodecTreeNode(
     });
     return false;
   }
-  const _o49 = v as _Obj;
-  let _ok50 = true;
-  if (Object.hasOwn(_o49, "id")) {
+  const _o48 = v as _Obj;
+  let _ok49 = true;
+  if (Object.hasOwn(_o48, "id")) {
     path.push("id");
-    if (!_RecursiveCodecTree_coldEnc_8(_o49.id, path, issues, _depth)) _ok50 = false;
+    if (!_RecursiveCodecTree_coldEnc_8(_o48.id, path, issues, _depth)) _ok49 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "id"], code: "missing_key", expected: "id" });
-    _ok50 = false;
+    _ok49 = false;
   }
-  if (Object.hasOwn(_o49, "at")) {
+  if (Object.hasOwn(_o48, "at")) {
     path.push("at");
-    if (!_RecursiveCodecTree_coldEnc_11(_o49.at, path, issues, _depth)) _ok50 = false;
+    if (!_RecursiveCodecTree_coldEnc_11(_o48.at, path, issues, _depth)) _ok49 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "at"], code: "missing_key", expected: "at" });
-    _ok50 = false;
+    _ok49 = false;
   }
-  if (Object.hasOwn(_o49, "children")) {
+  if (Object.hasOwn(_o48, "children")) {
     path.push("children");
-    if (!_RecursiveCodecTree_coldEnc_14(_o49.children, path, issues, _depth)) _ok50 = false;
+    if (!_RecursiveCodecTree_coldEnc_14(_o48.children, path, issues, _depth)) _ok49 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "children"], code: "missing_key", expected: "children" });
-    _ok50 = false;
+    _ok49 = false;
   }
-  if (!_ok50) return false;
+  if (!_ok49) return false;
   return true;
 }
 
 function _RecursiveCodecTree_str_lazy_CodecTreeNode(v: unknown, _depth = 0): string {
   if (_depth > 128) throw new RangeError("Max stringify depth (128) exceeded");
-  const _so60 = v as _Obj;
-  const _sp61 = _so60.id;
-  const _sp62 = _so60.at;
-  const _sp63 = _so60.children;
-  const _sa64 = _sp63 as readonly unknown[];
-  const _len65 = _sa64.length;
-  let _s66 = "[";
-  for (let _i67 = 0; _i67 < _len65; _i67++) {
-    const _it68 = _sa64[_i67];
-    _s66 += (_i67 ? "," : "") + _RecursiveCodecTree_str_lazy_CodecTreeNode(_it68, _depth + 1);
+  const _so58 = v as _Obj;
+  const _sp59 = _so58.id;
+  const _sp60 = _so58.at;
+  const _sp61 = _so58.children;
+  const _sa62 = _sp61 as readonly unknown[];
+  const _len63 = _sa62.length;
+  let _s64 = "[";
+  for (let _i65 = 0; _i65 < _len63; _i65++) {
+    const _it66 = _sa62[_i65];
+    _s64 += (_i65 ? "," : "") + _RecursiveCodecTree_str_lazy_CodecTreeNode(_it66, _depth + 1);
   }
-  _s66 += "]";
+  _s64 += "]";
   return (
     '{"id":' +
     '"' +
-    (_sp61 as bigint).toString() +
+    (_sp59 as bigint).toString() +
     '"' +
     ',"at":' +
     '"' +
-    (_sp62 as Date).toISOString() +
+    (_sp60 as Date).toISOString() +
     '"' +
     ',"children":' +
-    _s66 +
+    _s64 +
     "}"
   );
 }
@@ -5187,9 +5294,9 @@ export function parseRecursiveCodecTree(
 }
 
 function _RecursiveCodecTree_enc_root(v: unknown): unknown {
-  const _lz34 = _RecursiveCodecTree_enc_lazy_CodecTreeNode(v, 1);
-  if (_lz34 === _FAIL) return _FAIL;
-  return _lz34;
+  const _lz33 = _RecursiveCodecTree_enc_lazy_CodecTreeNode(v, 1);
+  if (_lz33 === _FAIL) return _FAIL;
+  return _lz33;
 }
 
 function _RecursiveCodecTree_coldEnc_root(
@@ -5817,20 +5924,20 @@ function _TypiaFsBucket_cold_23(
     });
     return false;
   }
-  let _ok121 = true;
+  let _ok120 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok121 = false;
+    _ok120 = false;
   }
   if (!Number.isInteger(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
-    _ok121 = false;
+    _ok120 = false;
   }
   if (v < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1" });
-    _ok121 = false;
+    _ok120 = false;
   }
-  if (!_ok121) return false;
+  if (!_ok120) return false;
   return true;
 }
 
@@ -5849,20 +5956,20 @@ function _TypiaFsBucket_cold_24(
     });
     return false;
   }
-  let _ok124 = true;
+  let _ok123 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok124 = false;
+    _ok123 = false;
   }
   if (!Number.isInteger(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
-    _ok124 = false;
+    _ok123 = false;
   }
   if (v < 0) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0" });
-    _ok124 = false;
+    _ok123 = false;
   }
-  if (!_ok124) return false;
+  if (!_ok123) return false;
   return true;
 }
 
@@ -5881,98 +5988,98 @@ function _TypiaFsBucket_cold_20(
     });
     return false;
   }
-  const _o113 = v as _Obj;
-  let _ok114 = true;
-  const _fv115 = _o113.type;
-  const _pl116 = Object.getPrototypeOf(_o113) === Object.prototype;
-  if (!(_pl116 && _fv115 === "file")) {
-    if (_pl116 ? "type" in _o113 : Object.hasOwn(_o113, "type")) {
+  const _o112 = v as _Obj;
+  let _ok113 = true;
+  const _fv114 = _o112.type;
+  const _pl115 = Object.getPrototypeOf(_o112) === Object.prototype;
+  if (!(_pl115 && _fv114 === "file")) {
+    if (_pl115 ? "type" in _o112 : Object.hasOwn(_o112, "type")) {
       path.push("type");
-      if (!_TypiaFsBucket_cold_21(_fv115, path, issues, _depth)) _ok114 = false;
+      if (!_TypiaFsBucket_cold_21(_fv114, path, issues, _depth)) _ok113 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "type"], code: "missing_key", expected: "type" });
-      _ok114 = false;
+      _ok113 = false;
     }
   }
-  const _fv117 = _o113.extension;
-  if (!(_pl116 && _fv117 === "jpg")) {
-    if (_pl116 ? "extension" in _o113 : Object.hasOwn(_o113, "extension")) {
+  const _fv116 = _o112.extension;
+  if (!(_pl115 && _fv116 === "jpg")) {
+    if (_pl115 ? "extension" in _o112 : Object.hasOwn(_o112, "extension")) {
       path.push("extension");
-      if (!_TypiaFsBucket_cold_22(_fv117, path, issues, _depth)) _ok114 = false;
+      if (!_TypiaFsBucket_cold_22(_fv116, path, issues, _depth)) _ok113 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "extension"], code: "missing_key", expected: "extension" });
-      _ok114 = false;
+      _ok113 = false;
     }
   }
-  const _fv118 = _o113.id;
-  if (!(_pl116 && typeof _fv118 === "number" && Number.isInteger(_fv118))) {
-    if (_pl116 ? "id" in _o113 : Object.hasOwn(_o113, "id")) {
+  const _fv117 = _o112.id;
+  if (!(_pl115 && typeof _fv117 === "number" && Number.isInteger(_fv117))) {
+    if (_pl115 ? "id" in _o112 : Object.hasOwn(_o112, "id")) {
       path.push("id");
-      if (!_TypiaFsBucket_cold_17(_fv118, path, issues, _depth)) _ok114 = false;
+      if (!_TypiaFsBucket_cold_17(_fv117, path, issues, _depth)) _ok113 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "id"], code: "missing_key", expected: "id" });
-      _ok114 = false;
+      _ok113 = false;
     }
   }
-  const _fv119 = _o113.name;
-  if (!(_pl116 && typeof _fv119 === "string")) {
-    if (_pl116 ? "name" in _o113 : Object.hasOwn(_o113, "name")) {
+  const _fv118 = _o112.name;
+  if (!(_pl115 && typeof _fv118 === "string")) {
+    if (_pl115 ? "name" in _o112 : Object.hasOwn(_o112, "name")) {
       path.push("name");
-      if (!_TypiaFsBucket_cold_18(_fv119, path, issues, _depth)) _ok114 = false;
+      if (!_TypiaFsBucket_cold_18(_fv118, path, issues, _depth)) _ok113 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "name"], code: "missing_key", expected: "name" });
-      _ok114 = false;
+      _ok113 = false;
     }
   }
-  const _fv120 = _o113.path;
-  if (!(_pl116 && typeof _fv120 === "string")) {
-    if (_pl116 ? "path" in _o113 : Object.hasOwn(_o113, "path")) {
+  const _fv119 = _o112.path;
+  if (!(_pl115 && typeof _fv119 === "string")) {
+    if (_pl115 ? "path" in _o112 : Object.hasOwn(_o112, "path")) {
       path.push("path");
-      if (!_TypiaFsBucket_cold_18(_fv120, path, issues, _depth)) _ok114 = false;
+      if (!_TypiaFsBucket_cold_18(_fv119, path, issues, _depth)) _ok113 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "path"], code: "missing_key", expected: "path" });
-      _ok114 = false;
+      _ok113 = false;
     }
   }
-  const _fv122 = _o113.width;
-  if (!(_pl116 && typeof _fv122 === "number" && Number.isInteger(_fv122) && _fv122 >= 1)) {
-    if (_pl116 ? "width" in _o113 : Object.hasOwn(_o113, "width")) {
+  const _fv121 = _o112.width;
+  if (!(_pl115 && typeof _fv121 === "number" && Number.isInteger(_fv121) && _fv121 >= 1)) {
+    if (_pl115 ? "width" in _o112 : Object.hasOwn(_o112, "width")) {
       path.push("width");
-      if (!_TypiaFsBucket_cold_23(_fv122, path, issues, _depth)) _ok114 = false;
+      if (!_TypiaFsBucket_cold_23(_fv121, path, issues, _depth)) _ok113 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "width"], code: "missing_key", expected: "width" });
-      _ok114 = false;
+      _ok113 = false;
     }
   }
-  const _fv123 = _o113.height;
-  if (!(_pl116 && typeof _fv123 === "number" && Number.isInteger(_fv123) && _fv123 >= 1)) {
-    if (_pl116 ? "height" in _o113 : Object.hasOwn(_o113, "height")) {
+  const _fv122 = _o112.height;
+  if (!(_pl115 && typeof _fv122 === "number" && Number.isInteger(_fv122) && _fv122 >= 1)) {
+    if (_pl115 ? "height" in _o112 : Object.hasOwn(_o112, "height")) {
       path.push("height");
-      if (!_TypiaFsBucket_cold_23(_fv123, path, issues, _depth)) _ok114 = false;
+      if (!_TypiaFsBucket_cold_23(_fv122, path, issues, _depth)) _ok113 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "height"], code: "missing_key", expected: "height" });
-      _ok114 = false;
+      _ok113 = false;
     }
   }
-  const _fv125 = _o113.size;
-  if (!(_pl116 && typeof _fv125 === "number" && Number.isInteger(_fv125) && _fv125 >= 0)) {
-    if (_pl116 ? "size" in _o113 : Object.hasOwn(_o113, "size")) {
+  const _fv124 = _o112.size;
+  if (!(_pl115 && typeof _fv124 === "number" && Number.isInteger(_fv124) && _fv124 >= 0)) {
+    if (_pl115 ? "size" in _o112 : Object.hasOwn(_o112, "size")) {
       path.push("size");
-      if (!_TypiaFsBucket_cold_24(_fv125, path, issues, _depth)) _ok114 = false;
+      if (!_TypiaFsBucket_cold_24(_fv124, path, issues, _depth)) _ok113 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "size"], code: "missing_key", expected: "size" });
-      _ok114 = false;
+      _ok113 = false;
     }
   }
-  if (!_ok114) return false;
+  if (!_ok113) return false;
   return true;
 }
 
@@ -6009,87 +6116,87 @@ function _TypiaFsBucket_cold_25(
     });
     return false;
   }
-  const _o130 = v as _Obj;
-  let _ok131 = true;
-  const _fv132 = _o130.type;
-  const _pl133 = Object.getPrototypeOf(_o130) === Object.prototype;
-  if (!(_pl133 && _fv132 === "file")) {
-    if (_pl133 ? "type" in _o130 : Object.hasOwn(_o130, "type")) {
+  const _o128 = v as _Obj;
+  let _ok129 = true;
+  const _fv130 = _o128.type;
+  const _pl131 = Object.getPrototypeOf(_o128) === Object.prototype;
+  if (!(_pl131 && _fv130 === "file")) {
+    if (_pl131 ? "type" in _o128 : Object.hasOwn(_o128, "type")) {
       path.push("type");
-      if (!_TypiaFsBucket_cold_21(_fv132, path, issues, _depth)) _ok131 = false;
+      if (!_TypiaFsBucket_cold_21(_fv130, path, issues, _depth)) _ok129 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "type"], code: "missing_key", expected: "type" });
-      _ok131 = false;
+      _ok129 = false;
     }
   }
-  const _fv134 = _o130.extension;
-  if (!(_pl133 && _fv134 === "txt")) {
-    if (_pl133 ? "extension" in _o130 : Object.hasOwn(_o130, "extension")) {
+  const _fv132 = _o128.extension;
+  if (!(_pl131 && _fv132 === "txt")) {
+    if (_pl131 ? "extension" in _o128 : Object.hasOwn(_o128, "extension")) {
       path.push("extension");
-      if (!_TypiaFsBucket_cold_26(_fv134, path, issues, _depth)) _ok131 = false;
+      if (!_TypiaFsBucket_cold_26(_fv132, path, issues, _depth)) _ok129 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "extension"], code: "missing_key", expected: "extension" });
-      _ok131 = false;
+      _ok129 = false;
     }
   }
-  const _fv135 = _o130.id;
-  if (!(_pl133 && typeof _fv135 === "number" && Number.isInteger(_fv135))) {
-    if (_pl133 ? "id" in _o130 : Object.hasOwn(_o130, "id")) {
+  const _fv133 = _o128.id;
+  if (!(_pl131 && typeof _fv133 === "number" && Number.isInteger(_fv133))) {
+    if (_pl131 ? "id" in _o128 : Object.hasOwn(_o128, "id")) {
       path.push("id");
-      if (!_TypiaFsBucket_cold_17(_fv135, path, issues, _depth)) _ok131 = false;
+      if (!_TypiaFsBucket_cold_17(_fv133, path, issues, _depth)) _ok129 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "id"], code: "missing_key", expected: "id" });
-      _ok131 = false;
+      _ok129 = false;
     }
   }
-  const _fv136 = _o130.name;
-  if (!(_pl133 && typeof _fv136 === "string")) {
-    if (_pl133 ? "name" in _o130 : Object.hasOwn(_o130, "name")) {
+  const _fv134 = _o128.name;
+  if (!(_pl131 && typeof _fv134 === "string")) {
+    if (_pl131 ? "name" in _o128 : Object.hasOwn(_o128, "name")) {
       path.push("name");
-      if (!_TypiaFsBucket_cold_18(_fv136, path, issues, _depth)) _ok131 = false;
+      if (!_TypiaFsBucket_cold_18(_fv134, path, issues, _depth)) _ok129 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "name"], code: "missing_key", expected: "name" });
-      _ok131 = false;
+      _ok129 = false;
     }
   }
-  const _fv137 = _o130.path;
-  if (!(_pl133 && typeof _fv137 === "string")) {
-    if (_pl133 ? "path" in _o130 : Object.hasOwn(_o130, "path")) {
+  const _fv135 = _o128.path;
+  if (!(_pl131 && typeof _fv135 === "string")) {
+    if (_pl131 ? "path" in _o128 : Object.hasOwn(_o128, "path")) {
       path.push("path");
-      if (!_TypiaFsBucket_cold_18(_fv137, path, issues, _depth)) _ok131 = false;
+      if (!_TypiaFsBucket_cold_18(_fv135, path, issues, _depth)) _ok129 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "path"], code: "missing_key", expected: "path" });
-      _ok131 = false;
+      _ok129 = false;
     }
   }
-  const _fv138 = _o130.content;
-  if (!(_pl133 && typeof _fv138 === "string")) {
-    if (_pl133 ? "content" in _o130 : Object.hasOwn(_o130, "content")) {
+  const _fv136 = _o128.content;
+  if (!(_pl131 && typeof _fv136 === "string")) {
+    if (_pl131 ? "content" in _o128 : Object.hasOwn(_o128, "content")) {
       path.push("content");
-      if (!_TypiaFsBucket_cold_18(_fv138, path, issues, _depth)) _ok131 = false;
+      if (!_TypiaFsBucket_cold_18(_fv136, path, issues, _depth)) _ok129 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "content"], code: "missing_key", expected: "content" });
-      _ok131 = false;
+      _ok129 = false;
     }
   }
-  const _fv139 = _o130.size;
-  if (!(_pl133 && typeof _fv139 === "number" && Number.isInteger(_fv139) && _fv139 >= 0)) {
-    if (_pl133 ? "size" in _o130 : Object.hasOwn(_o130, "size")) {
+  const _fv137 = _o128.size;
+  if (!(_pl131 && typeof _fv137 === "number" && Number.isInteger(_fv137) && _fv137 >= 0)) {
+    if (_pl131 ? "size" in _o128 : Object.hasOwn(_o128, "size")) {
       path.push("size");
-      if (!_TypiaFsBucket_cold_24(_fv139, path, issues, _depth)) _ok131 = false;
+      if (!_TypiaFsBucket_cold_24(_fv137, path, issues, _depth)) _ok129 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "size"], code: "missing_key", expected: "size" });
-      _ok131 = false;
+      _ok129 = false;
     }
   }
-  if (!_ok131) return false;
+  if (!_ok129) return false;
   return true;
 }
 
@@ -6126,87 +6233,87 @@ function _TypiaFsBucket_cold_27(
     });
     return false;
   }
-  const _o144 = v as _Obj;
-  let _ok145 = true;
-  const _fv146 = _o144.type;
-  const _pl147 = Object.getPrototypeOf(_o144) === Object.prototype;
-  if (!(_pl147 && _fv146 === "file")) {
-    if (_pl147 ? "type" in _o144 : Object.hasOwn(_o144, "type")) {
+  const _o141 = v as _Obj;
+  let _ok142 = true;
+  const _fv143 = _o141.type;
+  const _pl144 = Object.getPrototypeOf(_o141) === Object.prototype;
+  if (!(_pl144 && _fv143 === "file")) {
+    if (_pl144 ? "type" in _o141 : Object.hasOwn(_o141, "type")) {
       path.push("type");
-      if (!_TypiaFsBucket_cold_21(_fv146, path, issues, _depth)) _ok145 = false;
+      if (!_TypiaFsBucket_cold_21(_fv143, path, issues, _depth)) _ok142 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "type"], code: "missing_key", expected: "type" });
-      _ok145 = false;
+      _ok142 = false;
     }
   }
-  const _fv148 = _o144.extension;
-  if (!(_pl147 && _fv148 === "zip")) {
-    if (_pl147 ? "extension" in _o144 : Object.hasOwn(_o144, "extension")) {
+  const _fv145 = _o141.extension;
+  if (!(_pl144 && _fv145 === "zip")) {
+    if (_pl144 ? "extension" in _o141 : Object.hasOwn(_o141, "extension")) {
       path.push("extension");
-      if (!_TypiaFsBucket_cold_28(_fv148, path, issues, _depth)) _ok145 = false;
+      if (!_TypiaFsBucket_cold_28(_fv145, path, issues, _depth)) _ok142 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "extension"], code: "missing_key", expected: "extension" });
-      _ok145 = false;
+      _ok142 = false;
     }
   }
-  const _fv149 = _o144.id;
-  if (!(_pl147 && typeof _fv149 === "number" && Number.isInteger(_fv149))) {
-    if (_pl147 ? "id" in _o144 : Object.hasOwn(_o144, "id")) {
+  const _fv146 = _o141.id;
+  if (!(_pl144 && typeof _fv146 === "number" && Number.isInteger(_fv146))) {
+    if (_pl144 ? "id" in _o141 : Object.hasOwn(_o141, "id")) {
       path.push("id");
-      if (!_TypiaFsBucket_cold_17(_fv149, path, issues, _depth)) _ok145 = false;
+      if (!_TypiaFsBucket_cold_17(_fv146, path, issues, _depth)) _ok142 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "id"], code: "missing_key", expected: "id" });
-      _ok145 = false;
+      _ok142 = false;
     }
   }
-  const _fv150 = _o144.name;
-  if (!(_pl147 && typeof _fv150 === "string")) {
-    if (_pl147 ? "name" in _o144 : Object.hasOwn(_o144, "name")) {
+  const _fv147 = _o141.name;
+  if (!(_pl144 && typeof _fv147 === "string")) {
+    if (_pl144 ? "name" in _o141 : Object.hasOwn(_o141, "name")) {
       path.push("name");
-      if (!_TypiaFsBucket_cold_18(_fv150, path, issues, _depth)) _ok145 = false;
+      if (!_TypiaFsBucket_cold_18(_fv147, path, issues, _depth)) _ok142 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "name"], code: "missing_key", expected: "name" });
-      _ok145 = false;
+      _ok142 = false;
     }
   }
-  const _fv151 = _o144.path;
-  if (!(_pl147 && typeof _fv151 === "string")) {
-    if (_pl147 ? "path" in _o144 : Object.hasOwn(_o144, "path")) {
+  const _fv148 = _o141.path;
+  if (!(_pl144 && typeof _fv148 === "string")) {
+    if (_pl144 ? "path" in _o141 : Object.hasOwn(_o141, "path")) {
       path.push("path");
-      if (!_TypiaFsBucket_cold_18(_fv151, path, issues, _depth)) _ok145 = false;
+      if (!_TypiaFsBucket_cold_18(_fv148, path, issues, _depth)) _ok142 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "path"], code: "missing_key", expected: "path" });
-      _ok145 = false;
+      _ok142 = false;
     }
   }
-  const _fv152 = _o144.count;
-  if (!(_pl147 && typeof _fv152 === "number" && Number.isInteger(_fv152) && _fv152 >= 0)) {
-    if (_pl147 ? "count" in _o144 : Object.hasOwn(_o144, "count")) {
+  const _fv149 = _o141.count;
+  if (!(_pl144 && typeof _fv149 === "number" && Number.isInteger(_fv149) && _fv149 >= 0)) {
+    if (_pl144 ? "count" in _o141 : Object.hasOwn(_o141, "count")) {
       path.push("count");
-      if (!_TypiaFsBucket_cold_24(_fv152, path, issues, _depth)) _ok145 = false;
+      if (!_TypiaFsBucket_cold_24(_fv149, path, issues, _depth)) _ok142 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "count"], code: "missing_key", expected: "count" });
-      _ok145 = false;
+      _ok142 = false;
     }
   }
-  const _fv153 = _o144.size;
-  if (!(_pl147 && typeof _fv153 === "number" && Number.isInteger(_fv153) && _fv153 >= 0)) {
-    if (_pl147 ? "size" in _o144 : Object.hasOwn(_o144, "size")) {
+  const _fv150 = _o141.size;
+  if (!(_pl144 && typeof _fv150 === "number" && Number.isInteger(_fv150) && _fv150 >= 0)) {
+    if (_pl144 ? "size" in _o141 : Object.hasOwn(_o141, "size")) {
       path.push("size");
-      if (!_TypiaFsBucket_cold_24(_fv153, path, issues, _depth)) _ok145 = false;
+      if (!_TypiaFsBucket_cold_24(_fv150, path, issues, _depth)) _ok142 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "size"], code: "missing_key", expected: "size" });
-      _ok145 = false;
+      _ok142 = false;
     }
   }
-  if (!_ok145) return false;
+  if (!_ok142) return false;
   return true;
 }
 
@@ -6243,73 +6350,73 @@ function _TypiaFsBucket_cold_29(
     });
     return false;
   }
-  const _o158 = v as _Obj;
-  let _ok159 = true;
-  const _fv160 = _o158.type;
-  const _pl161 = Object.getPrototypeOf(_o158) === Object.prototype;
-  if (!(_pl161 && _fv160 === "file")) {
-    if (_pl161 ? "type" in _o158 : Object.hasOwn(_o158, "type")) {
+  const _o154 = v as _Obj;
+  let _ok155 = true;
+  const _fv156 = _o154.type;
+  const _pl157 = Object.getPrototypeOf(_o154) === Object.prototype;
+  if (!(_pl157 && _fv156 === "file")) {
+    if (_pl157 ? "type" in _o154 : Object.hasOwn(_o154, "type")) {
       path.push("type");
-      if (!_TypiaFsBucket_cold_21(_fv160, path, issues, _depth)) _ok159 = false;
+      if (!_TypiaFsBucket_cold_21(_fv156, path, issues, _depth)) _ok155 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "type"], code: "missing_key", expected: "type" });
-      _ok159 = false;
+      _ok155 = false;
     }
   }
-  const _fv162 = _o158.extension;
-  if (!(_pl161 && _fv162 === "lnk")) {
-    if (_pl161 ? "extension" in _o158 : Object.hasOwn(_o158, "extension")) {
+  const _fv158 = _o154.extension;
+  if (!(_pl157 && _fv158 === "lnk")) {
+    if (_pl157 ? "extension" in _o154 : Object.hasOwn(_o154, "extension")) {
       path.push("extension");
-      if (!_TypiaFsBucket_cold_30(_fv162, path, issues, _depth)) _ok159 = false;
+      if (!_TypiaFsBucket_cold_30(_fv158, path, issues, _depth)) _ok155 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "extension"], code: "missing_key", expected: "extension" });
-      _ok159 = false;
+      _ok155 = false;
     }
   }
-  const _fv163 = _o158.id;
-  if (!(_pl161 && typeof _fv163 === "number" && Number.isInteger(_fv163))) {
-    if (_pl161 ? "id" in _o158 : Object.hasOwn(_o158, "id")) {
+  const _fv159 = _o154.id;
+  if (!(_pl157 && typeof _fv159 === "number" && Number.isInteger(_fv159))) {
+    if (_pl157 ? "id" in _o154 : Object.hasOwn(_o154, "id")) {
       path.push("id");
-      if (!_TypiaFsBucket_cold_17(_fv163, path, issues, _depth)) _ok159 = false;
+      if (!_TypiaFsBucket_cold_17(_fv159, path, issues, _depth)) _ok155 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "id"], code: "missing_key", expected: "id" });
-      _ok159 = false;
+      _ok155 = false;
     }
   }
-  const _fv164 = _o158.name;
-  if (!(_pl161 && typeof _fv164 === "string")) {
-    if (_pl161 ? "name" in _o158 : Object.hasOwn(_o158, "name")) {
+  const _fv160 = _o154.name;
+  if (!(_pl157 && typeof _fv160 === "string")) {
+    if (_pl157 ? "name" in _o154 : Object.hasOwn(_o154, "name")) {
       path.push("name");
-      if (!_TypiaFsBucket_cold_18(_fv164, path, issues, _depth)) _ok159 = false;
+      if (!_TypiaFsBucket_cold_18(_fv160, path, issues, _depth)) _ok155 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "name"], code: "missing_key", expected: "name" });
-      _ok159 = false;
+      _ok155 = false;
     }
   }
-  const _fv165 = _o158.path;
-  if (!(_pl161 && typeof _fv165 === "string")) {
-    if (_pl161 ? "path" in _o158 : Object.hasOwn(_o158, "path")) {
+  const _fv161 = _o154.path;
+  if (!(_pl157 && typeof _fv161 === "string")) {
+    if (_pl157 ? "path" in _o154 : Object.hasOwn(_o154, "path")) {
       path.push("path");
-      if (!_TypiaFsBucket_cold_18(_fv165, path, issues, _depth)) _ok159 = false;
+      if (!_TypiaFsBucket_cold_18(_fv161, path, issues, _depth)) _ok155 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "path"], code: "missing_key", expected: "path" });
-      _ok159 = false;
+      _ok155 = false;
     }
   }
-  if (Object.hasOwn(_o158, "target")) {
+  if (Object.hasOwn(_o154, "target")) {
     path.push("target");
-    if (!_TypiaFsBucket_cold_lazy_FsBucket(_o158.target, path, issues, _depth + 1)) _ok159 = false;
+    if (!_TypiaFsBucket_cold_lazy_FsBucket(_o154.target, path, issues, _depth + 1)) _ok155 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "target"], code: "missing_key", expected: "target" });
-    _ok159 = false;
+    _ok155 = false;
   }
-  if (!_ok159) return false;
+  if (!_ok155) return false;
   return true;
 }
 
@@ -6326,83 +6433,83 @@ function _TypiaFsBucket_cold_lazy_FsBucket(
   let _best97: _Issue[] | undefined;
   let _bd98 = -1;
   {
-    const _bi110: _Issue[] = [];
-    if (_TypiaFsBucket_cold_15(v, path, _bi110, _depth)) return true;
-    let _md111 = 0;
-    for (let _j112 = 0; _j112 < _bi110.length; _j112++) {
-      if (_bi110[_j112]!.path.length > _md111) _md111 = _bi110[_j112]!.path.length;
+    const _bi109: _Issue[] = [];
+    if (_TypiaFsBucket_cold_15(v, path, _bi109, _depth)) return true;
+    let _md110 = 0;
+    for (let _j111 = 0; _j111 < _bi109.length; _j111++) {
+      if (_bi109[_j111]!.path.length > _md110) _md110 = _bi109[_j111]!.path.length;
     }
     if (
       _best97 === undefined ||
-      _md111 > _bd98 ||
-      (_md111 === _bd98 && _bi110.length < _best97.length)
+      _md110 > _bd98 ||
+      (_md110 === _bd98 && _bi109.length < _best97.length)
     ) {
-      _best97 = _bi110;
-      _bd98 = _md111;
+      _best97 = _bi109;
+      _bd98 = _md110;
     }
   }
   {
-    const _bi127: _Issue[] = [];
-    if (_TypiaFsBucket_cold_20(v, path, _bi127, _depth)) return true;
-    let _md128 = 0;
-    for (let _j129 = 0; _j129 < _bi127.length; _j129++) {
-      if (_bi127[_j129]!.path.length > _md128) _md128 = _bi127[_j129]!.path.length;
+    const _bi125: _Issue[] = [];
+    if (_TypiaFsBucket_cold_20(v, path, _bi125, _depth)) return true;
+    let _md126 = 0;
+    for (let _j127 = 0; _j127 < _bi125.length; _j127++) {
+      if (_bi125[_j127]!.path.length > _md126) _md126 = _bi125[_j127]!.path.length;
     }
     if (
       _best97 === undefined ||
-      _md128 > _bd98 ||
-      (_md128 === _bd98 && _bi127.length < _best97.length)
+      _md126 > _bd98 ||
+      (_md126 === _bd98 && _bi125.length < _best97.length)
     ) {
-      _best97 = _bi127;
-      _bd98 = _md128;
+      _best97 = _bi125;
+      _bd98 = _md126;
     }
   }
   {
-    const _bi141: _Issue[] = [];
-    if (_TypiaFsBucket_cold_25(v, path, _bi141, _depth)) return true;
-    let _md142 = 0;
-    for (let _j143 = 0; _j143 < _bi141.length; _j143++) {
-      if (_bi141[_j143]!.path.length > _md142) _md142 = _bi141[_j143]!.path.length;
+    const _bi138: _Issue[] = [];
+    if (_TypiaFsBucket_cold_25(v, path, _bi138, _depth)) return true;
+    let _md139 = 0;
+    for (let _j140 = 0; _j140 < _bi138.length; _j140++) {
+      if (_bi138[_j140]!.path.length > _md139) _md139 = _bi138[_j140]!.path.length;
     }
     if (
       _best97 === undefined ||
-      _md142 > _bd98 ||
-      (_md142 === _bd98 && _bi141.length < _best97.length)
+      _md139 > _bd98 ||
+      (_md139 === _bd98 && _bi138.length < _best97.length)
     ) {
-      _best97 = _bi141;
-      _bd98 = _md142;
+      _best97 = _bi138;
+      _bd98 = _md139;
     }
   }
   {
-    const _bi155: _Issue[] = [];
-    if (_TypiaFsBucket_cold_27(v, path, _bi155, _depth)) return true;
-    let _md156 = 0;
-    for (let _j157 = 0; _j157 < _bi155.length; _j157++) {
-      if (_bi155[_j157]!.path.length > _md156) _md156 = _bi155[_j157]!.path.length;
+    const _bi151: _Issue[] = [];
+    if (_TypiaFsBucket_cold_27(v, path, _bi151, _depth)) return true;
+    let _md152 = 0;
+    for (let _j153 = 0; _j153 < _bi151.length; _j153++) {
+      if (_bi151[_j153]!.path.length > _md152) _md152 = _bi151[_j153]!.path.length;
     }
     if (
       _best97 === undefined ||
-      _md156 > _bd98 ||
-      (_md156 === _bd98 && _bi155.length < _best97.length)
+      _md152 > _bd98 ||
+      (_md152 === _bd98 && _bi151.length < _best97.length)
     ) {
-      _best97 = _bi155;
-      _bd98 = _md156;
+      _best97 = _bi151;
+      _bd98 = _md152;
     }
   }
   {
-    const _bi167: _Issue[] = [];
-    if (_TypiaFsBucket_cold_29(v, path, _bi167, _depth)) return true;
-    let _md168 = 0;
-    for (let _j169 = 0; _j169 < _bi167.length; _j169++) {
-      if (_bi167[_j169]!.path.length > _md168) _md168 = _bi167[_j169]!.path.length;
+    const _bi162: _Issue[] = [];
+    if (_TypiaFsBucket_cold_29(v, path, _bi162, _depth)) return true;
+    let _md163 = 0;
+    for (let _j164 = 0; _j164 < _bi162.length; _j164++) {
+      if (_bi162[_j164]!.path.length > _md163) _md163 = _bi162[_j164]!.path.length;
     }
     if (
       _best97 === undefined ||
-      _md168 > _bd98 ||
-      (_md168 === _bd98 && _bi167.length < _best97.length)
+      _md163 > _bd98 ||
+      (_md163 === _bd98 && _bi162.length < _best97.length)
     ) {
-      _best97 = _bi167;
-      _bd98 = _md168;
+      _best97 = _bi162;
+      _bd98 = _md163;
     }
   }
   if (_best97 !== undefined && _best97.length > 0 && _bd98 > path.length) {
@@ -6415,155 +6522,155 @@ function _TypiaFsBucket_cold_lazy_FsBucket(
 }
 
 function _TypiaFsBucket_str_31(v: unknown, _depth = 0): string {
-  const _so171 = v as _Obj;
-  const _sp172 = _so171.type;
-  const _sp173 = _so171.name;
-  const _sp174 = _so171.path;
-  const _sp175 = _so171.children;
-  const _sa176 = _sp175 as readonly unknown[];
-  const _len177 = _sa176.length;
-  let _s178 = "[";
-  for (let _i179 = 0; _i179 < _len177; _i179++) {
-    const _it180 = _sa176[_i179];
-    _s178 += (_i179 ? "," : "") + _TypiaFsBucket_str_lazy_FsBucket(_it180, _depth + 1);
+  const _so166 = v as _Obj;
+  const _sp167 = _so166.type;
+  const _sp168 = _so166.name;
+  const _sp169 = _so166.path;
+  const _sp170 = _so166.children;
+  const _sa171 = _sp170 as readonly unknown[];
+  const _len172 = _sa171.length;
+  let _s173 = "[";
+  for (let _i174 = 0; _i174 < _len172; _i174++) {
+    const _it175 = _sa171[_i174];
+    _s173 += (_i174 ? "," : "") + _TypiaFsBucket_str_lazy_FsBucket(_it175, _depth + 1);
   }
-  _s178 += "]";
+  _s173 += "]";
   return (
     '{"type":' +
     '"directory"' +
     ',"id":' +
-    (_so171.id as number) +
+    (_so166.id as number) +
     ',"name":' +
-    _escStr(_sp173 as string) +
+    _escStr(_sp168 as string) +
     ',"path":' +
-    _escStr(_sp174 as string) +
+    _escStr(_sp169 as string) +
     ',"children":' +
-    _s178 +
+    _s173 +
     "}"
   );
 }
 
 function _TypiaFsBucket_str_32(v: unknown, _depth = 0): string {
-  const _so181 = v as _Obj;
-  const _sp182 = _so181.type;
-  const _sp183 = _so181.extension;
-  const _sp184 = _so181.name;
-  const _sp185 = _so181.path;
+  const _so176 = v as _Obj;
+  const _sp177 = _so176.type;
+  const _sp178 = _so176.extension;
+  const _sp179 = _so176.name;
+  const _sp180 = _so176.path;
   return (
     '{"type":' +
     '"file"' +
     ',"extension":' +
     '"jpg"' +
     ',"id":' +
-    (_so181.id as number) +
+    (_so176.id as number) +
     ',"name":' +
-    _escStr(_sp184 as string) +
+    _escStr(_sp179 as string) +
     ',"path":' +
-    _escStr(_sp185 as string) +
+    _escStr(_sp180 as string) +
     ',"width":' +
-    (_so181.width as number) +
+    (_so176.width as number) +
     ',"height":' +
-    (_so181.height as number) +
+    (_so176.height as number) +
     ',"size":' +
-    (_so181.size as number) +
+    (_so176.size as number) +
     "}"
   );
 }
 
 function _TypiaFsBucket_str_33(v: unknown, _depth = 0): string {
-  const _so186 = v as _Obj;
-  const _sp187 = _so186.type;
-  const _sp188 = _so186.extension;
-  const _sp189 = _so186.name;
-  const _sp190 = _so186.path;
-  const _sp191 = _so186.content;
+  const _so181 = v as _Obj;
+  const _sp182 = _so181.type;
+  const _sp183 = _so181.extension;
+  const _sp184 = _so181.name;
+  const _sp185 = _so181.path;
+  const _sp186 = _so181.content;
   return (
     '{"type":' +
     '"file"' +
     ',"extension":' +
     '"txt"' +
     ',"id":' +
-    (_so186.id as number) +
+    (_so181.id as number) +
     ',"name":' +
-    _escStr(_sp189 as string) +
+    _escStr(_sp184 as string) +
     ',"path":' +
-    _escStr(_sp190 as string) +
+    _escStr(_sp185 as string) +
     ',"content":' +
-    _escStr(_sp191 as string) +
+    _escStr(_sp186 as string) +
     ',"size":' +
-    (_so186.size as number) +
+    (_so181.size as number) +
     "}"
   );
 }
 
 function _TypiaFsBucket_str_34(v: unknown, _depth = 0): string {
-  const _so192 = v as _Obj;
-  const _sp193 = _so192.type;
-  const _sp194 = _so192.extension;
-  const _sp195 = _so192.name;
-  const _sp196 = _so192.path;
+  const _so187 = v as _Obj;
+  const _sp188 = _so187.type;
+  const _sp189 = _so187.extension;
+  const _sp190 = _so187.name;
+  const _sp191 = _so187.path;
   return (
     '{"type":' +
     '"file"' +
     ',"extension":' +
     '"zip"' +
     ',"id":' +
-    (_so192.id as number) +
+    (_so187.id as number) +
     ',"name":' +
-    _escStr(_sp195 as string) +
+    _escStr(_sp190 as string) +
     ',"path":' +
-    _escStr(_sp196 as string) +
+    _escStr(_sp191 as string) +
     ',"count":' +
-    (_so192.count as number) +
+    (_so187.count as number) +
     ',"size":' +
-    (_so192.size as number) +
+    (_so187.size as number) +
     "}"
   );
 }
 
 function _TypiaFsBucket_str_35(v: unknown, _depth = 0): string {
-  const _so197 = v as _Obj;
-  const _sp199 = _so197.type;
-  const _sp200 = _so197.extension;
-  const _sp201 = _so197.name;
-  const _sp202 = _so197.path;
-  let _s198 =
+  const _so192 = v as _Obj;
+  const _sp194 = _so192.type;
+  const _sp195 = _so192.extension;
+  const _sp196 = _so192.name;
+  const _sp197 = _so192.path;
+  let _s193 =
     '{"type":' +
     '"file"' +
     ',"extension":' +
     '"lnk"' +
     ',"id":' +
-    (_so197.id as number) +
+    (_so192.id as number) +
     ',"name":' +
-    _escStr(_sp201 as string) +
+    _escStr(_sp196 as string) +
     ',"path":' +
-    _escStr(_sp202 as string);
-  if (Object.hasOwn(_so197, "target")) {
-    const _sp203 = _so197.target;
-    if (_sp203 !== undefined) {
-      _s198 += ',"target":' + _TypiaFsBucket_str_lazy_FsBucket(_sp203, _depth + 1);
+    _escStr(_sp197 as string);
+  if (Object.hasOwn(_so192, "target")) {
+    const _sp198 = _so192.target;
+    if (_sp198 !== undefined) {
+      _s193 += ',"target":' + _TypiaFsBucket_str_lazy_FsBucket(_sp198, _depth + 1);
     }
   }
-  return _s198 + "}";
+  return _s193 + "}";
 }
 
 function _TypiaFsBucket_str_lazy_FsBucket(v: unknown, _depth = 0): string {
   if (_depth > 128) throw new RangeError("Max stringify depth (128) exceeded");
-  let _su170: string;
+  let _su165: string;
   if (_TypiaFsBucket_is_0(v, _depth)) {
-    _su170 = _TypiaFsBucket_str_31(v, _depth);
+    _su165 = _TypiaFsBucket_str_31(v, _depth);
   } else if (_TypiaFsBucket_is_2(v, _depth)) {
-    _su170 = _TypiaFsBucket_str_32(v, _depth);
+    _su165 = _TypiaFsBucket_str_32(v, _depth);
   } else if (_TypiaFsBucket_is_4(v, _depth)) {
-    _su170 = _TypiaFsBucket_str_33(v, _depth);
+    _su165 = _TypiaFsBucket_str_33(v, _depth);
   } else if (_TypiaFsBucket_is_6(v, _depth)) {
-    _su170 = _TypiaFsBucket_str_34(v, _depth);
+    _su165 = _TypiaFsBucket_str_34(v, _depth);
   } else if (_TypiaFsBucket_is_8(v, _depth)) {
-    _su170 = _TypiaFsBucket_str_35(v, _depth);
+    _su165 = _TypiaFsBucket_str_35(v, _depth);
   } else {
     throw new RangeError("No union branch matches within the stringify depth limit");
   }
-  return _su170;
+  return _su165;
 }
 
 function _TypiaFsBucket_is_root(v: unknown): boolean {
@@ -7028,32 +7135,32 @@ function _TypiaGeometryExplicit_cold_32(
     });
     return false;
   }
-  const _o91 = v as _Obj;
-  let _ok92 = true;
-  const _fv93 = _o91.x;
-  const _pl94 = Object.getPrototypeOf(_o91) === Object.prototype;
-  if (!(_pl94 && typeof _fv93 === "number" && Number.isFinite(_fv93))) {
-    if (_pl94 ? "x" in _o91 : Object.hasOwn(_o91, "x")) {
+  const _o90 = v as _Obj;
+  let _ok91 = true;
+  const _fv92 = _o90.x;
+  const _pl93 = Object.getPrototypeOf(_o90) === Object.prototype;
+  if (!(_pl93 && typeof _fv92 === "number" && Number.isFinite(_fv92))) {
+    if (_pl93 ? "x" in _o90 : Object.hasOwn(_o90, "x")) {
       path.push("x");
-      if (!_TypiaGeometryExplicit_cold_30(_fv93, path, issues)) _ok92 = false;
+      if (!_TypiaGeometryExplicit_cold_30(_fv92, path, issues)) _ok91 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "x"], code: "missing_key", expected: "x" });
-      _ok92 = false;
+      _ok91 = false;
     }
   }
-  const _fv95 = _o91.y;
-  if (!(_pl94 && typeof _fv95 === "number" && Number.isFinite(_fv95))) {
-    if (_pl94 ? "y" in _o91 : Object.hasOwn(_o91, "y")) {
+  const _fv94 = _o90.y;
+  if (!(_pl93 && typeof _fv94 === "number" && Number.isFinite(_fv94))) {
+    if (_pl93 ? "y" in _o90 : Object.hasOwn(_o90, "y")) {
       path.push("y");
-      if (!_TypiaGeometryExplicit_cold_30(_fv95, path, issues)) _ok92 = false;
+      if (!_TypiaGeometryExplicit_cold_30(_fv94, path, issues)) _ok91 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "y"], code: "missing_key", expected: "y" });
-      _ok92 = false;
+      _ok91 = false;
     }
   }
-  if (!_ok92) return false;
+  if (!_ok91) return false;
   return true;
 }
 
@@ -7062,24 +7169,24 @@ function _TypiaGeometryExplicit_coldr_31(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok90 = true;
+  let _ok89 = true;
   if (Object.hasOwn(v, "p1")) {
     path.push("p1");
-    if (!_TypiaGeometryExplicit_cold_32(v.p1, path, issues)) _ok90 = false;
+    if (!_TypiaGeometryExplicit_cold_32(v.p1, path, issues)) _ok89 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p1"], code: "missing_key", expected: "p1" });
-    _ok90 = false;
+    _ok89 = false;
   }
   if (Object.hasOwn(v, "p2")) {
     path.push("p2");
-    if (!_TypiaGeometryExplicit_cold_32(v.p2, path, issues)) _ok90 = false;
+    if (!_TypiaGeometryExplicit_cold_32(v.p2, path, issues)) _ok89 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p2"], code: "missing_key", expected: "p2" });
-    _ok90 = false;
+    _ok89 = false;
   }
-  if (!_ok90) return false;
+  if (!_ok89) return false;
   return true;
 }
 
@@ -7088,32 +7195,32 @@ function _TypiaGeometryExplicit_coldr_33(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok98 = true;
+  let _ok95 = true;
   if (Object.hasOwn(v, "p1")) {
     path.push("p1");
-    if (!_TypiaGeometryExplicit_cold_32(v.p1, path, issues)) _ok98 = false;
+    if (!_TypiaGeometryExplicit_cold_32(v.p1, path, issues)) _ok95 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p1"], code: "missing_key", expected: "p1" });
-    _ok98 = false;
+    _ok95 = false;
   }
   if (Object.hasOwn(v, "p2")) {
     path.push("p2");
-    if (!_TypiaGeometryExplicit_cold_32(v.p2, path, issues)) _ok98 = false;
+    if (!_TypiaGeometryExplicit_cold_32(v.p2, path, issues)) _ok95 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p2"], code: "missing_key", expected: "p2" });
-    _ok98 = false;
+    _ok95 = false;
   }
   if (Object.hasOwn(v, "p3")) {
     path.push("p3");
-    if (!_TypiaGeometryExplicit_cold_32(v.p3, path, issues)) _ok98 = false;
+    if (!_TypiaGeometryExplicit_cold_32(v.p3, path, issues)) _ok95 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p3"], code: "missing_key", expected: "p3" });
-    _ok98 = false;
+    _ok95 = false;
   }
-  if (!_ok98) return false;
+  if (!_ok95) return false;
   return true;
 }
 
@@ -7122,40 +7229,40 @@ function _TypiaGeometryExplicit_coldr_34(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok100 = true;
+  let _ok96 = true;
   if (Object.hasOwn(v, "p1")) {
     path.push("p1");
-    if (!_TypiaGeometryExplicit_cold_32(v.p1, path, issues)) _ok100 = false;
+    if (!_TypiaGeometryExplicit_cold_32(v.p1, path, issues)) _ok96 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p1"], code: "missing_key", expected: "p1" });
-    _ok100 = false;
+    _ok96 = false;
   }
   if (Object.hasOwn(v, "p2")) {
     path.push("p2");
-    if (!_TypiaGeometryExplicit_cold_32(v.p2, path, issues)) _ok100 = false;
+    if (!_TypiaGeometryExplicit_cold_32(v.p2, path, issues)) _ok96 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p2"], code: "missing_key", expected: "p2" });
-    _ok100 = false;
+    _ok96 = false;
   }
   if (Object.hasOwn(v, "p3")) {
     path.push("p3");
-    if (!_TypiaGeometryExplicit_cold_32(v.p3, path, issues)) _ok100 = false;
+    if (!_TypiaGeometryExplicit_cold_32(v.p3, path, issues)) _ok96 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p3"], code: "missing_key", expected: "p3" });
-    _ok100 = false;
+    _ok96 = false;
   }
   if (Object.hasOwn(v, "p4")) {
     path.push("p4");
-    if (!_TypiaGeometryExplicit_cold_32(v.p4, path, issues)) _ok100 = false;
+    if (!_TypiaGeometryExplicit_cold_32(v.p4, path, issues)) _ok96 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p4"], code: "missing_key", expected: "p4" });
-    _ok100 = false;
+    _ok96 = false;
   }
-  if (!_ok100) return false;
+  if (!_ok96) return false;
   return true;
 }
 
@@ -7173,17 +7280,17 @@ function _TypiaGeometryExplicit_cold_36(
     });
     return false;
   }
-  let _ok103 = true;
+  let _ok98 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 items" });
-    _ok103 = false;
+    _ok98 = false;
   }
-  for (let _i104 = 0; _i104 < v.length; _i104++) {
-    path.push(_i104);
-    if (!_TypiaGeometryExplicit_cold_32(v[_i104], path, issues)) _ok103 = false;
+  for (let _i99 = 0; _i99 < v.length; _i99++) {
+    path.push(_i99);
+    if (!_TypiaGeometryExplicit_cold_32(v[_i99], path, issues)) _ok98 = false;
     path.pop();
   }
-  if (!_ok103) return false;
+  if (!_ok98) return false;
   return true;
 }
 
@@ -7192,16 +7299,16 @@ function _TypiaGeometryExplicit_coldr_35(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok102 = true;
+  let _ok97 = true;
   if (Object.hasOwn(v, "points")) {
     path.push("points");
-    if (!_TypiaGeometryExplicit_cold_36(v.points, path, issues)) _ok102 = false;
+    if (!_TypiaGeometryExplicit_cold_36(v.points, path, issues)) _ok97 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "points"], code: "missing_key", expected: "points" });
-    _ok102 = false;
+    _ok97 = false;
   }
-  if (!_ok102) return false;
+  if (!_ok97) return false;
   return true;
 }
 
@@ -7219,17 +7326,17 @@ function _TypiaGeometryExplicit_cold_38(
     });
     return false;
   }
-  const _o107 = v as _Obj;
-  let _ok108 = true;
-  if (Object.hasOwn(_o107, "points")) {
+  const _o101 = v as _Obj;
+  let _ok102 = true;
+  if (Object.hasOwn(_o101, "points")) {
     path.push("points");
-    if (!_TypiaGeometryExplicit_cold_36(_o107.points, path, issues)) _ok108 = false;
+    if (!_TypiaGeometryExplicit_cold_36(_o101.points, path, issues)) _ok102 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "points"], code: "missing_key", expected: "points" });
-    _ok108 = false;
+    _ok102 = false;
   }
-  if (!_ok108) return false;
+  if (!_ok102) return false;
   return true;
 }
 
@@ -7247,13 +7354,13 @@ function _TypiaGeometryExplicit_cold_39(
     });
     return false;
   }
-  let _ok110 = true;
-  for (let _i111 = 0; _i111 < v.length; _i111++) {
-    path.push(_i111);
-    if (!_TypiaGeometryExplicit_cold_38(v[_i111], path, issues)) _ok110 = false;
+  let _ok103 = true;
+  for (let _i104 = 0; _i104 < v.length; _i104++) {
+    path.push(_i104);
+    if (!_TypiaGeometryExplicit_cold_38(v[_i104], path, issues)) _ok103 = false;
     path.pop();
   }
-  if (!_ok110) return false;
+  if (!_ok103) return false;
   return true;
 }
 
@@ -7262,24 +7369,24 @@ function _TypiaGeometryExplicit_coldr_37(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok106 = true;
+  let _ok100 = true;
   if (Object.hasOwn(v, "outer")) {
     path.push("outer");
-    if (!_TypiaGeometryExplicit_cold_38(v.outer, path, issues)) _ok106 = false;
+    if (!_TypiaGeometryExplicit_cold_38(v.outer, path, issues)) _ok100 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "outer"], code: "missing_key", expected: "outer" });
-    _ok106 = false;
+    _ok100 = false;
   }
   if (Object.hasOwn(v, "inner")) {
     path.push("inner");
-    if (!_TypiaGeometryExplicit_cold_39(v.inner, path, issues)) _ok106 = false;
+    if (!_TypiaGeometryExplicit_cold_39(v.inner, path, issues)) _ok100 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "inner"], code: "missing_key", expected: "inner" });
-    _ok106 = false;
+    _ok100 = false;
   }
-  if (!_ok106) return false;
+  if (!_ok100) return false;
   return true;
 }
 
@@ -7297,16 +7404,16 @@ function _TypiaGeometryExplicit_cold_41(
     });
     return false;
   }
-  let _ok116 = true;
+  let _ok108 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok116 = false;
+    _ok108 = false;
   }
   if (v <= 0) {
     issues.push({ path: [...path], code: "too_small", expected: "> 0" });
-    _ok116 = false;
+    _ok108 = false;
   }
-  if (!_ok116) return false;
+  if (!_ok108) return false;
   return true;
 }
 
@@ -7315,28 +7422,28 @@ function _TypiaGeometryExplicit_coldr_40(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok113 = true;
-  const _fv114 = v.radius;
-  const _pl115 = Object.getPrototypeOf(v) === Object.prototype;
+  let _ok105 = true;
+  const _fv106 = v.radius;
+  const _pl107 = Object.getPrototypeOf(v) === Object.prototype;
   if (Object.hasOwn(v, "centroid")) {
     path.push("centroid");
-    if (!_TypiaGeometryExplicit_cold_32(v.centroid, path, issues)) _ok113 = false;
+    if (!_TypiaGeometryExplicit_cold_32(v.centroid, path, issues)) _ok105 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "centroid"], code: "missing_key", expected: "centroid" });
-    _ok113 = false;
+    _ok105 = false;
   }
-  if (!(_pl115 && typeof _fv114 === "number" && Number.isFinite(_fv114) && _fv114 > 0)) {
-    if (_pl115 ? "radius" in v : Object.hasOwn(v, "radius")) {
+  if (!(_pl107 && typeof _fv106 === "number" && Number.isFinite(_fv106) && _fv106 > 0)) {
+    if (_pl107 ? "radius" in v : Object.hasOwn(v, "radius")) {
       path.push("radius");
-      if (!_TypiaGeometryExplicit_cold_41(_fv114, path, issues)) _ok113 = false;
+      if (!_TypiaGeometryExplicit_cold_41(_fv106, path, issues)) _ok105 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "radius"], code: "missing_key", expected: "radius" });
-      _ok113 = false;
+      _ok105 = false;
     }
   }
-  if (!_ok113) return false;
+  if (!_ok105) return false;
   return true;
 }
 
@@ -7347,115 +7454,115 @@ function _TypiaGeometryExplicit_strr_42(v: _Obj): string {
 }
 
 function _TypiaGeometryExplicit_str_44(v: unknown): string {
-  const _so120 = v as _Obj;
-  return '{"x":' + (_so120.x as number) + ',"y":' + (_so120.y as number) + "}";
+  const _so111 = v as _Obj;
+  return '{"x":' + (_so111.x as number) + ',"y":' + (_so111.y as number) + "}";
 }
 
 function _TypiaGeometryExplicit_strr_43(v: _Obj): string {
-  const _sp119 = v.p1;
-  const _sp121 = v.p2;
+  const _sp110 = v.p1;
+  const _sp112 = v.p2;
   return (
     '{"type":"' +
     (v.type as string) +
     '","p1":' +
-    _TypiaGeometryExplicit_str_44(_sp119) +
+    _TypiaGeometryExplicit_str_44(_sp110) +
     ',"p2":' +
-    _TypiaGeometryExplicit_str_44(_sp121) +
+    _TypiaGeometryExplicit_str_44(_sp112) +
     "}"
   );
 }
 
 function _TypiaGeometryExplicit_strr_45(v: _Obj): string {
-  const _sp122 = v.p1;
-  const _sp123 = v.p2;
-  const _sp124 = v.p3;
+  const _sp113 = v.p1;
+  const _sp114 = v.p2;
+  const _sp115 = v.p3;
   return (
     '{"type":"' +
     (v.type as string) +
     '","p1":' +
-    _TypiaGeometryExplicit_str_44(_sp122) +
+    _TypiaGeometryExplicit_str_44(_sp113) +
     ',"p2":' +
-    _TypiaGeometryExplicit_str_44(_sp123) +
+    _TypiaGeometryExplicit_str_44(_sp114) +
     ',"p3":' +
-    _TypiaGeometryExplicit_str_44(_sp124) +
+    _TypiaGeometryExplicit_str_44(_sp115) +
     "}"
   );
 }
 
 function _TypiaGeometryExplicit_strr_46(v: _Obj): string {
-  const _sp125 = v.p1;
-  const _sp126 = v.p2;
-  const _sp127 = v.p3;
-  const _sp128 = v.p4;
+  const _sp116 = v.p1;
+  const _sp117 = v.p2;
+  const _sp118 = v.p3;
+  const _sp119 = v.p4;
   return (
     '{"type":"' +
     (v.type as string) +
     '","p1":' +
-    _TypiaGeometryExplicit_str_44(_sp125) +
+    _TypiaGeometryExplicit_str_44(_sp116) +
     ',"p2":' +
-    _TypiaGeometryExplicit_str_44(_sp126) +
+    _TypiaGeometryExplicit_str_44(_sp117) +
     ',"p3":' +
-    _TypiaGeometryExplicit_str_44(_sp127) +
+    _TypiaGeometryExplicit_str_44(_sp118) +
     ',"p4":' +
-    _TypiaGeometryExplicit_str_44(_sp128) +
+    _TypiaGeometryExplicit_str_44(_sp119) +
     "}"
   );
 }
 
 function _TypiaGeometryExplicit_str_48(v: unknown): string {
-  const _sa130 = v as readonly unknown[];
-  const _len131 = _sa130.length;
-  let _s132 = "[";
-  for (let _i133 = 0; _i133 < _len131; _i133++) {
-    const _it134 = _sa130[_i133];
-    _s132 += (_i133 ? "," : "") + _TypiaGeometryExplicit_str_44(_it134);
+  const _sa121 = v as readonly unknown[];
+  const _len122 = _sa121.length;
+  let _s123 = "[";
+  for (let _i124 = 0; _i124 < _len122; _i124++) {
+    const _it125 = _sa121[_i124];
+    _s123 += (_i124 ? "," : "") + _TypiaGeometryExplicit_str_44(_it125);
   }
-  _s132 += "]";
-  return _s132;
+  _s123 += "]";
+  return _s123;
 }
 
 function _TypiaGeometryExplicit_strr_47(v: _Obj): string {
-  const _sp129 = v.points;
+  const _sp120 = v.points;
   return (
-    '{"type":"' + (v.type as string) + '","points":' + _TypiaGeometryExplicit_str_48(_sp129) + "}"
+    '{"type":"' + (v.type as string) + '","points":' + _TypiaGeometryExplicit_str_48(_sp120) + "}"
   );
 }
 
 function _TypiaGeometryExplicit_str_50(v: unknown): string {
-  const _so136 = v as _Obj;
-  const _sp137 = _so136.points;
-  return '{"points":' + _TypiaGeometryExplicit_str_48(_sp137) + "}";
+  const _so127 = v as _Obj;
+  const _sp128 = _so127.points;
+  return '{"points":' + _TypiaGeometryExplicit_str_48(_sp128) + "}";
 }
 
 function _TypiaGeometryExplicit_strr_49(v: _Obj): string {
-  const _sp135 = v.outer;
-  const _sp138 = v.inner;
-  const _sa139 = _sp138 as readonly unknown[];
-  const _len140 = _sa139.length;
-  let _s141 = "[";
-  for (let _i142 = 0; _i142 < _len140; _i142++) {
-    const _it143 = _sa139[_i142];
-    _s141 += (_i142 ? "," : "") + _TypiaGeometryExplicit_str_50(_it143);
+  const _sp126 = v.outer;
+  const _sp129 = v.inner;
+  const _sa130 = _sp129 as readonly unknown[];
+  const _len131 = _sa130.length;
+  let _s132 = "[";
+  for (let _i133 = 0; _i133 < _len131; _i133++) {
+    const _it134 = _sa130[_i133];
+    _s132 += (_i133 ? "," : "") + _TypiaGeometryExplicit_str_50(_it134);
   }
-  _s141 += "]";
+  _s132 += "]";
   return (
     '{"type":"' +
     (v.type as string) +
     '","outer":' +
-    _TypiaGeometryExplicit_str_50(_sp135) +
+    _TypiaGeometryExplicit_str_50(_sp126) +
     ',"inner":' +
-    _s141 +
+    _s132 +
     "}"
   );
 }
 
 function _TypiaGeometryExplicit_strr_51(v: _Obj): string {
-  const _sp144 = v.centroid;
+  const _sp135 = v.centroid;
   return (
     '{"type":"' +
     (v.type as string) +
     '","centroid":' +
-    _TypiaGeometryExplicit_str_44(_sp144) +
+    _TypiaGeometryExplicit_str_44(_sp135) +
     ',"radius":' +
     (v.radius as number) +
     "}"
@@ -7539,32 +7646,32 @@ function _TypiaGeometryExplicit_cold_root(
     issues.push({ path: [...path], code: "invalid_union" });
     return false;
   }
-  const _uo118 = v as _Obj;
-  if (!Object.hasOwn(_uo118, "type")) {
+  const _uo109 = v as _Obj;
+  if (!Object.hasOwn(_uo109, "type")) {
     issues.push({ path: [...path, "type"], code: "missing_key", expected: "type" });
     return false;
   }
-  switch (_uo118.type) {
+  switch (_uo109.type) {
     case "point":
-      return _TypiaGeometryExplicit_coldr_29(_uo118, path, issues);
+      return _TypiaGeometryExplicit_coldr_29(_uo109, path, issues);
     case "line":
-      return _TypiaGeometryExplicit_coldr_31(_uo118, path, issues);
+      return _TypiaGeometryExplicit_coldr_31(_uo109, path, issues);
     case "triangle":
-      return _TypiaGeometryExplicit_coldr_33(_uo118, path, issues);
+      return _TypiaGeometryExplicit_coldr_33(_uo109, path, issues);
     case "rectangle":
-      return _TypiaGeometryExplicit_coldr_34(_uo118, path, issues);
+      return _TypiaGeometryExplicit_coldr_34(_uo109, path, issues);
     case "polyline":
-      return _TypiaGeometryExplicit_coldr_35(_uo118, path, issues);
+      return _TypiaGeometryExplicit_coldr_35(_uo109, path, issues);
     case "polygon":
-      return _TypiaGeometryExplicit_coldr_37(_uo118, path, issues);
+      return _TypiaGeometryExplicit_coldr_37(_uo109, path, issues);
     case "circle":
-      return _TypiaGeometryExplicit_coldr_40(_uo118, path, issues);
+      return _TypiaGeometryExplicit_coldr_40(_uo109, path, issues);
     default:
       issues.push({
         path: [...path, "type"],
         code: "invalid_enum",
         expected: "point | line | triangle | rectangle | polyline | polygon | circle",
-        received: _describeType(_uo118.type),
+        received: _describeType(_uo109.type),
       });
       return false;
   }
@@ -7599,34 +7706,34 @@ export function encodeTypiaGeometryExplicit(
 }
 
 function _TypiaGeometryExplicit_str_root(v: unknown): string {
-  const _suo145 = v as _Obj;
-  let _su146: string;
-  switch (_suo145.type) {
+  const _suo136 = v as _Obj;
+  let _su137: string;
+  switch (_suo136.type) {
     case "point":
-      _su146 = _TypiaGeometryExplicit_strr_42(_suo145);
+      _su137 = _TypiaGeometryExplicit_strr_42(_suo136);
       break;
     case "line":
-      _su146 = _TypiaGeometryExplicit_strr_43(_suo145);
+      _su137 = _TypiaGeometryExplicit_strr_43(_suo136);
       break;
     case "triangle":
-      _su146 = _TypiaGeometryExplicit_strr_45(_suo145);
+      _su137 = _TypiaGeometryExplicit_strr_45(_suo136);
       break;
     case "rectangle":
-      _su146 = _TypiaGeometryExplicit_strr_46(_suo145);
+      _su137 = _TypiaGeometryExplicit_strr_46(_suo136);
       break;
     case "polyline":
-      _su146 = _TypiaGeometryExplicit_strr_47(_suo145);
+      _su137 = _TypiaGeometryExplicit_strr_47(_suo136);
       break;
     case "polygon":
-      _su146 = _TypiaGeometryExplicit_strr_49(_suo145);
+      _su137 = _TypiaGeometryExplicit_strr_49(_suo136);
       break;
     case "circle":
-      _su146 = _TypiaGeometryExplicit_strr_51(_suo145);
+      _su137 = _TypiaGeometryExplicit_strr_51(_suo136);
       break;
     default:
       throw new TypeError("Invalid union discriminator");
   }
-  return _su146;
+  return _su137;
 }
 
 export function stringifyTypiaGeometryExplicit(
@@ -8082,11 +8189,11 @@ function _TypiaGeometryImplicit_cold_27(
     }
   }
   const _ks140 = Object.keys(_o134);
-  const _set142 = new Set<string>(["x", "y"]);
-  for (let _i = 0; _i < _ks140.length; _i++) {
-    const _k141 = _ks140[_i]!;
-    if (!_set142.has(_k141)) {
-      issues.push({ path: [...path, _k141], code: "unrecognized_key" });
+  const _set143 = new Set<string>(["x", "y"]);
+  for (let _i141 = 0; _i141 < _ks140.length; _i141++) {
+    const _k142 = _ks140[_i141]!;
+    if (!_set143.has(_k142)) {
+      issues.push({ path: [...path, _k142], code: "unrecognized_key" });
       _ok135 = false;
     }
   }
@@ -8108,32 +8215,32 @@ function _TypiaGeometryImplicit_cold_30(
     });
     return false;
   }
-  const _o148 = v as _Obj;
-  let _ok149 = true;
-  const _fv150 = _o148.x;
-  const _pl151 = Object.getPrototypeOf(_o148) === Object.prototype;
-  if (!(_pl151 && typeof _fv150 === "number" && Number.isFinite(_fv150))) {
-    if (_pl151 ? "x" in _o148 : Object.hasOwn(_o148, "x")) {
+  const _o149 = v as _Obj;
+  let _ok150 = true;
+  const _fv151 = _o149.x;
+  const _pl152 = Object.getPrototypeOf(_o149) === Object.prototype;
+  if (!(_pl152 && typeof _fv151 === "number" && Number.isFinite(_fv151))) {
+    if (_pl152 ? "x" in _o149 : Object.hasOwn(_o149, "x")) {
       path.push("x");
-      if (!_TypiaGeometryImplicit_cold_28(_fv150, path, issues)) _ok149 = false;
+      if (!_TypiaGeometryImplicit_cold_28(_fv151, path, issues)) _ok150 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "x"], code: "missing_key", expected: "x" });
-      _ok149 = false;
+      _ok150 = false;
     }
   }
-  const _fv152 = _o148.y;
-  if (!(_pl151 && typeof _fv152 === "number" && Number.isFinite(_fv152))) {
-    if (_pl151 ? "y" in _o148 : Object.hasOwn(_o148, "y")) {
+  const _fv153 = _o149.y;
+  if (!(_pl152 && typeof _fv153 === "number" && Number.isFinite(_fv153))) {
+    if (_pl152 ? "y" in _o149 : Object.hasOwn(_o149, "y")) {
       path.push("y");
-      if (!_TypiaGeometryImplicit_cold_28(_fv152, path, issues)) _ok149 = false;
+      if (!_TypiaGeometryImplicit_cold_28(_fv153, path, issues)) _ok150 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "y"], code: "missing_key", expected: "y" });
-      _ok149 = false;
+      _ok150 = false;
     }
   }
-  if (!_ok149) return false;
+  if (!_ok150) return false;
   return true;
 }
 
@@ -8151,34 +8258,34 @@ function _TypiaGeometryImplicit_cold_29(
     });
     return false;
   }
-  const _o146 = v as _Obj;
-  let _ok147 = true;
-  if (Object.hasOwn(_o146, "p1")) {
+  const _o147 = v as _Obj;
+  let _ok148 = true;
+  if (Object.hasOwn(_o147, "p1")) {
     path.push("p1");
-    if (!_TypiaGeometryImplicit_cold_30(_o146.p1, path, issues)) _ok147 = false;
+    if (!_TypiaGeometryImplicit_cold_30(_o147.p1, path, issues)) _ok148 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p1"], code: "missing_key", expected: "p1" });
-    _ok147 = false;
+    _ok148 = false;
   }
-  if (Object.hasOwn(_o146, "p2")) {
+  if (Object.hasOwn(_o147, "p2")) {
     path.push("p2");
-    if (!_TypiaGeometryImplicit_cold_30(_o146.p2, path, issues)) _ok147 = false;
+    if (!_TypiaGeometryImplicit_cold_30(_o147.p2, path, issues)) _ok148 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p2"], code: "missing_key", expected: "p2" });
-    _ok147 = false;
+    _ok148 = false;
   }
-  const _ks154 = Object.keys(_o146);
-  const _set156 = new Set<string>(["p1", "p2"]);
-  for (let _i = 0; _i < _ks154.length; _i++) {
-    const _k155 = _ks154[_i]!;
-    if (!_set156.has(_k155)) {
-      issues.push({ path: [...path, _k155], code: "unrecognized_key" });
-      _ok147 = false;
+  const _ks154 = Object.keys(_o147);
+  const _set157 = new Set<string>(["p1", "p2"]);
+  for (let _i155 = 0; _i155 < _ks154.length; _i155++) {
+    const _k156 = _ks154[_i155]!;
+    if (!_set157.has(_k156)) {
+      issues.push({ path: [...path, _k156], code: "unrecognized_key" });
+      _ok148 = false;
     }
   }
-  if (!_ok147) return false;
+  if (!_ok148) return false;
   return true;
 }
 
@@ -8196,42 +8303,42 @@ function _TypiaGeometryImplicit_cold_31(
     });
     return false;
   }
-  const _o160 = v as _Obj;
-  let _ok161 = true;
-  if (Object.hasOwn(_o160, "p1")) {
+  const _o161 = v as _Obj;
+  let _ok162 = true;
+  if (Object.hasOwn(_o161, "p1")) {
     path.push("p1");
-    if (!_TypiaGeometryImplicit_cold_30(_o160.p1, path, issues)) _ok161 = false;
+    if (!_TypiaGeometryImplicit_cold_30(_o161.p1, path, issues)) _ok162 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p1"], code: "missing_key", expected: "p1" });
-    _ok161 = false;
+    _ok162 = false;
   }
-  if (Object.hasOwn(_o160, "p2")) {
+  if (Object.hasOwn(_o161, "p2")) {
     path.push("p2");
-    if (!_TypiaGeometryImplicit_cold_30(_o160.p2, path, issues)) _ok161 = false;
+    if (!_TypiaGeometryImplicit_cold_30(_o161.p2, path, issues)) _ok162 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p2"], code: "missing_key", expected: "p2" });
-    _ok161 = false;
+    _ok162 = false;
   }
-  if (Object.hasOwn(_o160, "p3")) {
+  if (Object.hasOwn(_o161, "p3")) {
     path.push("p3");
-    if (!_TypiaGeometryImplicit_cold_30(_o160.p3, path, issues)) _ok161 = false;
+    if (!_TypiaGeometryImplicit_cold_30(_o161.p3, path, issues)) _ok162 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p3"], code: "missing_key", expected: "p3" });
-    _ok161 = false;
+    _ok162 = false;
   }
-  const _ks162 = Object.keys(_o160);
-  const _set164 = new Set<string>(["p1", "p2", "p3"]);
-  for (let _i = 0; _i < _ks162.length; _i++) {
-    const _k163 = _ks162[_i]!;
-    if (!_set164.has(_k163)) {
-      issues.push({ path: [...path, _k163], code: "unrecognized_key" });
-      _ok161 = false;
+  const _ks163 = Object.keys(_o161);
+  const _set166 = new Set<string>(["p1", "p2", "p3"]);
+  for (let _i164 = 0; _i164 < _ks163.length; _i164++) {
+    const _k165 = _ks163[_i164]!;
+    if (!_set166.has(_k165)) {
+      issues.push({ path: [...path, _k165], code: "unrecognized_key" });
+      _ok162 = false;
     }
   }
-  if (!_ok161) return false;
+  if (!_ok162) return false;
   return true;
 }
 
@@ -8249,50 +8356,50 @@ function _TypiaGeometryImplicit_cold_32(
     });
     return false;
   }
-  const _o168 = v as _Obj;
-  let _ok169 = true;
-  if (Object.hasOwn(_o168, "p1")) {
+  const _o170 = v as _Obj;
+  let _ok171 = true;
+  if (Object.hasOwn(_o170, "p1")) {
     path.push("p1");
-    if (!_TypiaGeometryImplicit_cold_30(_o168.p1, path, issues)) _ok169 = false;
+    if (!_TypiaGeometryImplicit_cold_30(_o170.p1, path, issues)) _ok171 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p1"], code: "missing_key", expected: "p1" });
-    _ok169 = false;
+    _ok171 = false;
   }
-  if (Object.hasOwn(_o168, "p2")) {
+  if (Object.hasOwn(_o170, "p2")) {
     path.push("p2");
-    if (!_TypiaGeometryImplicit_cold_30(_o168.p2, path, issues)) _ok169 = false;
+    if (!_TypiaGeometryImplicit_cold_30(_o170.p2, path, issues)) _ok171 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p2"], code: "missing_key", expected: "p2" });
-    _ok169 = false;
+    _ok171 = false;
   }
-  if (Object.hasOwn(_o168, "p3")) {
+  if (Object.hasOwn(_o170, "p3")) {
     path.push("p3");
-    if (!_TypiaGeometryImplicit_cold_30(_o168.p3, path, issues)) _ok169 = false;
+    if (!_TypiaGeometryImplicit_cold_30(_o170.p3, path, issues)) _ok171 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p3"], code: "missing_key", expected: "p3" });
-    _ok169 = false;
+    _ok171 = false;
   }
-  if (Object.hasOwn(_o168, "p4")) {
+  if (Object.hasOwn(_o170, "p4")) {
     path.push("p4");
-    if (!_TypiaGeometryImplicit_cold_30(_o168.p4, path, issues)) _ok169 = false;
+    if (!_TypiaGeometryImplicit_cold_30(_o170.p4, path, issues)) _ok171 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "p4"], code: "missing_key", expected: "p4" });
-    _ok169 = false;
+    _ok171 = false;
   }
-  const _ks170 = Object.keys(_o168);
-  const _set172 = new Set<string>(["p1", "p2", "p3", "p4"]);
-  for (let _i = 0; _i < _ks170.length; _i++) {
-    const _k171 = _ks170[_i]!;
-    if (!_set172.has(_k171)) {
-      issues.push({ path: [...path, _k171], code: "unrecognized_key" });
-      _ok169 = false;
+  const _ks172 = Object.keys(_o170);
+  const _set175 = new Set<string>(["p1", "p2", "p3", "p4"]);
+  for (let _i173 = 0; _i173 < _ks172.length; _i173++) {
+    const _k174 = _ks172[_i173]!;
+    if (!_set175.has(_k174)) {
+      issues.push({ path: [...path, _k174], code: "unrecognized_key" });
+      _ok171 = false;
     }
   }
-  if (!_ok169) return false;
+  if (!_ok171) return false;
   return true;
 }
 
@@ -8310,17 +8417,17 @@ function _TypiaGeometryImplicit_cold_34(
     });
     return false;
   }
-  let _ok178 = true;
+  let _ok181 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 items" });
-    _ok178 = false;
+    _ok181 = false;
   }
-  for (let _i179 = 0; _i179 < v.length; _i179++) {
-    path.push(_i179);
-    if (!_TypiaGeometryImplicit_cold_30(v[_i179], path, issues)) _ok178 = false;
+  for (let _i182 = 0; _i182 < v.length; _i182++) {
+    path.push(_i182);
+    if (!_TypiaGeometryImplicit_cold_30(v[_i182], path, issues)) _ok181 = false;
     path.pop();
   }
-  if (!_ok178) return false;
+  if (!_ok181) return false;
   return true;
 }
 
@@ -8338,26 +8445,26 @@ function _TypiaGeometryImplicit_cold_33(
     });
     return false;
   }
-  const _o176 = v as _Obj;
-  let _ok177 = true;
-  if (Object.hasOwn(_o176, "points")) {
+  const _o179 = v as _Obj;
+  let _ok180 = true;
+  if (Object.hasOwn(_o179, "points")) {
     path.push("points");
-    if (!_TypiaGeometryImplicit_cold_34(_o176.points, path, issues)) _ok177 = false;
+    if (!_TypiaGeometryImplicit_cold_34(_o179.points, path, issues)) _ok180 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "points"], code: "missing_key", expected: "points" });
-    _ok177 = false;
+    _ok180 = false;
   }
-  const _ks180 = Object.keys(_o176);
-  const _set182 = new Set<string>(["points"]);
-  for (let _i = 0; _i < _ks180.length; _i++) {
-    const _k181 = _ks180[_i]!;
-    if (!_set182.has(_k181)) {
-      issues.push({ path: [...path, _k181], code: "unrecognized_key" });
-      _ok177 = false;
+  const _ks183 = Object.keys(_o179);
+  const _set186 = new Set<string>(["points"]);
+  for (let _i184 = 0; _i184 < _ks183.length; _i184++) {
+    const _k185 = _ks183[_i184]!;
+    if (!_set186.has(_k185)) {
+      issues.push({ path: [...path, _k185], code: "unrecognized_key" });
+      _ok180 = false;
     }
   }
-  if (!_ok177) return false;
+  if (!_ok180) return false;
   return true;
 }
 
@@ -8375,17 +8482,17 @@ function _TypiaGeometryImplicit_cold_36(
     });
     return false;
   }
-  const _o188 = v as _Obj;
-  let _ok189 = true;
-  if (Object.hasOwn(_o188, "points")) {
+  const _o192 = v as _Obj;
+  let _ok193 = true;
+  if (Object.hasOwn(_o192, "points")) {
     path.push("points");
-    if (!_TypiaGeometryImplicit_cold_34(_o188.points, path, issues)) _ok189 = false;
+    if (!_TypiaGeometryImplicit_cold_34(_o192.points, path, issues)) _ok193 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "points"], code: "missing_key", expected: "points" });
-    _ok189 = false;
+    _ok193 = false;
   }
-  if (!_ok189) return false;
+  if (!_ok193) return false;
   return true;
 }
 
@@ -8403,13 +8510,13 @@ function _TypiaGeometryImplicit_cold_37(
     });
     return false;
   }
-  let _ok191 = true;
-  for (let _i192 = 0; _i192 < v.length; _i192++) {
-    path.push(_i192);
-    if (!_TypiaGeometryImplicit_cold_36(v[_i192], path, issues)) _ok191 = false;
+  let _ok194 = true;
+  for (let _i195 = 0; _i195 < v.length; _i195++) {
+    path.push(_i195);
+    if (!_TypiaGeometryImplicit_cold_36(v[_i195], path, issues)) _ok194 = false;
     path.pop();
   }
-  if (!_ok191) return false;
+  if (!_ok194) return false;
   return true;
 }
 
@@ -8427,34 +8534,34 @@ function _TypiaGeometryImplicit_cold_35(
     });
     return false;
   }
-  const _o186 = v as _Obj;
-  let _ok187 = true;
-  if (Object.hasOwn(_o186, "outer")) {
+  const _o190 = v as _Obj;
+  let _ok191 = true;
+  if (Object.hasOwn(_o190, "outer")) {
     path.push("outer");
-    if (!_TypiaGeometryImplicit_cold_36(_o186.outer, path, issues)) _ok187 = false;
+    if (!_TypiaGeometryImplicit_cold_36(_o190.outer, path, issues)) _ok191 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "outer"], code: "missing_key", expected: "outer" });
-    _ok187 = false;
+    _ok191 = false;
   }
-  if (Object.hasOwn(_o186, "inner")) {
+  if (Object.hasOwn(_o190, "inner")) {
     path.push("inner");
-    if (!_TypiaGeometryImplicit_cold_37(_o186.inner, path, issues)) _ok187 = false;
+    if (!_TypiaGeometryImplicit_cold_37(_o190.inner, path, issues)) _ok191 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "inner"], code: "missing_key", expected: "inner" });
-    _ok187 = false;
+    _ok191 = false;
   }
-  const _ks193 = Object.keys(_o186);
-  const _set195 = new Set<string>(["outer", "inner"]);
-  for (let _i = 0; _i < _ks193.length; _i++) {
-    const _k194 = _ks193[_i]!;
-    if (!_set195.has(_k194)) {
-      issues.push({ path: [...path, _k194], code: "unrecognized_key" });
-      _ok187 = false;
+  const _ks196 = Object.keys(_o190);
+  const _set199 = new Set<string>(["outer", "inner"]);
+  for (let _i197 = 0; _i197 < _ks196.length; _i197++) {
+    const _k198 = _ks196[_i197]!;
+    if (!_set199.has(_k198)) {
+      issues.push({ path: [...path, _k198], code: "unrecognized_key" });
+      _ok191 = false;
     }
   }
-  if (!_ok187) return false;
+  if (!_ok191) return false;
   return true;
 }
 
@@ -8472,16 +8579,16 @@ function _TypiaGeometryImplicit_cold_39(
     });
     return false;
   }
-  let _ok203 = true;
+  let _ok207 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok203 = false;
+    _ok207 = false;
   }
   if (v <= 0) {
     issues.push({ path: [...path], code: "too_small", expected: "> 0" });
-    _ok203 = false;
+    _ok207 = false;
   }
-  if (!_ok203) return false;
+  if (!_ok207) return false;
   return true;
 }
 
@@ -8499,146 +8606,146 @@ function _TypiaGeometryImplicit_cold_38(
     });
     return false;
   }
-  const _o199 = v as _Obj;
-  let _ok200 = true;
-  const _fv201 = _o199.radius;
-  const _pl202 = Object.getPrototypeOf(_o199) === Object.prototype;
-  if (Object.hasOwn(_o199, "centroid")) {
+  const _o203 = v as _Obj;
+  let _ok204 = true;
+  const _fv205 = _o203.radius;
+  const _pl206 = Object.getPrototypeOf(_o203) === Object.prototype;
+  if (Object.hasOwn(_o203, "centroid")) {
     path.push("centroid");
-    if (!_TypiaGeometryImplicit_cold_30(_o199.centroid, path, issues)) _ok200 = false;
+    if (!_TypiaGeometryImplicit_cold_30(_o203.centroid, path, issues)) _ok204 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "centroid"], code: "missing_key", expected: "centroid" });
-    _ok200 = false;
+    _ok204 = false;
   }
-  if (!(_pl202 && typeof _fv201 === "number" && Number.isFinite(_fv201) && _fv201 > 0)) {
-    if (_pl202 ? "radius" in _o199 : Object.hasOwn(_o199, "radius")) {
+  if (!(_pl206 && typeof _fv205 === "number" && Number.isFinite(_fv205) && _fv205 > 0)) {
+    if (_pl206 ? "radius" in _o203 : Object.hasOwn(_o203, "radius")) {
       path.push("radius");
-      if (!_TypiaGeometryImplicit_cold_39(_fv201, path, issues)) _ok200 = false;
+      if (!_TypiaGeometryImplicit_cold_39(_fv205, path, issues)) _ok204 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "radius"], code: "missing_key", expected: "radius" });
-      _ok200 = false;
+      _ok204 = false;
     }
   }
-  const _ks204 = Object.keys(_o199);
-  const _set206 = new Set<string>(["centroid", "radius"]);
-  for (let _i = 0; _i < _ks204.length; _i++) {
-    const _k205 = _ks204[_i]!;
-    if (!_set206.has(_k205)) {
-      issues.push({ path: [...path, _k205], code: "unrecognized_key" });
-      _ok200 = false;
+  const _ks208 = Object.keys(_o203);
+  const _set211 = new Set<string>(["centroid", "radius"]);
+  for (let _i209 = 0; _i209 < _ks208.length; _i209++) {
+    const _k210 = _ks208[_i209]!;
+    if (!_set211.has(_k210)) {
+      issues.push({ path: [...path, _k210], code: "unrecognized_key" });
+      _ok204 = false;
     }
   }
-  if (!_ok200) return false;
+  if (!_ok204) return false;
   return true;
 }
 
 function _TypiaGeometryImplicit_str_40(v: unknown): string {
-  const _so211 = v as _Obj;
-  return '{"x":' + (_so211.x as number) + ',"y":' + (_so211.y as number) + "}";
+  const _so216 = v as _Obj;
+  return '{"x":' + (_so216.x as number) + ',"y":' + (_so216.y as number) + "}";
 }
 
 function _TypiaGeometryImplicit_str_42(v: unknown): string {
-  const _so214 = v as _Obj;
-  return '{"x":' + (_so214.x as number) + ',"y":' + (_so214.y as number) + "}";
+  const _so219 = v as _Obj;
+  return '{"x":' + (_so219.x as number) + ',"y":' + (_so219.y as number) + "}";
 }
 
 function _TypiaGeometryImplicit_str_41(v: unknown): string {
-  const _so212 = v as _Obj;
-  const _sp213 = _so212.p1;
-  const _sp215 = _so212.p2;
+  const _so217 = v as _Obj;
+  const _sp218 = _so217.p1;
+  const _sp220 = _so217.p2;
   return (
     '{"p1":' +
-    _TypiaGeometryImplicit_str_42(_sp213) +
+    _TypiaGeometryImplicit_str_42(_sp218) +
     ',"p2":' +
-    _TypiaGeometryImplicit_str_42(_sp215) +
+    _TypiaGeometryImplicit_str_42(_sp220) +
     "}"
   );
 }
 
 function _TypiaGeometryImplicit_str_43(v: unknown): string {
-  const _so216 = v as _Obj;
-  const _sp217 = _so216.p1;
-  const _sp218 = _so216.p2;
-  const _sp219 = _so216.p3;
+  const _so221 = v as _Obj;
+  const _sp222 = _so221.p1;
+  const _sp223 = _so221.p2;
+  const _sp224 = _so221.p3;
   return (
     '{"p1":' +
-    _TypiaGeometryImplicit_str_42(_sp217) +
-    ',"p2":' +
-    _TypiaGeometryImplicit_str_42(_sp218) +
-    ',"p3":' +
-    _TypiaGeometryImplicit_str_42(_sp219) +
-    "}"
-  );
-}
-
-function _TypiaGeometryImplicit_str_44(v: unknown): string {
-  const _so220 = v as _Obj;
-  const _sp221 = _so220.p1;
-  const _sp222 = _so220.p2;
-  const _sp223 = _so220.p3;
-  const _sp224 = _so220.p4;
-  return (
-    '{"p1":' +
-    _TypiaGeometryImplicit_str_42(_sp221) +
-    ',"p2":' +
     _TypiaGeometryImplicit_str_42(_sp222) +
-    ',"p3":' +
+    ',"p2":' +
     _TypiaGeometryImplicit_str_42(_sp223) +
-    ',"p4":' +
+    ',"p3":' +
     _TypiaGeometryImplicit_str_42(_sp224) +
     "}"
   );
 }
 
+function _TypiaGeometryImplicit_str_44(v: unknown): string {
+  const _so225 = v as _Obj;
+  const _sp226 = _so225.p1;
+  const _sp227 = _so225.p2;
+  const _sp228 = _so225.p3;
+  const _sp229 = _so225.p4;
+  return (
+    '{"p1":' +
+    _TypiaGeometryImplicit_str_42(_sp226) +
+    ',"p2":' +
+    _TypiaGeometryImplicit_str_42(_sp227) +
+    ',"p3":' +
+    _TypiaGeometryImplicit_str_42(_sp228) +
+    ',"p4":' +
+    _TypiaGeometryImplicit_str_42(_sp229) +
+    "}"
+  );
+}
+
 function _TypiaGeometryImplicit_str_46(v: unknown): string {
-  const _sa227 = v as readonly unknown[];
-  const _len228 = _sa227.length;
-  let _s229 = "[";
-  for (let _i230 = 0; _i230 < _len228; _i230++) {
-    const _it231 = _sa227[_i230];
-    _s229 += (_i230 ? "," : "") + _TypiaGeometryImplicit_str_42(_it231);
+  const _sa232 = v as readonly unknown[];
+  const _len233 = _sa232.length;
+  let _s234 = "[";
+  for (let _i235 = 0; _i235 < _len233; _i235++) {
+    const _it236 = _sa232[_i235];
+    _s234 += (_i235 ? "," : "") + _TypiaGeometryImplicit_str_42(_it236);
   }
-  _s229 += "]";
-  return _s229;
+  _s234 += "]";
+  return _s234;
 }
 
 function _TypiaGeometryImplicit_str_45(v: unknown): string {
-  const _so225 = v as _Obj;
-  const _sp226 = _so225.points;
-  return '{"points":' + _TypiaGeometryImplicit_str_46(_sp226) + "}";
+  const _so230 = v as _Obj;
+  const _sp231 = _so230.points;
+  return '{"points":' + _TypiaGeometryImplicit_str_46(_sp231) + "}";
 }
 
 function _TypiaGeometryImplicit_str_48(v: unknown): string {
-  const _so234 = v as _Obj;
-  const _sp235 = _so234.points;
-  return '{"points":' + _TypiaGeometryImplicit_str_46(_sp235) + "}";
+  const _so239 = v as _Obj;
+  const _sp240 = _so239.points;
+  return '{"points":' + _TypiaGeometryImplicit_str_46(_sp240) + "}";
 }
 
 function _TypiaGeometryImplicit_str_47(v: unknown): string {
-  const _so232 = v as _Obj;
-  const _sp233 = _so232.outer;
-  const _sp236 = _so232.inner;
-  const _sa237 = _sp236 as readonly unknown[];
-  const _len238 = _sa237.length;
-  let _s239 = "[";
-  for (let _i240 = 0; _i240 < _len238; _i240++) {
-    const _it241 = _sa237[_i240];
-    _s239 += (_i240 ? "," : "") + _TypiaGeometryImplicit_str_48(_it241);
+  const _so237 = v as _Obj;
+  const _sp238 = _so237.outer;
+  const _sp241 = _so237.inner;
+  const _sa242 = _sp241 as readonly unknown[];
+  const _len243 = _sa242.length;
+  let _s244 = "[";
+  for (let _i245 = 0; _i245 < _len243; _i245++) {
+    const _it246 = _sa242[_i245];
+    _s244 += (_i245 ? "," : "") + _TypiaGeometryImplicit_str_48(_it246);
   }
-  _s239 += "]";
-  return '{"outer":' + _TypiaGeometryImplicit_str_48(_sp233) + ',"inner":' + _s239 + "}";
+  _s244 += "]";
+  return '{"outer":' + _TypiaGeometryImplicit_str_48(_sp238) + ',"inner":' + _s244 + "}";
 }
 
 function _TypiaGeometryImplicit_str_49(v: unknown): string {
-  const _so242 = v as _Obj;
-  const _sp243 = _so242.centroid;
+  const _so247 = v as _Obj;
+  const _sp248 = _so247.centroid;
   return (
     '{"centroid":' +
-    _TypiaGeometryImplicit_str_42(_sp243) +
+    _TypiaGeometryImplicit_str_42(_sp248) +
     ',"radius":' +
-    (_so242.radius as number) +
+    (_so247.radius as number) +
     "}"
   );
 }
@@ -8688,115 +8795,115 @@ function _TypiaGeometryImplicit_cold_root(
   let _best132: _Issue[] | undefined;
   let _bd133 = -1;
   {
-    const _bi143: _Issue[] = [];
-    if (_TypiaGeometryImplicit_cold_27(v, path, _bi143)) return true;
-    let _md144 = 0;
-    for (let _j145 = 0; _j145 < _bi143.length; _j145++) {
-      if (_bi143[_j145]!.path.length > _md144) _md144 = _bi143[_j145]!.path.length;
+    const _bi144: _Issue[] = [];
+    if (_TypiaGeometryImplicit_cold_27(v, path, _bi144)) return true;
+    let _md145 = 0;
+    for (let _j146 = 0; _j146 < _bi144.length; _j146++) {
+      if (_bi144[_j146]!.path.length > _md145) _md145 = _bi144[_j146]!.path.length;
     }
     if (
       _best132 === undefined ||
-      _md144 > _bd133 ||
-      (_md144 === _bd133 && _bi143.length < _best132.length)
+      _md145 > _bd133 ||
+      (_md145 === _bd133 && _bi144.length < _best132.length)
     ) {
-      _best132 = _bi143;
-      _bd133 = _md144;
+      _best132 = _bi144;
+      _bd133 = _md145;
     }
   }
   {
-    const _bi157: _Issue[] = [];
-    if (_TypiaGeometryImplicit_cold_29(v, path, _bi157)) return true;
-    let _md158 = 0;
-    for (let _j159 = 0; _j159 < _bi157.length; _j159++) {
-      if (_bi157[_j159]!.path.length > _md158) _md158 = _bi157[_j159]!.path.length;
+    const _bi158: _Issue[] = [];
+    if (_TypiaGeometryImplicit_cold_29(v, path, _bi158)) return true;
+    let _md159 = 0;
+    for (let _j160 = 0; _j160 < _bi158.length; _j160++) {
+      if (_bi158[_j160]!.path.length > _md159) _md159 = _bi158[_j160]!.path.length;
     }
     if (
       _best132 === undefined ||
-      _md158 > _bd133 ||
-      (_md158 === _bd133 && _bi157.length < _best132.length)
+      _md159 > _bd133 ||
+      (_md159 === _bd133 && _bi158.length < _best132.length)
     ) {
-      _best132 = _bi157;
-      _bd133 = _md158;
+      _best132 = _bi158;
+      _bd133 = _md159;
     }
   }
   {
-    const _bi165: _Issue[] = [];
-    if (_TypiaGeometryImplicit_cold_31(v, path, _bi165)) return true;
-    let _md166 = 0;
-    for (let _j167 = 0; _j167 < _bi165.length; _j167++) {
-      if (_bi165[_j167]!.path.length > _md166) _md166 = _bi165[_j167]!.path.length;
+    const _bi167: _Issue[] = [];
+    if (_TypiaGeometryImplicit_cold_31(v, path, _bi167)) return true;
+    let _md168 = 0;
+    for (let _j169 = 0; _j169 < _bi167.length; _j169++) {
+      if (_bi167[_j169]!.path.length > _md168) _md168 = _bi167[_j169]!.path.length;
     }
     if (
       _best132 === undefined ||
-      _md166 > _bd133 ||
-      (_md166 === _bd133 && _bi165.length < _best132.length)
+      _md168 > _bd133 ||
+      (_md168 === _bd133 && _bi167.length < _best132.length)
     ) {
-      _best132 = _bi165;
-      _bd133 = _md166;
+      _best132 = _bi167;
+      _bd133 = _md168;
     }
   }
   {
-    const _bi173: _Issue[] = [];
-    if (_TypiaGeometryImplicit_cold_32(v, path, _bi173)) return true;
-    let _md174 = 0;
-    for (let _j175 = 0; _j175 < _bi173.length; _j175++) {
-      if (_bi173[_j175]!.path.length > _md174) _md174 = _bi173[_j175]!.path.length;
+    const _bi176: _Issue[] = [];
+    if (_TypiaGeometryImplicit_cold_32(v, path, _bi176)) return true;
+    let _md177 = 0;
+    for (let _j178 = 0; _j178 < _bi176.length; _j178++) {
+      if (_bi176[_j178]!.path.length > _md177) _md177 = _bi176[_j178]!.path.length;
     }
     if (
       _best132 === undefined ||
-      _md174 > _bd133 ||
-      (_md174 === _bd133 && _bi173.length < _best132.length)
+      _md177 > _bd133 ||
+      (_md177 === _bd133 && _bi176.length < _best132.length)
     ) {
-      _best132 = _bi173;
-      _bd133 = _md174;
+      _best132 = _bi176;
+      _bd133 = _md177;
     }
   }
   {
-    const _bi183: _Issue[] = [];
-    if (_TypiaGeometryImplicit_cold_33(v, path, _bi183)) return true;
-    let _md184 = 0;
-    for (let _j185 = 0; _j185 < _bi183.length; _j185++) {
-      if (_bi183[_j185]!.path.length > _md184) _md184 = _bi183[_j185]!.path.length;
+    const _bi187: _Issue[] = [];
+    if (_TypiaGeometryImplicit_cold_33(v, path, _bi187)) return true;
+    let _md188 = 0;
+    for (let _j189 = 0; _j189 < _bi187.length; _j189++) {
+      if (_bi187[_j189]!.path.length > _md188) _md188 = _bi187[_j189]!.path.length;
     }
     if (
       _best132 === undefined ||
-      _md184 > _bd133 ||
-      (_md184 === _bd133 && _bi183.length < _best132.length)
+      _md188 > _bd133 ||
+      (_md188 === _bd133 && _bi187.length < _best132.length)
     ) {
-      _best132 = _bi183;
-      _bd133 = _md184;
+      _best132 = _bi187;
+      _bd133 = _md188;
     }
   }
   {
-    const _bi196: _Issue[] = [];
-    if (_TypiaGeometryImplicit_cold_35(v, path, _bi196)) return true;
-    let _md197 = 0;
-    for (let _j198 = 0; _j198 < _bi196.length; _j198++) {
-      if (_bi196[_j198]!.path.length > _md197) _md197 = _bi196[_j198]!.path.length;
+    const _bi200: _Issue[] = [];
+    if (_TypiaGeometryImplicit_cold_35(v, path, _bi200)) return true;
+    let _md201 = 0;
+    for (let _j202 = 0; _j202 < _bi200.length; _j202++) {
+      if (_bi200[_j202]!.path.length > _md201) _md201 = _bi200[_j202]!.path.length;
     }
     if (
       _best132 === undefined ||
-      _md197 > _bd133 ||
-      (_md197 === _bd133 && _bi196.length < _best132.length)
+      _md201 > _bd133 ||
+      (_md201 === _bd133 && _bi200.length < _best132.length)
     ) {
-      _best132 = _bi196;
-      _bd133 = _md197;
+      _best132 = _bi200;
+      _bd133 = _md201;
     }
   }
   {
-    const _bi207: _Issue[] = [];
-    if (_TypiaGeometryImplicit_cold_38(v, path, _bi207)) return true;
-    let _md208 = 0;
-    for (let _j209 = 0; _j209 < _bi207.length; _j209++) {
-      if (_bi207[_j209]!.path.length > _md208) _md208 = _bi207[_j209]!.path.length;
+    const _bi212: _Issue[] = [];
+    if (_TypiaGeometryImplicit_cold_38(v, path, _bi212)) return true;
+    let _md213 = 0;
+    for (let _j214 = 0; _j214 < _bi212.length; _j214++) {
+      if (_bi212[_j214]!.path.length > _md213) _md213 = _bi212[_j214]!.path.length;
     }
     if (
       _best132 === undefined ||
-      _md208 > _bd133 ||
-      (_md208 === _bd133 && _bi207.length < _best132.length)
+      _md213 > _bd133 ||
+      (_md213 === _bd133 && _bi212.length < _best132.length)
     ) {
-      _best132 = _bi207;
-      _bd133 = _md208;
+      _best132 = _bi212;
+      _bd133 = _md213;
     }
   }
   if (_best132 !== undefined && _best132.length > 0 && _bd133 > path.length) {
@@ -8836,25 +8943,25 @@ export function encodeTypiaGeometryImplicit(
 }
 
 function _TypiaGeometryImplicit_str_root(v: unknown): string {
-  let _su210: string;
+  let _su215: string;
   if (_TypiaGeometryImplicit_is_0(v)) {
-    _su210 = _TypiaGeometryImplicit_str_40(v);
+    _su215 = _TypiaGeometryImplicit_str_40(v);
   } else if (_TypiaGeometryImplicit_is_2(v)) {
-    _su210 = _TypiaGeometryImplicit_str_41(v);
+    _su215 = _TypiaGeometryImplicit_str_41(v);
   } else if (_TypiaGeometryImplicit_is_5(v)) {
-    _su210 = _TypiaGeometryImplicit_str_43(v);
+    _su215 = _TypiaGeometryImplicit_str_43(v);
   } else if (_TypiaGeometryImplicit_is_7(v)) {
-    _su210 = _TypiaGeometryImplicit_str_44(v);
+    _su215 = _TypiaGeometryImplicit_str_44(v);
   } else if (_TypiaGeometryImplicit_is_9(v)) {
-    _su210 = _TypiaGeometryImplicit_str_45(v);
+    _su215 = _TypiaGeometryImplicit_str_45(v);
   } else if (_TypiaGeometryImplicit_is_12(v)) {
-    _su210 = _TypiaGeometryImplicit_str_47(v);
+    _su215 = _TypiaGeometryImplicit_str_47(v);
   } else if (_TypiaGeometryImplicit_is_15(v)) {
-    _su210 = _TypiaGeometryImplicit_str_49(v);
+    _su215 = _TypiaGeometryImplicit_str_49(v);
   } else {
     throw new RangeError("No union branch matches within the stringify depth limit");
   }
-  return _su210;
+  return _su215;
 }
 
 export function stringifyTypiaGeometryImplicit(
@@ -9124,30 +9231,30 @@ export function encodeWeirdKeys(
 }
 
 function _WeirdKeys_str_root(v: unknown): string {
-  const _so27 = v as _Obj;
-  const _sp28 = _so27[""];
-  const _sp29 = _so27.__proto__;
-  const _sp30 = _so27.constructor;
-  const _sp31 = _so27.toString;
-  const _sp32 = _so27.valueOf;
-  const _sp33 = _so27.hasOwnProperty;
+  const _so26 = v as _Obj;
+  const _sp27 = _so26[""];
+  const _sp28 = _so26.__proto__;
+  const _sp29 = _so26.constructor;
+  const _sp30 = _so26.toString;
+  const _sp31 = _so26.valueOf;
+  const _sp32 = _so26.hasOwnProperty;
   return (
     '{"":' +
-    _escStr(_sp28 as string) +
+    _escStr(_sp27 as string) +
     ',"a\\"b\\\\c\\nd":' +
-    (_so27['a"b\\c\nd'] as number) +
+    (_so26['a"b\\c\nd'] as number) +
     ',"键🔑":' +
-    (_so27["键🔑"] ? "true" : "false") +
+    (_so26["键🔑"] ? "true" : "false") +
     ',"__proto__":' +
-    _escStr(_sp29 as string) +
+    _escStr(_sp28 as string) +
     ',"constructor":' +
-    _escStr(_sp30 as string) +
+    _escStr(_sp29 as string) +
     ',"toString":' +
-    _escStr(_sp31 as string) +
+    _escStr(_sp30 as string) +
     ',"valueOf":' +
-    _escStr(_sp32 as string) +
+    _escStr(_sp31 as string) +
     ',"hasOwnProperty":' +
-    _escStr(_sp33 as string) +
+    _escStr(_sp32 as string) +
     "}"
   );
 }

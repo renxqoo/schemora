@@ -2,8 +2,8 @@
 // and `schemora/runtime` (`extractDeps`), guaranteeing 100% identical dep indices without
 // pulling the compiler or ref interpreter into production AOT bundles.
 
-import { walkNodes } from "./walk.ts";
-import type { AnySchema, IRNode } from "./nodes.ts";
+import type { IRNode } from "./ast.ts";
+import { walkNodes } from "./traverse.ts";
 
 export interface DepEntry {
   readonly index: number;
@@ -61,6 +61,41 @@ export function collectIrDeps(root: IRNode, lazyDefs?: ReadonlyMap<string, IRNod
           return;
         case "custom":
           return regDep(node.predicate);
+        case "string":
+        case "number":
+        case "boolean":
+        case "bigint":
+        case "date":
+        case "blob":
+        case "uint8array":
+        case "symbol":
+        case "null":
+        case "undefined":
+        case "unknown":
+        case "never":
+        case "literal":
+        case "enum":
+        case "optional":
+        case "nullable":
+        case "undefinable":
+        case "readonly":
+        case "object":
+        case "array":
+        case "tuple":
+        case "record":
+        case "map":
+        case "set":
+        case "union":
+        case "xor":
+        case "conditional":
+        case "intersection":
+        case "lazy":
+          return;
+        default: {
+          const _: never = node;
+          void _;
+          return;
+        }
       }
     },
     lazyDefs,
@@ -73,6 +108,6 @@ export function collectIrDeps(root: IRNode, lazyDefs?: ReadonlyMap<string, IRNod
  * Extracts runtime dependency references from a schema for AOT-compiled bundles
  * with zero dependency on the compiler or reference interpreter.
  */
-export function extractDeps(schema: AnySchema): unknown[] {
+export function extractDeps(schema: { readonly __ir: IRNode }): unknown[] {
   return collectIrDeps(schema.__ir).deps.map((d) => d.value);
 }

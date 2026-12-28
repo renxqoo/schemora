@@ -3,8 +3,17 @@ import { expect, test } from "bun:test";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { schemoraBunPlugin } from "../../src/driver/bun-plugin.ts";
+import { extractPatternBindingNames, extractTopLevelDecls } from "../../src/driver/decl-scan.ts";
+import { sanitizeExecArgv } from "../../src/driver/job.ts";
+import { hasCandidateCompileCall } from "../../src/driver/source-scan.ts";
 import { transformInFileCompile } from "../../src/driver/transform-source.ts";
-import { schemoraVitePlugin } from "../../src/driver/unplugin.ts";
+import { loadTsConfigPathsSync, stripJsonComments } from "../../src/driver/tsconfig-paths.ts";
+import {
+  schemoraEsbuildPlugin,
+  schemoraRollupPlugin,
+  schemoraVitePlugin,
+} from "../../src/driver/unplugin.ts";
 import { s, type StandardJsonSchemaV1, type CompileMethod } from "../../src/index.ts";
 
 const opts = {
@@ -681,5 +690,855 @@ test("I14: caller bindings cannot shadow intrinsics in emitted methods", async (
         }
       },
     );
+  }
+});
+
+test("dist/cli.js can be imported programmatically in Node without executing CLI entrypoint", () => {
+  const nodeBin = Bun.which("node");
+  expect(nodeBin).toBeTruthy();
+  const imported = Bun.spawnSync([
+    nodeBin!,
+    "-e",
+    'import("./dist/cli.js").then(m => console.log(typeof m.compileSchemaFile))',
+  ]);
+  expect(imported.exitCode, imported.stderr.toString()).toBe(0);
+  expect(imported.stdout.toString().trim()).toBe("function");
+
+  for (const bin of [nodeBin!, process.execPath]) {
+    const help = Bun.spawnSync([bin, "dist/cli.js", "--help"]);
+    expect(help.exitCode, help.stderr.toString()).toBe(0);
+    expect(help.stdout.toString()).toContain("Usage: schemora");
+  }
+});
+
+test("in-file scanner handles ES import attributes, inline type specifiers, arrow-typed declarations, and ASI comments", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-scanner-"));
+  try {
+    // 1. ES import attributes (`with { type: "json" }`) must not be split by preamble insertion
+    await fs.writeFile(path.join(dir, "x.json"), JSON.stringify({ min: 5 }));
+    const attrFile = path.join(dir, "attr.ts");
+    const attrSrc =
+      imports +
+      'import data from "./x.json" with { type: "json" };\nexport const P = s.compile(s.int({ min: data.min }));\n';
+    const attrRes = await transformInFileCompile(attrSrc, attrFile, opts);
+    expect(attrRes).not.toBeNull();
+    await fs.writeFile(attrFile, attrRes!.code);
+    const attrMod = (await import(attrFile)) as {
+      P: { is: (v: unknown) => boolean; mode: string };
+    };
+    expect(attrMod.P.mode).toBe("aot");
+    expect(attrMod.P.is(4)).toBe(false);
+    expect(attrMod.P.is(5)).toBe(true);
+
+    // 2. Inline `import { type s }` must NOT register runtime `s` compile binding
+    const typeOnlySrc = `import { type s } from ${JSON.stringify(opts.coreImport)};
+const local = { compile: (x: unknown) => x };
+export const X = (local as unknown as typeof s).compile(1);
+export const Y = s.compile(1);
+`;
+    expect(
+      await transformInFileCompile(typeOnlySrc, path.join(dir, "type-only.ts"), {
+        ...opts,
+        strictAot: false,
+      }),
+    ).toBeNull();
+
+    // 3. Arrow functions inside type annotations and generic type arguments preserve moduleScope: true
+    await withModule(
+      `type Schema<T> = { readonly __t?: T };
+const S = s.int();
+export const P: { is: (v: unknown) => v is number; mode: "aot" | "ref" } = s.compile(s.int());
+export const Q = s.compile<Schema<(x: number) => boolean>>(S);`,
+      (mod) => {
+        const p = mod.P as { is: (v: unknown) => boolean; mode: string };
+        const q = mod.Q as { is: (v: unknown) => boolean; mode: string };
+        expect(p.mode).toBe("aot");
+        expect(p.is(3)).toBe(true);
+        expect(p.is("3")).toBe(false);
+        expect(q.mode).toBe("aot");
+        expect(q.is(7)).toBe(true);
+      },
+    );
+
+    // 4. ASI newline followed by comment before export must not drop declaration `A`
+    await withModule(
+      `const A = s.int()
+// note
+export const P = s.compile(A)`,
+      (mod) => {
+        const p = mod.P as { is: (v: unknown) => boolean; mode: string };
+        expect(p.mode).toBe("aot");
+        expect(p.is(10)).toBe(true);
+        expect(p.is("10")).toBe(false);
+      },
+    );
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("in-file tree-shaking rewrites schema root for mode fields and regex patterns and leaves sourceDir spotless", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-treeshake-"));
+  try {
+    const schemaImport = path.resolve("src/schema/index.ts");
+    const appFile = path.join(dir, "app.ts");
+    const spyFile = path.join(dir, "spy.ts");
+    await fs.writeFile(
+      spyFile,
+      `import fs from "node:fs";
+import path from "node:path";
+export const entriesDuringEval = fs.readdirSync(${JSON.stringify(dir)});
+export const minLen = entriesDuringEval.some((name) => name.startsWith(".schemora-eval-")) ? 999 : 1;
+`,
+    );
+
+    const src =
+      imports +
+      `import { minLen } from "./spy.ts";
+export const WithMode = s.compile(s.object({ mode: s.literal("a") }).refine(v => v.mode === "a"));
+export const WithRegex = s.compile(s.string({ pattern: /^a/, min: minLen }).refine(v => v.length > 0));
+`;
+    await fs.writeFile(appFile, src);
+    const res = await transformInFileCompile(src, appFile, {
+      ...opts,
+      schemaImport,
+    });
+    expect(res).not.toBeNull();
+    expect(res!.compiledCount).toBe(2);
+    // Both compile sites should rewrite `s.` to the pure schema alias for tree-shaking
+    expect(res!.code).toContain(JSON.stringify(schemaImport));
+    expect(res!.code).toContain("_extractDeps(__schemoraImport_s.object(");
+    expect(res!.code).toContain("_extractDeps(__schemoraImport_s.string(");
+
+    await fs.writeFile(appFile, res!.code);
+    const mod = (await import(appFile)) as {
+      WithMode: { is: (v: unknown) => boolean; mode: string };
+      WithRegex: { is: (v: unknown) => boolean; mode: string };
+    };
+    expect(mod.WithMode.mode).toBe("aot");
+    expect(mod.WithMode.is({ mode: "a" })).toBe(true);
+    expect(mod.WithMode.is({ mode: "b" })).toBe(false);
+    expect(mod.WithRegex.mode).toBe("aot");
+    // minLen === 1 proves no `.schemora-eval-*` dotfile existed in sourceDir during eval
+    expect(mod.WithRegex.is("abc")).toBe(true);
+    expect(mod.WithRegex.is("b")).toBe(false);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("bundler plugins filter non-JS/TS files in Rollup transform and scope Bun/esbuild in-file onLoad to namespace file", async () => {
+  // 1. Rollup/Vite transform skips non-JS/TS files such as .css even if they contain real compile calls
+  const rollup = schemoraRollupPlugin({ ...opts, strictAot: true });
+  const cssCode = `${imports}\n.compile { content: "x"; }\nexport const P = s.compile(s.int());\n`;
+  expect(await rollup.transform!.call({}, cssCode, "/tmp/styles.css")).toBeNull();
+  expect(await rollup.transform!.call({}, cssCode, "/tmp/styles.css?inline")).toBeNull();
+
+  // Rollup resolveId strips `?query` from importer before computing dirname
+  expect(rollup.resolveId("./schema.ts?aot", "/tmp/proj/src/app.ts?v=1&url=/nested/dir")).toBe(
+    "\0schemora-aot:/tmp/proj/src/schema.ts",
+  );
+
+  // Rollup handleHotUpdate deduplicates overlapping modules
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-hmr-dedup-"));
+  try {
+    const dep = path.join(dir, "dep.ts");
+    const app = path.join(dir, "app.ts");
+    await fs.writeFile(dep, `${imports}export const Item = s.int();`);
+    const appSrc = `${imports}import { Item } from "./dep.ts";\nexport const P = s.compile(Item);`;
+    const hmrPlugin = schemoraRollupPlugin(opts);
+    await hmrPlugin.transform!.call({}, appSrc, app);
+    const appMod = { id: app };
+    const depMod = { id: dep };
+    const hot = hmrPlugin.handleHotUpdate!({
+      file: dep,
+      modules: [depMod, depMod, appMod],
+      server: { moduleGraph: { getModuleById: (id) => (id === app ? appMod : undefined) } },
+    });
+    // appMod was already in ctx.modules, so no new module needs to be appended
+    expect(hot).toBeUndefined();
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+
+  // 2. esbuild in-file onLoad explicitly declares `namespace: "file"`
+  const esbuildLoadFilters: Array<{ filter: RegExp; namespace?: string }> = [];
+  schemoraEsbuildPlugin(opts).setup({
+    onResolve() {},
+    onLoad(filterOpts) {
+      esbuildLoadFilters.push({
+        filter: filterOpts.filter,
+        ...(filterOpts.namespace !== undefined ? { namespace: filterOpts.namespace } : {}),
+      });
+    },
+  });
+  const esbuildInFile = esbuildLoadFilters.find((f) => f.namespace !== "schemora-aot");
+  expect(esbuildInFile?.namespace).toBe("file");
+
+  // 3. Bun in-file onLoad explicitly declares `namespace: "file"`
+  const bunLoadFilters: Array<{ filter: RegExp; namespace?: string }> = [];
+  const bunPlugin = schemoraBunPlugin(opts);
+  await bunPlugin.setup({
+    onResolve() {},
+    onLoad(filterOpts: { filter: RegExp; namespace?: string }) {
+      bunLoadFilters.push({
+        filter: filterOpts.filter,
+        ...(filterOpts.namespace !== undefined ? { namespace: filterOpts.namespace } : {}),
+      });
+    },
+  } as unknown as Parameters<typeof bunPlugin.setup>[0]);
+  const bunInFile = bunLoadFilters.find((f) => f.namespace !== "schemora-aot");
+  expect(bunInFile?.namespace).toBe("file");
+});
+
+test("hardened scanner handles multi-declarators, nested destructuring, leading comments, function param braces, mutations, and cross-whitespace member access", async () => {
+  const schemaImport = path.resolve("src/schema/index.ts");
+
+  // Multi-declarator, leading block comment, nested destructuring with default parens, and function with destructured params + object return type
+  await withModule(
+    `/* leading comment */ const Base = s.int({ min: 1 }), Bounded = Base.optional();
+const cfg = { nested: { pair: [undefined, { limit: 3 }] } };
+const { nested: { pair: [First = s.int({ min: (1 + 1) }), { limit: Limit = 0 }] = [] } = {} } = cfg;
+function makeLimit({ offset = 1 }: { offset?: number }): { min: number } { return { min: Limit + offset }; }
+async function unusedAsync() { return 1; }
+function* unusedGen() { yield 1; }
+abstract class BaseTag { static readonly tag = "ok"; }
+export const Multi = s.compile(s.object({ a: Bounded, b: First, c: s.int(makeLimit({ offset: 2 })) }));
+`,
+    (mod) => {
+      const m = mod.Multi as { is: (v: unknown) => boolean; mode: string };
+      expect(m.mode).toBe("aot");
+      expect(m.is({ a: 1, b: 2, c: 5 })).toBe(true);
+      expect(m.is({ a: 1, b: 2, c: 4 })).toBe(false);
+    },
+  );
+
+  // Extended mutation detection (`??=`, `||=`, `&&=`, `**=`, `<<=`, `>>=`, `>>>=`, prefix `++`/`--`, `delete`)
+  for (const mutation of [
+    "opts.min ??= 4",
+    "opts.min ||= 4",
+    "opts.min &&= 4",
+    "opts.min **= 2",
+    "opts.min <<= 2",
+    "opts.min >>= 0",
+    "opts.min >>>= 0",
+    "++opts.min",
+    "--opts.min",
+    "delete opts.min",
+  ]) {
+    const src = `${imports}const opts: { min?: number } = { min: 2 };\n${mutation};\nexport const P = s.compile(s.int(opts));\n`;
+    await expect(
+      transformInFileCompile(src, path.resolve("mut.ts"), {
+        ...opts,
+        onDiagnostic: () => {},
+      }),
+    ).rejects.toThrow(/strictAot/);
+  }
+
+  // Cross-whitespace member access `obj.\n s.compile(...)` is NOT treated as top-level `s.compile`
+  const memberSrc = `${imports}const obj = { s: { compile: (x: unknown) => x } };\nexport const X = obj.\n  s.compile(123);\n`;
+  expect(hasCandidateCompileCall(memberSrc, process.cwd(), opts.coreImport)).toBe(false);
+  expect(await transformInFileCompile(memberSrc, path.resolve("member.ts"), opts)).toBeNull();
+
+  // Pure static precheck rejects comments and non-schemora `compile()` calls
+  expect(hasCandidateCompileCall("// s.compile(s.int())")).toBe(false);
+  expect(hasCandidateCompileCall('import { compile } from "other"; compile(1);')).toBe(false);
+  expect(
+    hasCandidateCompileCall('import { s } from "schemora"; export const P = s.compile(s.int());'),
+  ).toBe(true);
+
+  // Namespace import tree-shaking (`Sc.s.*`)
+  const nsDir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-ns-"));
+  try {
+    const nsFile = path.join(nsDir, "ns.ts");
+    const nsSrc = `import * as Sc from ${JSON.stringify(opts.coreImport)};
+export const NsMode = Sc.s.compile(Sc.s.object({ mode: Sc.s.literal("a") }).refine(v => v.mode === "a"));
+`;
+    const nsRes = await transformInFileCompile(nsSrc, nsFile, { ...opts, schemaImport });
+    expect(nsRes).not.toBeNull();
+    expect(nsRes!.code).toContain(JSON.stringify(schemaImport));
+    expect(nsRes!.code).toContain("_extractDeps(__schemoraImport_s.object(");
+  } finally {
+    await fs.rm(nsDir, { recursive: true, force: true });
+  }
+});
+
+test("tsconfig paths supports JSONC string safety, extends + configDir, baseUrl without paths, and Node resolve hook parity", async () => {
+  // 1. String-safe JSONC stripping preserves `, ]` and `, }` inside JSON string literals
+  const stripped = stripJsonComments(`{
+    // comment
+    "keep": "hello, ] and , }", /* inline */
+    "arr": [1, 2, /* trailing */ ],
+  }`);
+  expect(JSON.parse(stripped)).toEqual({ keep: "hello, ] and , }", arr: [1, 2] });
+
+  // 2. Real Node runtime resolves tsconfig extends + ${configDir} + baseUrl + extensionless .ts + NodeNext .js -> .ts
+  //    AND handles uncloneable diagnostic causes + CLI `--max-depth 5`
+  const nodeBin = Bun.which("node");
+  expect(nodeBin).toBeTruthy();
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-node-resolve-"));
+  try {
+    await fs.mkdir(path.join(dir, "node_modules"), { recursive: true });
+    await fs.symlink(process.cwd(), path.join(dir, "node_modules", "schemora"), "dir");
+    await fs.mkdir(path.join(dir, "shared"), { recursive: true });
+    await fs.mkdir(path.join(dir, "lib"), { recursive: true });
+
+    await fs.writeFile(
+      path.join(dir, "tsconfig.base.json"),
+      `{
+        // Base tsconfig with \${configDir} and trailing commas
+        "compilerOptions": {
+          "baseUrl": "\${configDir}/lib",
+          "paths": {
+            "@shared/*": ["\${configDir}/shared/*"],
+          },
+        },
+      }`,
+    );
+    await fs.writeFile(
+      path.join(dir, "tsconfig.json"),
+      JSON.stringify({ extends: "./tsconfig.base.json" }),
+    );
+    await fs.writeFile(
+      path.join(dir, "shared", "leaf.ts"),
+      'import { s } from "schemora";\nexport const Leaf = s.int({ min: 10 });\n',
+    );
+    await fs.writeFile(path.join(dir, "lib", "helper.ts"), "export const maxVal: number = 20;\n");
+    await fs.writeFile(
+      path.join(dir, "schema.ts"),
+      `import { s } from "schemora";
+import { Leaf } from "@shared/leaf";
+import { maxVal } from "./lib/helper.js";
+export const Bounded = s.object({ v: Leaf, cap: s.int({ max: maxVal }) });
+`,
+    );
+    await fs.writeFile(
+      path.join(dir, "app.ts"),
+      `import { s } from "schemora";
+import { Leaf } from "@shared/leaf";
+import { maxVal } from "helper";
+export const Plan = s.compile(s.object({ v: Leaf, cap: s.int({ max: maxVal }) }));
+`,
+    );
+    await fs.writeFile(
+      path.join(dir, "uncloneable.ts"),
+      `import { s } from "schemora";
+const bad = (() => { throw { fn: () => 1 }; })();
+export const Bad = s.compile(s.int({ min: bad }));
+`,
+    );
+
+    // Verify space-separated `--max-depth 5` in CLI
+    const cliOut = path.join(dir, "schema.gen.mjs");
+    const cliRes = Bun.spawnSync(
+      [
+        nodeBin!,
+        path.resolve("dist/cli.js"),
+        path.join(dir, "schema.ts"),
+        cliOut,
+        "--max-depth",
+        "5",
+      ],
+      { cwd: dir },
+    );
+    expect(cliRes.exitCode, cliRes.stderr.toString()).toBe(0);
+    expect(cliRes.stdout.toString()).toContain("maxDepth=5");
+
+    const runner = path.join(dir, "verify-node.mjs");
+    await fs.writeFile(
+      runner,
+      `import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { schemoraRollupPlugin } from "schemora/unplugin";
+
+const dir = process.cwd();
+const plugin = schemoraRollupPlugin({ strictAot: true });
+
+// 1. ?aot load via Node registerHooks resolves @shared/leaf (tsconfig extends + configDir) and ./lib/helper.js -> .ts
+const id = plugin.resolveId("./schema.ts?aot", path.join(dir, "index.ts"));
+const modCode = await plugin.load(id);
+assert.ok(modCode && modCode.includes("export function isBounded"));
+
+// 2. in-file transform resolves @shared/leaf AND baseUrl helper in Node worker without leaving dotfiles in sourceDir
+const appSrc = await fs.readFile(path.join(dir, "app.ts"), "utf8");
+const tr = await plugin.transform(appSrc, path.join(dir, "app.ts"));
+assert.ok(tr && tr.code.includes('mode: "aot"'));
+const dirEntries = await fs.readdir(dir);
+assert.ok(!dirEntries.some((n) => n.startsWith(".schemora-eval-")));
+
+// 3. Uncloneable thrown error object does NOT crash worker postMessage with DataCloneError
+const diags = [];
+const fallbackPlugin = schemoraRollupPlugin({ strictAot: false, onDiagnostic: (d) => diags.push(d) });
+const badSrc = await fs.readFile(path.join(dir, "uncloneable.ts"), "utf8");
+const badRes = await fallbackPlugin.transform(badSrc, path.join(dir, "uncloneable.ts"));
+assert.equal(badRes, null);
+assert.ok(diags.some((d) => d.level === "warn"));
+`,
+    );
+    const nodeRun = Bun.spawnSync(
+      [nodeBin!, "--input-type", "module", "-e", 'await import("./verify-node.mjs")'],
+      { cwd: dir },
+    );
+    expect(nodeRun.exitCode, nodeRun.stderr.toString() + nodeRun.stdout.toString()).toBe(0);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+
+  // 3. sanitizeExecArgv strips paired & inspect flags without leaving orphan values
+  expect(
+    sanitizeExecArgv([
+      "--input-type",
+      "module",
+      "-e",
+      "console.log(1)",
+      "--inspect=9229",
+      "--expose-gc",
+      "--max-old-space-size=4096",
+    ]),
+  ).toEqual(["--max-old-space-size=4096"]);
+});
+
+test("T9-fix #1 & #7: generic const initializers, atomic const commit, and type predicate functions", async () => {
+  // #1: Map<string, number>, satisfies Record<string, number>, as Record<string, number>, generic arrow <A, B>, plus comparison commas
+  await withModule(
+    `const boundsMap = new Map<string, number>([["min", 5]]);
+const cfgSat = { min: 5 } satisfies Record<string, number>;
+const cfgAs = { min: 6 } as Record<string, number>;
+const pick = <A, B>(a: A, _b: B) => a;
+const lo = 1 < 2 ? 3 : 9, hi = 4 > 3 ? 8 : 2;
+function isCfg(x: unknown): x is { min: number } {
+  return typeof x === "object" && x !== null && "min" in x;
+}
+function pickMin(raw: unknown): number {
+  return isCfg(raw) ? raw.min : 0;
+}
+export const GenericDecls = s.compile(
+  s.object({
+    fromMap: s.int({ min: boundsMap.get("min")! }),
+    fromSat: s.int(cfgSat),
+    fromAs: s.int(cfgAs),
+    fromArrow: s.int({ min: pick(7, "ignored") }),
+    fromCmp: s.int({ min: lo, max: hi }),
+    fromPred: s.int({ min: pickMin({ min: 4 }) }),
+  }),
+);
+`,
+    (mod) => {
+      const check = mod.GenericDecls as { is: (v: unknown) => boolean; mode: string };
+      expect(check.mode).toBe("aot");
+      expect(
+        check.is({
+          fromMap: 5,
+          fromSat: 5,
+          fromAs: 6,
+          fromArrow: 7,
+          fromCmp: 5,
+          fromPred: 4,
+        }),
+      ).toBe(true);
+      expect(
+        check.is({
+          fromMap: 4,
+          fromSat: 5,
+          fromAs: 6,
+          fromArrow: 7,
+          fromCmp: 5,
+          fromPred: 4,
+        }),
+      ).toBe(false);
+      expect(
+        check.is({
+          fromMap: 5,
+          fromSat: 5,
+          fromAs: 6,
+          fromArrow: 7,
+          fromCmp: 9,
+          fromPred: 4,
+        }),
+      ).toBe(false);
+      expect(
+        check.is({
+          fromMap: 5,
+          fromSat: 5,
+          fromAs: 6,
+          fromArrow: 7,
+          fromCmp: 5,
+          fromPred: 3,
+        }),
+      ).toBe(false);
+    },
+  );
+
+  // Atomic const statement commit: malformed later declarator must not leak earlier partial entries
+  const { decls: brokenDecls } = extractTopLevelDecls("const good = 1, broken;\n", [], new Set());
+  expect(brokenDecls.has("good")).toBe(false);
+  const { decls: emptyInitDecls } = extractTopLevelDecls("const good = 1, bad =;\n", [], new Set());
+  expect(emptyInitDecls.has("good")).toBe(false);
+});
+
+test("T9-fix #2: callbacks with object return types or default-parameter schemas preserve executable s bindings", async () => {
+  const schemaImport = path.resolve("src/schema/index.ts");
+
+  await withModule(
+    `export const MethodObjRet = s.compile(s.codec({
+  name: "methodObjRet",
+  wire: s.string(),
+  domain: s.object({ n: s.int() }),
+  decode(value: string): { n: number } {
+    const parser = s.coerce.int();
+    return { n: parser.parse(value) };
+  },
+  encode(value: { n: number }): string {
+    return String(value.n);
+  },
+}));
+export const FnObjRet = s.compile(s.int().refine(function(v: number): { ok: boolean }["ok"] {
+  const guard = s.int({ min: 2 });
+  return guard.is(v);
+}));
+export const ArrowDefault = s.compile(
+  s.string().refine((v, guard = s.string({ min: 3 })) => guard.is(v)),
+);
+export const FnDefault = s.compile(
+  s.string().refine(function(v, guard = s.string({ min: 3 })) {
+    return guard.is(v);
+  }),
+);
+export const MethodDefault = s.compile(s.codec({
+  name: "methodDefault",
+  wire: s.string(),
+  domain: s.object({ n: s.int() }),
+  decode(value: string, parser = s.coerce.int()): { n: number } {
+    return { n: parser.parse(value) };
+  },
+  encode(value: { n: number }): string {
+    return String(value.n);
+  },
+}));
+export const MethodFnRet = s.compile(s.codec({
+  name: "methodFnRet",
+  wire: s.string(),
+  domain: s.object({ n: s.int() }),
+  decode(value: string): { n: number } | { n: number; tag?: string } {
+    const fn = ((v: string): (x: number) => { n: number } => {
+      const p = s.coerce.int();
+      return (offset) => ({ n: p.parse(v) + offset });
+    })(value);
+    return fn(1);
+  },
+  encode(value: { n: number }): string {
+    return String(value.n);
+  },
+}));
+`,
+    (mod) => {
+      const m = mod.MethodObjRet as { decode: (v: string) => unknown; mode: string };
+      const f = mod.FnObjRet as { is: (v: number) => boolean; mode: string };
+      const a = mod.ArrowDefault as { is: (v: string) => boolean; mode: string };
+      const fd = mod.FnDefault as { is: (v: string) => boolean; mode: string };
+      const md = mod.MethodDefault as { decode: (v: string) => unknown; mode: string };
+      const mf = mod.MethodFnRet as { decode: (v: string) => unknown; mode: string };
+      expect(m.mode).toBe("aot");
+      expect(m.decode("42")).toEqual({ ok: true, value: { n: 42 } });
+      expect(f.mode).toBe("aot");
+      expect(f.is(2)).toBe(true);
+      expect(f.is(1)).toBe(false);
+      expect(a.mode).toBe("aot");
+      expect(a.is("abc")).toBe(true);
+      expect(a.is("ab")).toBe(false);
+      expect(fd.mode).toBe("aot");
+      expect(fd.is("abc")).toBe(true);
+      expect(fd.is("ab")).toBe(false);
+      expect(md.mode).toBe("aot");
+      expect(md.decode("7")).toEqual({ ok: true, value: { n: 7 } });
+      expect(mf.mode).toBe("aot");
+      expect(mf.decode("7")).toEqual({ ok: true, value: { n: 8 } });
+    },
+  );
+
+  // Positive control: callbacks with object return types that do NOT use `s` still tree-shake to pure schema alias
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-pure-cb-"));
+  try {
+    const file = path.join(dir, "app.ts");
+    const src =
+      imports +
+      `export const PureCb = s.compile(s.codec({
+  name: "pureCb",
+  wire: s.string(),
+  domain: s.object({ n: s.int() }),
+  decode(value: string): { n: number } { return { n: Number(value) }; },
+  encode(value: { n: number }): string { return String(value.n); },
+}));
+`;
+    const res = await transformInFileCompile(src, file, { ...opts, schemaImport });
+    expect(res).not.toBeNull();
+    expect(res!.code).toContain("_extractDeps(__schemoraImport_s.codec(");
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("T9-fix #3: Node worker handles onDiagnostic throwing without crashing the process", async () => {
+  const nodeBin = Bun.which("node");
+  expect(nodeBin).toBeTruthy();
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-worker-err-"));
+  try {
+    await fs.mkdir(path.join(dir, "node_modules"), { recursive: true });
+    await fs.symlink(process.cwd(), path.join(dir, "node_modules", "schemora"), "dir");
+    const appFile = path.join(dir, "bad.ts");
+    const badSrc = `import { s } from "schemora";
+let dyn = 1;
+dyn = 2;
+export const P = s.compile(s.int({ min: dyn }));
+`;
+    await fs.writeFile(appFile, badSrc);
+    const script = path.join(dir, "run.mjs");
+    await fs.writeFile(
+      script,
+      `import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { schemoraRollupPlugin } from "schemora/unplugin";
+
+const appFile = path.join(process.cwd(), "bad.ts");
+const src = await fs.readFile(appFile, "utf8");
+const plugin = schemoraRollupPlugin({
+  strictAot: true,
+  onDiagnostic() {
+    // Give the worker thread a brief window to throw strictAot and enqueue its "error" event
+    const until = Date.now() + 50;
+    while (Date.now() < until) {}
+    throw new Error("abort-on-diagnostic");
+  },
+});
+
+let caught = null;
+try {
+  await plugin.transform(src, appFile);
+} catch (err) {
+  caught = err;
+}
+assert.ok(caught instanceof Error);
+assert.equal(caught.message, "abort-on-diagnostic");
+await new Promise((r) => setTimeout(r, 50));
+`,
+    );
+    const run = Bun.spawnSync([nodeBin!, script], { cwd: dir });
+    expect(run.exitCode, run.stdout.toString() + run.stderr.toString()).toBe(0);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("T9-fix #4: malformed array/object destructuring never hangs parseBindingPattern", () => {
+  expect(extractPatternBindingNames("[a.b]")).toEqual([]);
+  expect(extractPatternBindingNames("[1]")).toEqual([]);
+  expect(extractPatternBindingNames("[...1]")).toEqual([]);
+  expect(extractPatternBindingNames("{ a.b }")).toEqual([]);
+  expect(extractPatternBindingNames("{ 1 }")).toEqual([]);
+  expect(extractPatternBindingNames("{ ...1 }")).toEqual([]);
+
+  const { decls } = extractTopLevelDecls(
+    "const [a.b] = x;\nconst [1] = y;\nconst { c.d } = z;\nconst ok = 42;\n",
+    [],
+    new Set(),
+  );
+  expect(decls.has("ok")).toBe(true);
+  expect(decls.has("a")).toBe(false);
+  expect(decls.has("c")).toBe(false);
+});
+
+test("T9-fix #5: extensionless CLI invocation runs help while programmatic import stays silent", () => {
+  const nodeBin = Bun.which("node");
+  expect(nodeBin).toBeTruthy();
+
+  for (const cmd of [
+    [nodeBin!, "dist/cli", "--help"],
+    [nodeBin!, "dist/cli.js", "--help"],
+    [process.execPath, "dist/cli", "--help"],
+  ]) {
+    const res = Bun.spawnSync(cmd);
+    expect(res.exitCode, res.stderr.toString()).toBe(0);
+    expect(res.stdout.toString()).toContain("Usage: schemora");
+  }
+
+  const imported = Bun.spawnSync([
+    nodeBin!,
+    "-e",
+    'const m = await import("./dist/cli.js"); console.log(typeof m.compileSchemaFile)',
+  ]);
+  expect(imported.exitCode, imported.stderr.toString()).toBe(0);
+  expect(imported.stdout.toString().trim()).toBe("function");
+});
+
+test("T9-fix #6: Node resolve hook handles '.' / '..' directory imports and virtual anchorDir does not throw ENOENT", async () => {
+  const nodeBin = Bun.which("node");
+  expect(nodeBin).toBeTruthy();
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-dir-import-"));
+  try {
+    await fs.mkdir(path.join(dir, "node_modules"), { recursive: true });
+    await fs.symlink(process.cwd(), path.join(dir, "node_modules", "schemora"), "dir");
+    await fs.mkdir(path.join(dir, "sub"), { recursive: true });
+    await fs.writeFile(path.join(dir, "index.ts"), "export const parentMin = 10;\n");
+    await fs.writeFile(path.join(dir, "sub.ts"), "export const localMax = 999;\n");
+    await fs.writeFile(path.join(dir, "sub", "index.ts"), "export const localMax = 20;\n");
+    await fs.writeFile(
+      path.join(dir, "sub", "schema.ts"),
+      `import { s } from "schemora";
+import { localMax } from ".";
+import { parentMin } from "..";
+export const Range = s.int({ min: parentMin, max: localMax });
+`,
+    );
+
+    const script = path.join(dir, "check-dir-import.mjs");
+    await fs.writeFile(
+      script,
+      `import assert from "node:assert/strict";
+import path from "node:path";
+import { schemoraRollupPlugin } from "schemora/unplugin";
+
+const dir = process.cwd();
+const plugin = schemoraRollupPlugin({ strictAot: true });
+const id = plugin.resolveId("./sub/schema.ts?aot", path.join(dir, "entry.ts"));
+const code = await plugin.load(id);
+assert.ok(code && code.includes("export function isRange"));
+assert.ok(code.includes("10") && code.includes("20") && !code.includes("999"));
+`,
+    );
+    const nodeRun = Bun.spawnSync([nodeBin!, script], { cwd: dir });
+    expect(nodeRun.exitCode, nodeRun.stdout.toString() + nodeRun.stderr.toString()).toBe(0);
+
+    // Virtual non-existent anchorDir should NOT throw ENOENT
+    const virtualFile = path.join(dir, "nonexistent-virtual-dir", "nested", "app.ts");
+    const virtualRes = await transformInFileCompile(
+      `${imports}export const Virtual = s.compile(s.int({ min: 1 }));\n`,
+      virtualFile,
+      opts,
+    );
+    expect(virtualRes).not.toBeNull();
+    expect(virtualRes!.compiledCount).toBe(1);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("T9-fix #8: package exports follow condition order, suffix tie-break, multi-* replacement, and invalid extends safety", async () => {
+  const nodeBin = Bun.which("node");
+  expect(nodeBin).toBeTruthy();
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-exports-"));
+  try {
+    // Malformed tsconfig extends must not throw
+    await fs.writeFile(
+      path.join(dir, "tsconfig.base.json"),
+      JSON.stringify({ compilerOptions: { paths: { "@ok/*": ["./src/*"] } } }),
+    );
+    await fs.writeFile(
+      path.join(dir, "tsconfig.json"),
+      JSON.stringify({ extends: 123, compilerOptions: { paths: { "@local/*": ["./src/*"] } } }),
+    );
+    const cfg1 = loadTsConfigPathsSync(dir);
+    expect(cfg1?.paths.map((p) => p.prefix)).toEqual(["@local/"]);
+
+    await fs.writeFile(
+      path.join(dir, "tsconfig.json"),
+      JSON.stringify({ extends: [42, null, "./tsconfig.base.json"] }),
+    );
+    const cfg2 = loadTsConfigPathsSync(dir);
+    expect(cfg2?.paths.map((p) => p.prefix)).toEqual(["@ok/"]);
+
+    // Package exports: declaration condition order (`node` before `import`), suffix tie-break (`./*.min` vs `./*`), multi-`*` target
+    const condPkg = path.join(dir, "node_modules", "cond-pkg");
+    await fs.mkdir(condPkg, { recursive: true });
+    await fs.writeFile(
+      path.join(condPkg, "package.json"),
+      JSON.stringify({
+        name: "cond-pkg",
+        exports: {
+          ".": {
+            node: "./node.mjs",
+            import: "./browser.mjs",
+          },
+        },
+      }),
+    );
+    await fs.writeFile(path.join(condPkg, "node.mjs"), "export const min = 11;\n");
+    await fs.writeFile(path.join(condPkg, "browser.mjs"), "export const min = 99;\n");
+
+    const patPkg = path.join(dir, "node_modules", "pat-pkg");
+    await fs.mkdir(path.join(patPkg, "generic"), { recursive: true });
+    await fs.mkdir(path.join(patPkg, "minified", "foo"), { recursive: true });
+    await fs.writeFile(
+      path.join(patPkg, "package.json"),
+      JSON.stringify({
+        name: "pat-pkg",
+        exports: {
+          "./*": "./generic/*.mjs",
+          "./*.min": "./minified/*/bundle-*.mjs",
+        },
+      }),
+    );
+    await fs.writeFile(path.join(patPkg, "generic", "foo.min.mjs"), "export const max = 999;\n");
+    await fs.writeFile(
+      path.join(patPkg, "minified", "foo", "bundle-foo.mjs"),
+      "export const max = 22;\n",
+    );
+
+    const checkScript = path.join(dir, "check-exports.mjs");
+    await fs.writeFile(
+      checkScript,
+      `import assert from "node:assert/strict";
+import path from "node:path";
+import { resolveBarePackageSync } from ${JSON.stringify(path.resolve("src/driver/tsconfig-paths.ts"))};
+
+const dir = process.cwd();
+assert.equal(resolveBarePackageSync("cond-pkg", dir), path.join(dir, "node_modules", "cond-pkg", "node.mjs"));
+assert.equal(
+  resolveBarePackageSync("pat-pkg/foo.min", dir),
+  path.join(dir, "node_modules", "pat-pkg", "minified", "foo", "bundle-foo.mjs"),
+);
+`,
+    );
+    const run = Bun.spawnSync([nodeBin!, checkScript], { cwd: dir });
+    expect(run.exitCode, run.stdout.toString() + run.stderr.toString()).toBe(0);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("T9-fix #9: unplugin generationById does not retain unbounded entries for non-compile files", async () => {
+  const plugin = schemoraRollupPlugin(opts);
+  const pad = "x".repeat(16_384);
+  Bun.gc(true);
+  const before = process.memoryUsage().heapUsed;
+  for (let i = 0; i < 4000; i++) {
+    const res = await plugin.transform!.call({}, "export const value = 1;", `/tmp/${pad}-${i}.ts`);
+    expect(res).toBeNull();
+  }
+  Bun.gc(true);
+  const deltaMb = (process.memoryUsage().heapUsed - before) / (1024 * 1024);
+  // Retaining 4000 x 16KB keys in generationById leaks >64MB; skipping non-compile files keeps delta near 0MB
+  expect(deltaMb).toBeLessThan(20);
+
+  // Concurrent race: removing compile call while an earlier transform is in flight must not re-add stale deps
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-race-"));
+  try {
+    const dep = path.join(dir, "dep.ts");
+    const app = path.join(dir, "app.ts");
+    await fs.writeFile(dep, `${imports}export const Item = s.int();`);
+    const withCompile = `${imports}import { Item } from "./dep.ts";\nexport const P = s.compile(Item);`;
+    const inFlight = plugin.transform!.call({}, withCompile, app);
+    const newer = await plugin.transform!.call({}, "export const plain = 1;", app);
+    expect(newer).toBeNull();
+    await inFlight;
+    const affected = plugin.handleHotUpdate!({
+      file: dep,
+      modules: [],
+      server: { moduleGraph: { getModuleById: (id) => ({ id }) } },
+    });
+    expect(affected).toBeUndefined();
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
   }
 });

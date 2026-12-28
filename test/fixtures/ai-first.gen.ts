@@ -135,7 +135,7 @@ function _AddressWhen_cold_8(v: unknown, path: (string | number)[], issues: _Iss
     });
     return false;
   }
-  let _ok36 = true;
+  let _ok35 = true;
   if (v.length < 2) {
     issues.push({
       path: [...path],
@@ -143,7 +143,7 @@ function _AddressWhen_cold_8(v: unknown, path: (string | number)[], issues: _Iss
       expected: ">= 2 characters",
       message: "美国州代码需为 2 位",
     });
-    _ok36 = false;
+    _ok35 = false;
   }
   if (v.length > 2) {
     issues.push({
@@ -152,9 +152,9 @@ function _AddressWhen_cold_8(v: unknown, path: (string | number)[], issues: _Iss
       expected: "<= 2 characters",
       message: "美国州代码需为 2 位",
     });
-    _ok36 = false;
+    _ok35 = false;
   }
-  if (!_ok36) return false;
+  if (!_ok35) return false;
   return true;
 }
 
@@ -169,7 +169,7 @@ function _AddressWhen_cold_9(v: unknown, path: (string | number)[], issues: _Iss
     });
     return false;
   }
-  let _ok38 = true;
+  let _ok37 = true;
   if (!_AddressWhen_re0.test(v)) {
     issues.push({
       path: [...path],
@@ -177,9 +177,9 @@ function _AddressWhen_cold_9(v: unknown, path: (string | number)[], issues: _Iss
       expected: "/^\\d{5}$/",
       message: "美国邮编需为 5 位数字",
     });
-    _ok38 = false;
+    _ok37 = false;
   }
-  if (!_ok38) return false;
+  if (!_ok37) return false;
   return true;
 }
 
@@ -193,25 +193,25 @@ function _AddressWhen_cold_7(v: unknown, path: (string | number)[], issues: _Iss
     });
     return false;
   }
-  const _o32 = v as _Obj;
-  let _ok33 = true;
-  const _fv34 = _o32.country;
-  const _pl35 = Object.getPrototypeOf(_o32) === Object.prototype;
-  if (!(_pl35 && _fv34 === "US")) {
-    if (_pl35 ? "country" in _o32 : Object.hasOwn(_o32, "country")) {
+  const _o31 = v as _Obj;
+  let _ok32 = true;
+  const _fv33 = _o31.country;
+  const _pl34 = Object.getPrototypeOf(_o31) === Object.prototype;
+  if (!(_pl34 && _fv33 === "US")) {
+    if (_pl34 ? "country" in _o31 : Object.hasOwn(_o31, "country")) {
       path.push("country");
-      if (!_AddressWhen_cold_6(_fv34, path, issues)) _ok33 = false;
+      if (!_AddressWhen_cold_6(_fv33, path, issues)) _ok32 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "country"], code: "missing_key", expected: "country" });
-      _ok33 = false;
+      _ok32 = false;
     }
   }
-  const _fv37 = _o32.state;
-  if (!(_pl35 && typeof _fv37 === "string" && _fv37.length === 2)) {
-    if (_pl35 ? "state" in _o32 : Object.hasOwn(_o32, "state")) {
+  const _fv36 = _o31.state;
+  if (!(_pl34 && typeof _fv36 === "string" && _fv36.length === 2)) {
+    if (_pl34 ? "state" in _o31 : Object.hasOwn(_o31, "state")) {
       path.push("state");
-      if (!_AddressWhen_cold_8(_fv37, path, issues)) _ok33 = false;
+      if (!_AddressWhen_cold_8(_fv36, path, issues)) _ok32 = false;
       path.pop();
     } else {
       issues.push({
@@ -220,14 +220,14 @@ function _AddressWhen_cold_7(v: unknown, path: (string | number)[], issues: _Iss
         expected: "state",
         message: "美国州代码需为 2 位",
       });
-      _ok33 = false;
+      _ok32 = false;
     }
   }
-  const _fv39 = _o32.zip;
-  if (!(_pl35 && typeof _fv39 === "string" && _AddressWhen_re0.test(_fv39))) {
-    if (_pl35 ? "zip" in _o32 : Object.hasOwn(_o32, "zip")) {
+  const _fv38 = _o31.zip;
+  if (!(_pl34 && typeof _fv38 === "string" && _AddressWhen_re0.test(_fv38))) {
+    if (_pl34 ? "zip" in _o31 : Object.hasOwn(_o31, "zip")) {
       path.push("zip");
-      if (!_AddressWhen_cold_9(_fv39, path, issues)) _ok33 = false;
+      if (!_AddressWhen_cold_9(_fv38, path, issues)) _ok32 = false;
       path.pop();
     } else {
       issues.push({
@@ -236,10 +236,10 @@ function _AddressWhen_cold_7(v: unknown, path: (string | number)[], issues: _Iss
         expected: "zip",
         message: "美国邮编需为 5 位数字",
       });
-      _ok33 = false;
+      _ok32 = false;
     }
   }
-  if (!_ok33) return false;
+  if (!_ok32) return false;
   return true;
 }
 
@@ -253,16 +253,16 @@ function _AddressWhen_cold_11(v: unknown, path: (string | number)[], issues: _Is
     });
     return false;
   }
-  let _ok45 = true;
+  let _ok43 = true;
   if (v.length < 2) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 2 characters" });
-    _ok45 = false;
+    _ok43 = false;
   }
   if (v.length > 2) {
     issues.push({ path: [...path], code: "too_big", expected: "<= 2 characters" });
-    _ok45 = false;
+    _ok43 = false;
   }
-  if (!_ok45) return false;
+  if (!_ok43) return false;
   return true;
 }
 
@@ -277,7 +277,7 @@ function _AddressWhen_cold_12(v: unknown, path: (string | number)[], issues: _Is
     });
     return false;
   }
-  let _ok46 = true;
+  let _ok44 = true;
   if (v.length < 1) {
     issues.push({
       path: [...path],
@@ -285,9 +285,9 @@ function _AddressWhen_cold_12(v: unknown, path: (string | number)[], issues: _Is
       expected: ">= 1 characters",
       message: "邮政编码不能为空",
     });
-    _ok46 = false;
+    _ok44 = false;
   }
-  if (!_ok46) return false;
+  if (!_ok44) return false;
   return true;
 }
 
@@ -301,25 +301,25 @@ function _AddressWhen_cold_10(v: unknown, path: (string | number)[], issues: _Is
     });
     return false;
   }
-  const _o41 = v as _Obj;
-  let _ok42 = true;
-  const _fv43 = _o41.country;
-  const _pl44 = Object.getPrototypeOf(_o41) === Object.prototype;
-  if (!(_pl44 && typeof _fv43 === "string" && _fv43.length === 2)) {
-    if (_pl44 ? "country" in _o41 : Object.hasOwn(_o41, "country")) {
+  const _o39 = v as _Obj;
+  let _ok40 = true;
+  const _fv41 = _o39.country;
+  const _pl42 = Object.getPrototypeOf(_o39) === Object.prototype;
+  if (!(_pl42 && typeof _fv41 === "string" && _fv41.length === 2)) {
+    if (_pl42 ? "country" in _o39 : Object.hasOwn(_o39, "country")) {
       path.push("country");
-      if (!_AddressWhen_cold_11(_fv43, path, issues)) _ok42 = false;
+      if (!_AddressWhen_cold_11(_fv41, path, issues)) _ok40 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "country"], code: "missing_key", expected: "country" });
-      _ok42 = false;
+      _ok40 = false;
     }
   }
-  const _fv47 = _o41.postalCode;
-  if (!(_pl44 && typeof _fv47 === "string" && _fv47.length >= 1)) {
-    if (_pl44 ? "postalCode" in _o41 : Object.hasOwn(_o41, "postalCode")) {
+  const _fv45 = _o39.postalCode;
+  if (!(_pl42 && typeof _fv45 === "string" && _fv45.length >= 1)) {
+    if (_pl42 ? "postalCode" in _o39 : Object.hasOwn(_o39, "postalCode")) {
       path.push("postalCode");
-      if (!_AddressWhen_cold_12(_fv47, path, issues)) _ok42 = false;
+      if (!_AddressWhen_cold_12(_fv45, path, issues)) _ok40 = false;
       path.pop();
     } else {
       issues.push({
@@ -328,10 +328,10 @@ function _AddressWhen_cold_10(v: unknown, path: (string | number)[], issues: _Is
         expected: "postalCode",
         message: "邮政编码不能为空",
       });
-      _ok42 = false;
+      _ok40 = false;
     }
   }
-  if (!_ok42) return false;
+  if (!_ok40) return false;
   return true;
 }
 
@@ -395,8 +395,8 @@ function _AddressWhen_dec_root(v: unknown): unknown {
 }
 
 function _AddressWhen_cold_root(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
-  const _ci31: _Issue[] = [];
-  if (_AddressWhen_cold_5(v, path, _ci31)) {
+  const _ci30: _Issue[] = [];
+  if (_AddressWhen_cold_5(v, path, _ci30)) {
     if (!_AddressWhen_cold_7(v, path, issues)) return false;
   } else {
     if (!_AddressWhen_cold_10(v, path, issues)) return false;
@@ -429,27 +429,27 @@ export function encodeAddressWhen(
 }
 
 function _AddressWhen_str_root(v: unknown): string {
-  let _sc49: string;
+  let _sc46: string;
   if (_AddressWhen_is_0(v)) {
-    const _so50 = v as _Obj;
-    const _sp51 = _so50.country;
-    const _sp52 = _so50.state;
-    _sc49 =
+    const _so47 = v as _Obj;
+    const _sp48 = _so47.country;
+    const _sp49 = _so47.state;
+    _sc46 =
       '{"country":' +
       '"US"' +
       ',"state":' +
-      _escStr(_sp52 as string) +
+      _escStr(_sp49 as string) +
       ',"zip":"' +
-      (_so50.zip as string) +
+      (_so47.zip as string) +
       '"}';
   } else {
-    const _so53 = v as _Obj;
-    const _sp54 = _so53.country;
-    const _sp55 = _so53.postalCode;
-    _sc49 =
-      '{"country":' + _escStr(_sp54 as string) + ',"postalCode":' + _escStr(_sp55 as string) + "}";
+    const _so50 = v as _Obj;
+    const _sp51 = _so50.country;
+    const _sp52 = _so50.postalCode;
+    _sc46 =
+      '{"country":' + _escStr(_sp51 as string) + ',"postalCode":' + _escStr(_sp52 as string) + "}";
   }
-  return _sc49;
+  return _sc46;
 }
 
 export function stringifyAddressWhen(v: InferOut<typeof _Schemas.AddressWhenSchema>): string {
@@ -627,18 +627,18 @@ function _CategoryRecursive_cold_lazy_CategoryTree(
 
 function _CategoryRecursive_str_lazy_CategoryTree(v: unknown, _depth = 0): string {
   if (_depth > 128) throw new RangeError("Max stringify depth (128) exceeded");
-  const _so25 = v as _Obj;
-  const _sp26 = _so25.name;
-  const _sp27 = _so25.children;
-  const _sa28 = _sp27 as readonly unknown[];
-  const _len29 = _sa28.length;
-  let _s30 = "[";
-  for (let _i31 = 0; _i31 < _len29; _i31++) {
-    const _it32 = _sa28[_i31];
-    _s30 += (_i31 ? "," : "") + _CategoryRecursive_str_lazy_CategoryTree(_it32, _depth + 1);
+  const _so24 = v as _Obj;
+  const _sp25 = _so24.name;
+  const _sp26 = _so24.children;
+  const _sa27 = _sp26 as readonly unknown[];
+  const _len28 = _sa27.length;
+  let _s29 = "[";
+  for (let _i30 = 0; _i30 < _len28; _i30++) {
+    const _it31 = _sa27[_i30];
+    _s29 += (_i30 ? "," : "") + _CategoryRecursive_str_lazy_CategoryTree(_it31, _depth + 1);
   }
-  _s30 += "]";
-  return '{"name":' + _escStr(_sp26 as string) + ',"children":' + _s30 + "}";
+  _s29 += "]";
+  return '{"name":' + _escStr(_sp25 as string) + ',"children":' + _s29 + "}";
 }
 
 function _CategoryRecursive_is_root(v: unknown): boolean {
@@ -1042,90 +1042,126 @@ function _CreateOrderV2_cold_15(v: unknown, path: (string | number)[], issues: _
 
 function _CreateOrderV2_dec_16(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o71 = v as _Obj;
-  const _r72 = _o71.start;
-  if (Object.getPrototypeOf(_o71) !== Object.prototype && !_CreateOrderV2_own_1(_o71)) return _FAIL;
-  if (Array.isArray(_o71)) return _FAIL;
+  const _o70 = v as _Obj;
+  const _r71 = _o70.start;
+  if (Object.getPrototypeOf(_o70) !== Object.prototype && !_CreateOrderV2_own_1(_o70)) return _FAIL;
+  if (Array.isArray(_o70)) return _FAIL;
   if (
-    typeof _r72 !== "string" ||
-    !_CreateOrderV2_fmt_iso_datetime.test(_r72) ||
-    !_validateIsoDateTime(_r72)
+    typeof _r71 !== "string" ||
+    !_CreateOrderV2_fmt_iso_datetime.test(_r71) ||
+    !_validateIsoDateTime(_r71)
   )
     return _FAIL;
-  const _cd73: unknown = new Date(_r72);
-  if (!(_cd73 instanceof Date)) return _FAIL;
-  const _ms74 = _cd73.getTime();
-  if (Number.isNaN(_ms74) || _ms74 < -62167219200000 || _ms74 > 253402300799999) return _FAIL;
-  const _r75 = _o71.end;
+  const _cd72: unknown = new Date(_r71);
+  if (!(_cd72 instanceof Date)) return _FAIL;
+  const _ms73 = _cd72.getTime();
+  if (Number.isNaN(_ms73) || _ms73 < -62167219200000 || _ms73 > 253402300799999) return _FAIL;
+  const _r74 = _o70.end;
   if (
-    typeof _r75 !== "string" ||
-    !_CreateOrderV2_fmt_iso_datetime.test(_r75) ||
-    !_validateIsoDateTime(_r75)
+    typeof _r74 !== "string" ||
+    !_CreateOrderV2_fmt_iso_datetime.test(_r74) ||
+    !_validateIsoDateTime(_r74)
   )
     return _FAIL;
-  const _cd76: unknown = new Date(_r75);
-  if (!(_cd76 instanceof Date)) return _FAIL;
-  const _ms77 = _cd76.getTime();
-  if (Number.isNaN(_ms77) || _ms77 < -62167219200000 || _ms77 > 253402300799999) return _FAIL;
-  const _out78: Record<string, unknown> = { start: _cd73, end: _cd76 };
-  return _out78;
+  const _cd75: unknown = new Date(_r74);
+  if (!(_cd75 instanceof Date)) return _FAIL;
+  const _ms76 = _cd75.getTime();
+  if (Number.isNaN(_ms76) || _ms76 < -62167219200000 || _ms76 > 253402300799999) return _FAIL;
+  const _out77: Record<string, unknown> = { start: _cd72, end: _cd75 };
+  return _out77;
 }
 
 function _CreateOrderV2_cold_14(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_CreateOrderV2_cold_15(v, path, issues)) return false;
-  const _rv70 = _CreateOrderV2_dec_16(v);
-  if (!_testPredicate(_CreateOrderV2_deps[0]!, _rv70)) {
+  const _rv69 = _CreateOrderV2_dec_16(v);
+  if (!_testPredicate(_CreateOrderV2_deps[0]!, _rv69)) {
     issues.push({ path: [...path, "end"], code: "custom", message: "结束时间必须晚于开始时间" });
     return false;
   }
   return true;
 }
 
-function _CreateOrderV2_coldEnc_17(
-  _v: unknown,
-  path: (string | number)[],
-  issues: _Issue[],
-): boolean {
-  issues.push({
-    path: [...path],
-    code: "not_encodable",
-    message: "One-way transform 'trim' cannot be encoded",
-  });
-  return false;
-  return true;
-}
-
-function _CreateOrderV2_coldEnc_18(
+function _CreateOrderV2_coldDom_17(
   v: unknown,
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!_CreateOrderV2_cold_10(v, path, issues)) return false;
-  const _ce101: unknown = (v as Date).toISOString();
-  if (!_CreateOrderV2_cold_11(_ce101, path, issues)) return false;
-  return true;
-}
-
-function _CreateOrderV2_coldEnc_19(
-  v: unknown,
-  path: (string | number)[],
-  issues: _Issue[],
-): boolean {
-  if (!_CreateOrderV2_cold_13(v, path, issues)) return false;
-  const _ce102: unknown = v;
-  if (!_isCoerceIntWire(_ce102)) {
+  if (typeof v !== "string") {
     issues.push({
       path: [...path],
-      code: "custom",
-      expected: "coerceInt",
-      received: _describeType(_ce102),
+      code: "invalid_type",
+      expected: "string",
+      received: _describeType(v),
     });
     return false;
   }
   return true;
 }
 
-function _CreateOrderV2_coldEnc_21(
+function _CreateOrderV2_coldDom_18(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "Date",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  const _ms101 = v.getTime();
+  let _ok102 = true;
+  if (_ms101 < -62167219200000) {
+    issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
+    _ok102 = false;
+  }
+  if (_ms101 > 253402300799999) {
+    issues.push({ path: [...path], code: "too_big", expected: "<= 9999-12-31T23:59:59.999Z" });
+    _ok102 = false;
+  }
+  if (!_ok102) return false;
+  return true;
+}
+
+function _CreateOrderV2_coldDom_19(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (typeof v !== "number" || Number.isNaN(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "number",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  let _ok103 = true;
+  if (!Number.isFinite(v)) {
+    issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
+    _ok103 = false;
+  }
+  if (!Number.isInteger(v)) {
+    issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
+    _ok103 = false;
+  }
+  if (v < 1) {
+    issues.push({ path: [...path], code: "too_small", expected: ">= 1" });
+    _ok103 = false;
+  }
+  if (v > 100) {
+    issues.push({ path: [...path], code: "too_big", expected: "<= 100" });
+    _ok103 = false;
+  }
+  if (!_ok103) return false;
+  return true;
+}
+
+function _CreateOrderV2_coldDom_21(
   v: unknown,
   path: (string | number)[],
   issues: _Issue[],
@@ -1139,34 +1175,34 @@ function _CreateOrderV2_coldEnc_21(
     });
     return false;
   }
-  const _o103 = v as _Obj;
-  let _ok104 = true;
-  if (Object.hasOwn(_o103, "start")) {
+  const _o104 = v as _Obj;
+  let _ok105 = true;
+  if (Object.hasOwn(_o104, "start")) {
     path.push("start");
-    if (!_CreateOrderV2_coldEnc_18(_o103.start, path, issues)) _ok104 = false;
+    if (!_CreateOrderV2_coldDom_18(_o104.start, path, issues)) _ok105 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "start"], code: "missing_key", expected: "start" });
-    _ok104 = false;
+    _ok105 = false;
   }
-  if (Object.hasOwn(_o103, "end")) {
+  if (Object.hasOwn(_o104, "end")) {
     path.push("end");
-    if (!_CreateOrderV2_coldEnc_18(_o103.end, path, issues)) _ok104 = false;
+    if (!_CreateOrderV2_coldDom_18(_o104.end, path, issues)) _ok105 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "end"], code: "missing_key", expected: "end" });
-    _ok104 = false;
+    _ok105 = false;
   }
-  if (!_ok104) return false;
+  if (!_ok105) return false;
   return true;
 }
 
-function _CreateOrderV2_coldEnc_20(
+function _CreateOrderV2_coldDom_20(
   v: unknown,
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!_CreateOrderV2_coldEnc_21(v, path, issues)) return false;
+  if (!_CreateOrderV2_coldDom_21(v, path, issues)) return false;
   if (!_testPredicate(_CreateOrderV2_deps[0]!, v)) {
     issues.push({ path: [...path, "end"], code: "custom", message: "结束时间必须晚于开始时间" });
     return false;
@@ -1484,7 +1520,7 @@ function _CreateOrderV2_cold_root(
     issues.push({ path: [...path, "range"], code: "missing_key", expected: "range" });
     _ok51 = false;
   }
-  const _ks79 = Object.keys(_o50);
+  const _ks78 = Object.keys(_o50);
   const _set81 = new Set<string>([
     "id",
     "email",
@@ -1495,8 +1531,8 @@ function _CreateOrderV2_cold_root(
     "page",
     "range",
   ]);
-  for (let _i = 0; _i < _ks79.length; _i++) {
-    const _k80 = _ks79[_i]!;
+  for (let _i79 = 0; _i79 < _ks78.length; _i79++) {
+    const _k80 = _ks78[_i79]!;
     if (!_set81.has(_k80)) {
       issues.push({ path: [...path, _k80], code: "unrecognized_key" });
       _ok51 = false;
@@ -1590,7 +1626,7 @@ export function stringifyCreateOrderV2(v: InferOut<typeof _Schemas.CreateOrderV2
   return _CreateOrderV2_str_root(v);
 }
 
-function _CreateOrderV2_coldEnc_root(
+function _CreateOrderV2_coldDom_root(
   v: unknown,
   path: (string | number)[],
   issues: _Issue[],
@@ -1647,7 +1683,7 @@ function _CreateOrderV2_coldEnc_root(
   }
   if (Object.hasOwn(_o94, "note")) {
     path.push("note");
-    if (!_CreateOrderV2_coldEnc_17(_o94.note, path, issues)) _ok95 = false;
+    if (!_CreateOrderV2_coldDom_17(_o94.note, path, issues)) _ok95 = false;
     path.pop();
   }
   const _fv99 = _o94.quantity;
@@ -1690,7 +1726,7 @@ function _CreateOrderV2_coldEnc_root(
   }
   if (Object.hasOwn(_o94, "createdAt")) {
     path.push("createdAt");
-    if (!_CreateOrderV2_coldEnc_18(_o94.createdAt, path, issues)) _ok95 = false;
+    if (!_CreateOrderV2_coldDom_18(_o94.createdAt, path, issues)) _ok95 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "createdAt"], code: "missing_key", expected: "createdAt" });
@@ -1698,7 +1734,7 @@ function _CreateOrderV2_coldEnc_root(
   }
   if (Object.hasOwn(_o94, "page")) {
     path.push("page");
-    if (!_CreateOrderV2_coldEnc_19(_o94.page, path, issues)) _ok95 = false;
+    if (!_CreateOrderV2_coldDom_19(_o94.page, path, issues)) _ok95 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "page"], code: "missing_key", expected: "page" });
@@ -1706,14 +1742,14 @@ function _CreateOrderV2_coldEnc_root(
   }
   if (Object.hasOwn(_o94, "range")) {
     path.push("range");
-    if (!_CreateOrderV2_coldEnc_20(_o94.range, path, issues)) _ok95 = false;
+    if (!_CreateOrderV2_coldDom_20(_o94.range, path, issues)) _ok95 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "range"], code: "missing_key", expected: "range" });
     _ok95 = false;
   }
   const _ks106 = Object.keys(_o94);
-  const _set108 = new Set<string>([
+  const _set109 = new Set<string>([
     "id",
     "email",
     "note",
@@ -1723,10 +1759,10 @@ function _CreateOrderV2_coldEnc_root(
     "page",
     "range",
   ]);
-  for (let _i = 0; _i < _ks106.length; _i++) {
-    const _k107 = _ks106[_i]!;
-    if (!_set108.has(_k107)) {
-      issues.push({ path: [...path, _k107], code: "unrecognized_key" });
+  for (let _i107 = 0; _i107 < _ks106.length; _i107++) {
+    const _k108 = _ks106[_i107]!;
+    if (!_set109.has(_k108)) {
+      issues.push({ path: [...path, _k108], code: "unrecognized_key" });
       _ok95 = false;
     }
   }
@@ -1737,7 +1773,7 @@ function _CreateOrderV2_coldEnc_root(
 export function validateStringifyCreateOrderV2(v: unknown): _Result<string> {
   if (_CreateOrderV2_is_root(v)) return _checkedJson(() => _CreateOrderV2_str_root(v));
   const issues: _Issue[] = [];
-  _CreateOrderV2_coldEnc_root(v, [], issues);
+  _CreateOrderV2_coldDom_root(v, [], issues);
   if (issues.length === 0)
     issues.push({
       path: [],
@@ -1951,36 +1987,55 @@ function _UpdateOrderV2_cold_8(v: unknown, path: (string | number)[], issues: _I
   return true;
 }
 
-function _UpdateOrderV2_coldEnc_9(
-  _v: unknown,
-  path: (string | number)[],
-  issues: _Issue[],
-): boolean {
-  issues.push({
-    path: [...path],
-    code: "not_encodable",
-    message: "One-way transform 'trim' cannot be encoded",
-  });
-  return false;
-  return true;
-}
-
-function _UpdateOrderV2_coldEnc_10(
+function _UpdateOrderV2_coldDom_9(
   v: unknown,
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!_UpdateOrderV2_cold_7(v, path, issues)) return false;
-  const _ce79: unknown = v;
-  if (!_isCoerceIntWire(_ce79)) {
+  if (typeof v !== "string") {
     issues.push({
       path: [...path],
-      code: "custom",
-      expected: "coerceInt",
-      received: _describeType(_ce79),
+      code: "invalid_type",
+      expected: "string",
+      received: _describeType(v),
     });
     return false;
   }
+  return true;
+}
+
+function _UpdateOrderV2_coldDom_10(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (typeof v !== "number" || Number.isNaN(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "number",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  let _ok80 = true;
+  if (!Number.isFinite(v)) {
+    issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
+    _ok80 = false;
+  }
+  if (!Number.isInteger(v)) {
+    issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
+    _ok80 = false;
+  }
+  if (v < 1) {
+    issues.push({ path: [...path], code: "too_small", expected: ">= 1" });
+    _ok80 = false;
+  }
+  if (v > 100) {
+    issues.push({ path: [...path], code: "too_big", expected: "<= 100" });
+    _ok80 = false;
+  }
+  if (!_ok80) return false;
   return true;
 }
 
@@ -2211,11 +2266,11 @@ function _UpdateOrderV2_cold_root(
     }
   }
   const _ks61 = Object.keys(_o48);
-  const _set63 = new Set<string>(["email", "note", "quantity", "role", "page", "reason"]);
-  for (let _i = 0; _i < _ks61.length; _i++) {
-    const _k62 = _ks61[_i]!;
-    if (!_set63.has(_k62)) {
-      issues.push({ path: [...path, _k62], code: "unrecognized_key" });
+  const _set64 = new Set<string>(["email", "note", "quantity", "role", "page", "reason"]);
+  for (let _i62 = 0; _i62 < _ks61.length; _i62++) {
+    const _k63 = _ks61[_i62]!;
+    if (!_set64.has(_k63)) {
+      issues.push({ path: [...path, _k63], code: "unrecognized_key" });
       _ok49 = false;
     }
   }
@@ -2242,58 +2297,58 @@ export function parseUpdateOrderV2(v: unknown): InferOut<typeof _Schemas.UpdateO
 }
 
 function _UpdateOrderV2_str_root(v: unknown): string {
-  const _so64 = v as _Obj;
-  let _s65 = "{";
-  let _sep66 = "";
-  if (Object.hasOwn(_so64, "email")) {
-    const _sp67 = _so64.email;
-    if (_sp67 !== undefined) {
-      _s65 += _sep66 + '"email":' + _escStr(_sp67 as string);
-      _sep66 = ",";
-    }
-  }
-  if (Object.hasOwn(_so64, "note")) {
-    const _sp68 = _so64.note;
+  const _so65 = v as _Obj;
+  let _s66 = "{";
+  let _sep67 = "";
+  if (Object.hasOwn(_so65, "email")) {
+    const _sp68 = _so65.email;
     if (_sp68 !== undefined) {
-      _s65 += _sep66 + '"note":' + _escStr(_sp68 as string);
-      _sep66 = ",";
+      _s66 += _sep67 + '"email":' + _escStr(_sp68 as string);
+      _sep67 = ",";
     }
   }
-  if (Object.hasOwn(_so64, "quantity")) {
-    const _sp69 = _so64.quantity;
+  if (Object.hasOwn(_so65, "note")) {
+    const _sp69 = _so65.note;
     if (_sp69 !== undefined) {
-      _s65 += _sep66 + '"quantity":' + ("" + (_sp69 as number));
-      _sep66 = ",";
+      _s66 += _sep67 + '"note":' + _escStr(_sp69 as string);
+      _sep67 = ",";
     }
   }
-  if (Object.hasOwn(_so64, "role")) {
-    const _sp70 = _so64.role;
+  if (Object.hasOwn(_so65, "quantity")) {
+    const _sp70 = _so65.quantity;
     if (_sp70 !== undefined) {
-      _s65 += _sep66 + '"role":' + '"' + (_sp70 as string) + '"';
-      _sep66 = ",";
+      _s66 += _sep67 + '"quantity":' + ("" + (_sp70 as number));
+      _sep67 = ",";
     }
   }
-  if (Object.hasOwn(_so64, "page")) {
-    const _sp71 = _so64.page;
+  if (Object.hasOwn(_so65, "role")) {
+    const _sp71 = _so65.role;
     if (_sp71 !== undefined) {
-      _s65 += _sep66 + '"page":' + ("" + (_sp71 as number));
-      _sep66 = ",";
+      _s66 += _sep67 + '"role":' + '"' + (_sp71 as string) + '"';
+      _sep67 = ",";
     }
   }
-  if (Object.hasOwn(_so64, "reason")) {
-    const _sp72 = _so64.reason;
+  if (Object.hasOwn(_so65, "page")) {
+    const _sp72 = _so65.page;
     if (_sp72 !== undefined) {
-      _s65 += _sep66 + '"reason":' + _escStr(_sp72 as string);
+      _s66 += _sep67 + '"page":' + ("" + (_sp72 as number));
+      _sep67 = ",";
     }
   }
-  return _s65 + "}";
+  if (Object.hasOwn(_so65, "reason")) {
+    const _sp73 = _so65.reason;
+    if (_sp73 !== undefined) {
+      _s66 += _sep67 + '"reason":' + _escStr(_sp73 as string);
+    }
+  }
+  return _s66 + "}";
 }
 
 export function stringifyUpdateOrderV2(v: InferOut<typeof _Schemas.UpdateOrderV2Schema>): string {
   return _UpdateOrderV2_str_root(v);
 }
 
-function _UpdateOrderV2_coldEnc_root(
+function _UpdateOrderV2_coldDom_root(
   v: unknown,
   path: (string | number)[],
   issues: _Issue[],
@@ -2307,66 +2362,66 @@ function _UpdateOrderV2_coldEnc_root(
     });
     return false;
   }
-  const _o73 = v as _Obj;
-  let _ok74 = true;
-  const _fv75 = _o73.email;
-  const _pl76 = Object.getPrototypeOf(_o73) === Object.prototype;
+  const _o74 = v as _Obj;
+  let _ok75 = true;
+  const _fv76 = _o74.email;
+  const _pl77 = Object.getPrototypeOf(_o74) === Object.prototype;
   if (!(
-    _pl76 &&
-    (_fv75 === undefined
-      ? !("email" in _o73)
-      : typeof _fv75 === "string" &&
-        _fv75.length <= 254 &&
-        _UpdateOrderV2_fmt_email.test(_fv75) &&
-        _validateEmailDomain(_fv75))
+    _pl77 &&
+    (_fv76 === undefined
+      ? !("email" in _o74)
+      : typeof _fv76 === "string" &&
+        _fv76.length <= 254 &&
+        _UpdateOrderV2_fmt_email.test(_fv76) &&
+        _validateEmailDomain(_fv76))
   )) {
-    if (_pl76 ? "email" in _o73 : Object.hasOwn(_o73, "email")) {
+    if (_pl77 ? "email" in _o74 : Object.hasOwn(_o74, "email")) {
       path.push("email");
-      if (!_UpdateOrderV2_cold_1(_fv75, path, issues)) _ok74 = false;
+      if (!_UpdateOrderV2_cold_1(_fv76, path, issues)) _ok75 = false;
       path.pop();
     }
   }
-  if (Object.hasOwn(_o73, "note")) {
+  if (Object.hasOwn(_o74, "note")) {
     path.push("note");
-    if (!_UpdateOrderV2_coldEnc_9(_o73.note, path, issues)) _ok74 = false;
+    if (!_UpdateOrderV2_coldDom_9(_o74.note, path, issues)) _ok75 = false;
     path.pop();
   }
-  const _fv77 = _o73.quantity;
+  const _fv78 = _o74.quantity;
   if (!(
-    _pl76 &&
-    (_fv77 === undefined
-      ? !("quantity" in _o73)
-      : typeof _fv77 === "number" && Number.isInteger(_fv77) && _fv77 >= 1 && _fv77 <= 9999)
-  )) {
-    if (_pl76 ? "quantity" in _o73 : Object.hasOwn(_o73, "quantity")) {
-      path.push("quantity");
-      if (!_UpdateOrderV2_cold_4(_fv77, path, issues)) _ok74 = false;
-      path.pop();
-    }
-  }
-  const _fv78 = _o73.role;
-  if (!(
-    _pl76 &&
+    _pl77 &&
     (_fv78 === undefined
-      ? !("role" in _o73)
-      : _fv78 === "admin" || _fv78 === "member" || _fv78 === "guest")
+      ? !("quantity" in _o74)
+      : typeof _fv78 === "number" && Number.isInteger(_fv78) && _fv78 >= 1 && _fv78 <= 9999)
   )) {
-    if (_pl76 ? "role" in _o73 : Object.hasOwn(_o73, "role")) {
-      path.push("role");
-      if (!_UpdateOrderV2_cold_5(_fv78, path, issues)) _ok74 = false;
+    if (_pl77 ? "quantity" in _o74 : Object.hasOwn(_o74, "quantity")) {
+      path.push("quantity");
+      if (!_UpdateOrderV2_cold_4(_fv78, path, issues)) _ok75 = false;
       path.pop();
     }
   }
-  if (Object.hasOwn(_o73, "page")) {
+  const _fv79 = _o74.role;
+  if (!(
+    _pl77 &&
+    (_fv79 === undefined
+      ? !("role" in _o74)
+      : _fv79 === "admin" || _fv79 === "member" || _fv79 === "guest")
+  )) {
+    if (_pl77 ? "role" in _o74 : Object.hasOwn(_o74, "role")) {
+      path.push("role");
+      if (!_UpdateOrderV2_cold_5(_fv79, path, issues)) _ok75 = false;
+      path.pop();
+    }
+  }
+  if (Object.hasOwn(_o74, "page")) {
     path.push("page");
-    if (!_UpdateOrderV2_coldEnc_10(_o73.page, path, issues)) _ok74 = false;
+    if (!_UpdateOrderV2_coldDom_10(_o74.page, path, issues)) _ok75 = false;
     path.pop();
   }
-  const _fv80 = _o73.reason;
-  if (!(_pl76 && typeof _fv80 === "string" && _fv80.length >= 1)) {
-    if (_pl76 ? "reason" in _o73 : Object.hasOwn(_o73, "reason")) {
+  const _fv81 = _o74.reason;
+  if (!(_pl77 && typeof _fv81 === "string" && _fv81.length >= 1)) {
+    if (_pl77 ? "reason" in _o74 : Object.hasOwn(_o74, "reason")) {
       path.push("reason");
-      if (!_UpdateOrderV2_cold_8(_fv80, path, issues)) _ok74 = false;
+      if (!_UpdateOrderV2_cold_8(_fv81, path, issues)) _ok75 = false;
       path.pop();
     } else {
       issues.push({
@@ -2375,26 +2430,26 @@ function _UpdateOrderV2_coldEnc_root(
         expected: "reason",
         message: "修改原因不能为空",
       });
-      _ok74 = false;
+      _ok75 = false;
     }
   }
-  const _ks81 = Object.keys(_o73);
-  const _set83 = new Set<string>(["email", "note", "quantity", "role", "page", "reason"]);
-  for (let _i = 0; _i < _ks81.length; _i++) {
-    const _k82 = _ks81[_i]!;
-    if (!_set83.has(_k82)) {
-      issues.push({ path: [...path, _k82], code: "unrecognized_key" });
-      _ok74 = false;
+  const _ks82 = Object.keys(_o74);
+  const _set85 = new Set<string>(["email", "note", "quantity", "role", "page", "reason"]);
+  for (let _i83 = 0; _i83 < _ks82.length; _i83++) {
+    const _k84 = _ks82[_i83]!;
+    if (!_set85.has(_k84)) {
+      issues.push({ path: [...path, _k84], code: "unrecognized_key" });
+      _ok75 = false;
     }
   }
-  if (!_ok74) return false;
+  if (!_ok75) return false;
   return true;
 }
 
 export function validateStringifyUpdateOrderV2(v: unknown): _Result<string> {
   if (_UpdateOrderV2_is_root(v)) return _checkedJson(() => _UpdateOrderV2_str_root(v));
   const issues: _Issue[] = [];
-  _UpdateOrderV2_coldEnc_root(v, [], issues);
+  _UpdateOrderV2_coldDom_root(v, [], issues);
   if (issues.length === 0)
     issues.push({
       path: [],
@@ -2673,9 +2728,9 @@ function _WebhookPayload_cold_12(v: unknown, path: (string | number)[], issues: 
     });
     return false;
   }
-  let _cd47: unknown;
+  let _cd46: unknown;
   try {
-    _cd47 = JSON.parse(v);
+    _cd46 = JSON.parse(v);
   } catch {
     issues.push({
       path: [...path],
@@ -2685,7 +2740,7 @@ function _WebhookPayload_cold_12(v: unknown, path: (string | number)[], issues: 
     });
     return false;
   }
-  if (!_WebhookPayload_cold_13(_cd47, path, issues)) return false;
+  if (!_WebhookPayload_cold_13(_cd46, path, issues)) return false;
   return true;
 }
 
@@ -2695,13 +2750,13 @@ function _WebhookPayload_coldEnc_16(
   issues: _Issue[],
 ): boolean {
   if (!_WebhookPayload_cold_5(v, path, issues)) return false;
-  const _ce69: unknown = v;
-  if (!_isCoerceBoolWire(_ce69)) {
+  const _ce67: unknown = v;
+  if (!_isCoerceBoolWire(_ce67)) {
     issues.push({
       path: [...path],
       code: "custom",
       expected: "coerceBoolean",
-      received: _describeType(_ce69),
+      received: _describeType(_ce67),
     });
     return false;
   }
@@ -2714,8 +2769,8 @@ function _WebhookPayload_coldEnc_17(
   issues: _Issue[],
 ): boolean {
   if (!_WebhookPayload_cold_7(v, path, issues)) return false;
-  const _ce70: unknown = (v as Date).toISOString().slice(0, 10);
-  if (!_WebhookPayload_cold_8(_ce70, path, issues)) return false;
+  const _ce68: unknown = (v as Date).toISOString().slice(0, 10);
+  if (!_WebhookPayload_cold_8(_ce68, path, issues)) return false;
   return true;
 }
 
@@ -2725,23 +2780,23 @@ function _WebhookPayload_coldEnc_18(
   issues: _Issue[],
 ): boolean {
   if (!_WebhookPayload_cold_10(v, path, issues)) return false;
-  const _ce71: unknown = "" + (v as number);
-  if (!_WebhookPayload_cold_11(_ce71, path, issues)) return false;
+  const _ce69: unknown = "" + (v as number);
+  if (!_WebhookPayload_cold_11(_ce69, path, issues)) return false;
   return true;
 }
 
 function _WebhookPayload_enc_20(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o73 = v as _Obj;
-  const _r74 = _o73.action;
-  if (_r74 !== "created" && _r74 !== "updated") return _FAIL;
-  const _r75 = _o73.targetId;
-  if (typeof _r75 !== "string" || _r75.length < 1) return _FAIL;
-  if (Object.getPrototypeOf(_o73) !== Object.prototype && !_WebhookPayload_own_1(_o73))
+  const _o71 = v as _Obj;
+  const _r72 = _o71.action;
+  if (_r72 !== "created" && _r72 !== "updated") return _FAIL;
+  const _r73 = _o71.targetId;
+  if (typeof _r73 !== "string" || _r73.length < 1) return _FAIL;
+  if (Object.getPrototypeOf(_o71) !== Object.prototype && !_WebhookPayload_own_1(_o71))
     return _FAIL;
-  if (Array.isArray(_o73)) return _FAIL;
-  const _out76: Record<string, unknown> = { action: _r74, targetId: _r75 };
-  return _out76;
+  if (Array.isArray(_o71)) return _FAIL;
+  const _out74: Record<string, unknown> = { action: _r72, targetId: _r73 };
+  return _out74;
 }
 
 function _WebhookPayload_coldEnc_19(
@@ -2750,11 +2805,11 @@ function _WebhookPayload_coldEnc_19(
   issues: _Issue[],
 ): boolean {
   if (!_WebhookPayload_cold_13(v, path, issues)) return false;
-  const _dv77 = _WebhookPayload_enc_20(v);
-  if (_dv77 === _FAIL) return false;
-  let _ce72: unknown;
+  const _dv75 = _WebhookPayload_enc_20(v);
+  if (_dv75 === _FAIL) return false;
+  let _ce70: unknown;
   try {
-    _ce72 = JSON.stringify(_dv77);
+    _ce70 = JSON.stringify(_dv75);
   } catch (e) {
     issues.push({
       path: [...path],
@@ -2763,15 +2818,58 @@ function _WebhookPayload_coldEnc_19(
     });
     return false;
   }
-  if (typeof _ce72 !== "string") {
+  if (typeof _ce70 !== "string") {
     issues.push({
       path: [...path],
       code: "custom",
       expected: "jsonString",
-      received: _describeType(_ce72),
+      received: _describeType(_ce70),
     });
     return false;
   }
+  return true;
+}
+
+function _WebhookPayload_coldDom_21(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "object",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  const _o86 = v as _Obj;
+  let _ok87 = true;
+  const _fv88 = _o86.action;
+  const _pl89 = Object.getPrototypeOf(_o86) === Object.prototype;
+  if (!(_pl89 && (_fv88 === "created" || _fv88 === "updated"))) {
+    if (_pl89 ? "action" in _o86 : Object.hasOwn(_o86, "action")) {
+      path.push("action");
+      if (!_WebhookPayload_cold_14(_fv88, path, issues)) _ok87 = false;
+      path.pop();
+    } else {
+      issues.push({ path: [...path, "action"], code: "missing_key", expected: "action" });
+      _ok87 = false;
+    }
+  }
+  const _fv90 = _o86.targetId;
+  if (!(_pl89 && typeof _fv90 === "string" && _fv90.length >= 1)) {
+    if (_pl89 ? "targetId" in _o86 : Object.hasOwn(_o86, "targetId")) {
+      path.push("targetId");
+      if (!_WebhookPayload_cold_15(_fv90, path, issues)) _ok87 = false;
+      path.pop();
+    } else {
+      issues.push({ path: [...path, "targetId"], code: "missing_key", expected: "targetId" });
+      _ok87 = false;
+    }
+  }
+  if (!_ok87) return false;
   return true;
 }
 
@@ -2948,58 +3046,58 @@ export function parseWebhookPayload(v: unknown): InferOut<typeof _Schemas.Webhoo
 
 function _WebhookPayload_enc_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o49 = v as _Obj;
-  const _r50 = _o49.eventId;
-  if (Object.getPrototypeOf(_o49) !== Object.prototype && !_WebhookPayload_own_0(_o49))
+  const _o47 = v as _Obj;
+  const _r48 = _o47.eventId;
+  if (Object.getPrototypeOf(_o47) !== Object.prototype && !_WebhookPayload_own_0(_o47))
     return _FAIL;
-  if (Array.isArray(_o49)) return _FAIL;
-  if (typeof _r50 !== "string" || !_WebhookPayload_fmt_uuid.test(_r50)) return _FAIL;
-  const _r51 = _o49.enabled;
-  if (typeof _r51 !== "boolean") return _FAIL;
-  const _ce52: unknown = _r51;
-  if (!_isCoerceBoolWire(_ce52)) return _FAIL;
-  const _r53 = _o49.publishDate;
-  if (!(_r53 instanceof Date)) return _FAIL;
-  const _ms54 = _r53.getTime();
-  if (Number.isNaN(_ms54) || _ms54 < -62167219200000 || _ms54 > 253402300799999) return _FAIL;
-  const _ce55: unknown = _r53.toISOString().slice(0, 10);
+  if (Array.isArray(_o47)) return _FAIL;
+  if (typeof _r48 !== "string" || !_WebhookPayload_fmt_uuid.test(_r48)) return _FAIL;
+  const _r49 = _o47.enabled;
+  if (typeof _r49 !== "boolean") return _FAIL;
+  const _ce50: unknown = _r49;
+  if (!_isCoerceBoolWire(_ce50)) return _FAIL;
+  const _r51 = _o47.publishDate;
+  if (!(_r51 instanceof Date)) return _FAIL;
+  const _ms52 = _r51.getTime();
+  if (Number.isNaN(_ms52) || _ms52 < -62167219200000 || _ms52 > 253402300799999) return _FAIL;
+  const _ce53: unknown = _r51.toISOString().slice(0, 10);
   if (
-    typeof _ce55 !== "string" ||
-    !_WebhookPayload_fmt_iso_date.test(_ce55) ||
-    !_validateIsoCalendarDate(_ce55)
+    typeof _ce53 !== "string" ||
+    !_WebhookPayload_fmt_iso_date.test(_ce53) ||
+    !_validateIsoCalendarDate(_ce53)
   )
     return _FAIL;
-  const _r56 = _o49.retryCount;
-  if (typeof _r56 !== "number" || !Number.isSafeInteger(_r56) || _r56 < 0 || _r56 > 10)
+  const _r54 = _o47.retryCount;
+  if (typeof _r54 !== "number" || !Number.isSafeInteger(_r54) || _r54 < 0 || _r54 > 10)
     return _FAIL;
-  const _ce57: unknown = "" + _r56;
-  if (typeof _ce57 !== "string" || !_WebhookPayload_re0.test(_ce57)) return _FAIL;
-  const _r58 = _o49.dataJson;
-  if (typeof _r58 !== "object" || _r58 === null) return _FAIL;
-  const _o59 = _r58 as _Obj;
-  const _r60 = _o59.action;
-  if (_r60 !== "created" && _r60 !== "updated") return _FAIL;
-  const _r61 = _o59.targetId;
-  if (typeof _r61 !== "string" || _r61.length < 1) return _FAIL;
-  if (Object.getPrototypeOf(_o59) !== Object.prototype && !_WebhookPayload_own_1(_o59))
+  const _ce55: unknown = "" + _r54;
+  if (typeof _ce55 !== "string" || !_WebhookPayload_re0.test(_ce55)) return _FAIL;
+  const _r56 = _o47.dataJson;
+  if (typeof _r56 !== "object" || _r56 === null) return _FAIL;
+  const _o57 = _r56 as _Obj;
+  const _r58 = _o57.action;
+  if (_r58 !== "created" && _r58 !== "updated") return _FAIL;
+  const _r59 = _o57.targetId;
+  if (typeof _r59 !== "string" || _r59.length < 1) return _FAIL;
+  if (Object.getPrototypeOf(_o57) !== Object.prototype && !_WebhookPayload_own_1(_o57))
     return _FAIL;
-  if (Array.isArray(_o59)) return _FAIL;
-  const _out62: Record<string, unknown> = { action: _r60, targetId: _r61 };
-  let _ce63: unknown;
+  if (Array.isArray(_o57)) return _FAIL;
+  const _out60: Record<string, unknown> = { action: _r58, targetId: _r59 };
+  let _ce61: unknown;
   try {
-    _ce63 = JSON.stringify(_out62);
+    _ce61 = JSON.stringify(_out60);
   } catch {
     return _FAIL;
   }
-  if (typeof _ce63 !== "string") return _FAIL;
-  const _out64: Record<string, unknown> = {
-    eventId: _r50,
-    enabled: _ce52,
-    publishDate: _ce55,
-    retryCount: _ce57,
-    dataJson: _ce63,
+  if (typeof _ce61 !== "string") return _FAIL;
+  const _out62: Record<string, unknown> = {
+    eventId: _r48,
+    enabled: _ce50,
+    publishDate: _ce53,
+    retryCount: _ce55,
+    dataJson: _ce61,
   };
-  return _out64;
+  return _out62;
 }
 
 function _WebhookPayload_coldEnc_root(
@@ -3016,53 +3114,53 @@ function _WebhookPayload_coldEnc_root(
     });
     return false;
   }
-  const _o65 = v as _Obj;
-  let _ok66 = true;
-  const _fv67 = _o65.eventId;
-  const _pl68 = Object.getPrototypeOf(_o65) === Object.prototype;
-  if (!(_pl68 && typeof _fv67 === "string" && _WebhookPayload_fmt_uuid.test(_fv67))) {
-    if (_pl68 ? "eventId" in _o65 : Object.hasOwn(_o65, "eventId")) {
+  const _o63 = v as _Obj;
+  let _ok64 = true;
+  const _fv65 = _o63.eventId;
+  const _pl66 = Object.getPrototypeOf(_o63) === Object.prototype;
+  if (!(_pl66 && typeof _fv65 === "string" && _WebhookPayload_fmt_uuid.test(_fv65))) {
+    if (_pl66 ? "eventId" in _o63 : Object.hasOwn(_o63, "eventId")) {
       path.push("eventId");
-      if (!_WebhookPayload_cold_3(_fv67, path, issues)) _ok66 = false;
+      if (!_WebhookPayload_cold_3(_fv65, path, issues)) _ok64 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "eventId"], code: "missing_key", expected: "eventId" });
-      _ok66 = false;
+      _ok64 = false;
     }
   }
-  if (Object.hasOwn(_o65, "enabled")) {
+  if (Object.hasOwn(_o63, "enabled")) {
     path.push("enabled");
-    if (!_WebhookPayload_coldEnc_16(_o65.enabled, path, issues)) _ok66 = false;
+    if (!_WebhookPayload_coldEnc_16(_o63.enabled, path, issues)) _ok64 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "enabled"], code: "missing_key", expected: "enabled" });
-    _ok66 = false;
+    _ok64 = false;
   }
-  if (Object.hasOwn(_o65, "publishDate")) {
+  if (Object.hasOwn(_o63, "publishDate")) {
     path.push("publishDate");
-    if (!_WebhookPayload_coldEnc_17(_o65.publishDate, path, issues)) _ok66 = false;
+    if (!_WebhookPayload_coldEnc_17(_o63.publishDate, path, issues)) _ok64 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "publishDate"], code: "missing_key", expected: "publishDate" });
-    _ok66 = false;
+    _ok64 = false;
   }
-  if (Object.hasOwn(_o65, "retryCount")) {
+  if (Object.hasOwn(_o63, "retryCount")) {
     path.push("retryCount");
-    if (!_WebhookPayload_coldEnc_18(_o65.retryCount, path, issues)) _ok66 = false;
+    if (!_WebhookPayload_coldEnc_18(_o63.retryCount, path, issues)) _ok64 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "retryCount"], code: "missing_key", expected: "retryCount" });
-    _ok66 = false;
+    _ok64 = false;
   }
-  if (Object.hasOwn(_o65, "dataJson")) {
+  if (Object.hasOwn(_o63, "dataJson")) {
     path.push("dataJson");
-    if (!_WebhookPayload_coldEnc_19(_o65.dataJson, path, issues)) _ok66 = false;
+    if (!_WebhookPayload_coldEnc_19(_o63.dataJson, path, issues)) _ok64 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "dataJson"], code: "missing_key", expected: "dataJson" });
-    _ok66 = false;
+    _ok64 = false;
   }
-  if (!_ok66) return false;
+  if (!_ok64) return false;
   return true;
 }
 
@@ -3079,28 +3177,28 @@ export function encodeWebhookPayload(
 }
 
 function _WebhookPayload_str_root(v: unknown): string {
-  const _so79 = v as _Obj;
-  const _sp80 = _so79.enabled;
-  const _sp81 = _so79.publishDate;
-  const _sp82 = _so79.retryCount;
-  const _sp83 = _so79.dataJson;
-  const _cdv84 = _WebhookPayload_enc_20(_sp83);
-  if (_cdv84 === _FAIL) throw new TypeError("Invalid codec domain encoding");
+  const _so76 = v as _Obj;
+  const _sp77 = _so76.enabled;
+  const _sp78 = _so76.publishDate;
+  const _sp79 = _so76.retryCount;
+  const _sp80 = _so76.dataJson;
+  const _cdv81 = _WebhookPayload_enc_20(_sp80);
+  if (_cdv81 === _FAIL) throw new TypeError("Invalid codec domain encoding");
   return (
     '{"eventId":"' +
-    (_so79.eventId as string) +
+    (_so76.eventId as string) +
     '","enabled":' +
-    (_sp80 ? "true" : "false") +
+    (_sp77 ? "true" : "false") +
     ',"publishDate":' +
     '"' +
-    (_sp81 as Date).toISOString().slice(0, 10) +
+    (_sp78 as Date).toISOString().slice(0, 10) +
     '"' +
     ',"retryCount":' +
     '"' +
-    (_sp82 as number) +
+    (_sp79 as number) +
     '"' +
     ',"dataJson":' +
-    _stringifyJsonWire(_cdv84) +
+    _stringifyJsonWire(_cdv81) +
     "}"
   );
 }
@@ -3109,10 +3207,74 @@ export function stringifyWebhookPayload(v: InferOut<typeof _Schemas.WebhookPaylo
   return _WebhookPayload_str_root(v);
 }
 
+function _WebhookPayload_coldDom_root(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "object",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  const _o82 = v as _Obj;
+  let _ok83 = true;
+  const _fv84 = _o82.eventId;
+  const _pl85 = Object.getPrototypeOf(_o82) === Object.prototype;
+  if (!(_pl85 && typeof _fv84 === "string" && _WebhookPayload_fmt_uuid.test(_fv84))) {
+    if (_pl85 ? "eventId" in _o82 : Object.hasOwn(_o82, "eventId")) {
+      path.push("eventId");
+      if (!_WebhookPayload_cold_3(_fv84, path, issues)) _ok83 = false;
+      path.pop();
+    } else {
+      issues.push({ path: [...path, "eventId"], code: "missing_key", expected: "eventId" });
+      _ok83 = false;
+    }
+  }
+  if (Object.hasOwn(_o82, "enabled")) {
+    path.push("enabled");
+    if (!_WebhookPayload_coldEnc_16(_o82.enabled, path, issues)) _ok83 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "enabled"], code: "missing_key", expected: "enabled" });
+    _ok83 = false;
+  }
+  if (Object.hasOwn(_o82, "publishDate")) {
+    path.push("publishDate");
+    if (!_WebhookPayload_coldEnc_17(_o82.publishDate, path, issues)) _ok83 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "publishDate"], code: "missing_key", expected: "publishDate" });
+    _ok83 = false;
+  }
+  if (Object.hasOwn(_o82, "retryCount")) {
+    path.push("retryCount");
+    if (!_WebhookPayload_coldEnc_18(_o82.retryCount, path, issues)) _ok83 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "retryCount"], code: "missing_key", expected: "retryCount" });
+    _ok83 = false;
+  }
+  if (Object.hasOwn(_o82, "dataJson")) {
+    path.push("dataJson");
+    if (!_WebhookPayload_coldDom_21(_o82.dataJson, path, issues)) _ok83 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "dataJson"], code: "missing_key", expected: "dataJson" });
+    _ok83 = false;
+  }
+  if (!_ok83) return false;
+  return true;
+}
+
 export function validateStringifyWebhookPayload(v: unknown): _Result<string> {
   if (_WebhookPayload_is_root(v)) return _checkedJson(() => _WebhookPayload_str_root(v));
   const issues: _Issue[] = [];
-  _WebhookPayload_coldEnc_root(v, [], issues);
+  _WebhookPayload_coldDom_root(v, [], issues);
   if (issues.length === 0)
     issues.push({
       path: [],

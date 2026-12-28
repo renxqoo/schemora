@@ -1,24 +1,26 @@
-import fs from "node:fs/promises";
 import path from "node:path";
-import { runBuild } from "./job.ts";
-import { loaderForPath, type BundlerAotPluginOptions } from "./shared.ts";
+import {
+  ANY_FILTER,
+  compileAotModule,
+  createBundlerAotHooks,
+  resolveAotFromImporter,
+  transformSourceFile,
+} from "./plugin-core.ts";
+import { mayContainCompileCall } from "./source-scan.ts";
 import type { SourceMapV3 } from "./sourcemap.ts";
-import { mayContainCompileCall } from "./transform-source.ts";
+import {
+  AOT_NAMESPACE,
+  AOT_SUFFIX_FILTER,
+  SOURCE_FILE_FILTER,
+  SOURCE_FILE_QUERY_FILTER,
+  isNodeModulesPath,
+  stripQuery,
+  type BundlerAotPluginOptions,
+} from "./types.ts";
 
 export type { BundlerAotPluginOptions, SourceMapV3 };
 
-const VIRTUAL_PREFIX = "\0schemora-aot:";
-
-async function compileLoadedModule(
-  schemaPath: string,
-  opts: BundlerAotPluginOptions,
-): Promise<{ code: string; watchFiles: string[] }> {
-  return runBuild({
-    kind: "module",
-    file: schemaPath,
-    options: { ...opts, schemaModuleImport: schemaPath, ts: false },
-  });
-}
+const VIRTUAL_PREFIX = `\0${AOT_NAMESPACE}:`;
 
 export interface RollupPluginContext {
   addWatchFile?(id: string): void;
@@ -60,7 +62,37 @@ export interface RollupAotPlugin {
 export function schemoraRollupPlugin(opts: BundlerAotPluginOptions = {}): RollupAotPlugin {
   const depToImporters = new Map<string, Set<string>>();
   const filesByImporter = new Map<string, readonly string[]>();
-  function track(context: RollupPluginContext | void, id: string, files: readonly string[]): void {
+  const generationById = new Map<string, number>();
+  const inFlightById = new Map<string, number>();
+
+  function nextGeneration(id: string): number {
+    const gen = (generationById.get(id) ?? 0) + 1;
+    generationById.set(id, gen);
+    return gen;
+  }
+
+  function beginInFlight(id: string): number {
+    inFlightById.set(id, (inFlightById.get(id) ?? 0) + 1);
+    return nextGeneration(id);
+  }
+
+  function endInFlight(id: string): void {
+    const remaining = (inFlightById.get(id) ?? 0) - 1;
+    if (remaining <= 0) {
+      inFlightById.delete(id);
+      generationById.delete(id);
+    } else {
+      inFlightById.set(id, remaining);
+    }
+  }
+
+  function track(
+    context: RollupPluginContext | void,
+    id: string,
+    files: readonly string[],
+    generation: number,
+  ): void {
+    if (generationById.get(id) !== generation) return;
     for (const file of filesByImporter.get(id) ?? []) {
       const ids = depToImporters.get(file);
       if (!ids) continue;
@@ -78,21 +110,23 @@ export function schemoraRollupPlugin(opts: BundlerAotPluginOptions = {}): Rollup
   }
 
   return {
-    name: "schemora-aot",
+    name: AOT_NAMESPACE,
     enforce: "pre",
     resolveId(source: string, importer?: string): string | null {
-      if (!source.endsWith("?aot")) return null;
-      const cleanSpecifier = source.slice(0, -4);
-      const baseDir = importer !== undefined ? path.dirname(importer) : process.cwd();
-      const resolved = path.resolve(baseDir, cleanSpecifier);
-      return `${VIRTUAL_PREFIX}${resolved}`;
+      const resolved = resolveAotFromImporter(source, importer);
+      return resolved !== null ? `${VIRTUAL_PREFIX}${resolved}` : null;
     },
     async load(this: RollupPluginContext | void, id: string): Promise<string | null> {
       if (!id.startsWith(VIRTUAL_PREFIX)) return null;
       const schemaPath = id.slice(VIRTUAL_PREFIX.length);
-      const { code, watchFiles } = await compileLoadedModule(schemaPath, opts);
-      track(this, id, watchFiles);
-      return code;
+      const gen = beginInFlight(id);
+      try {
+        const { code, watchFiles } = await compileAotModule(schemaPath, opts);
+        track(this, id, watchFiles, gen);
+        return code;
+      } finally {
+        endInFlight(id);
+      }
     },
     async transform(
       this: RollupPluginContext | void,
@@ -100,19 +134,41 @@ export function schemoraRollupPlugin(opts: BundlerAotPluginOptions = {}): Rollup
       id: string,
     ): Promise<{ readonly code: string; readonly map: SourceMapV3 } | null> {
       if (opts.transformInFile === false) return null;
-      if (id.startsWith("\0") || id.includes("node_modules")) return null;
+      if (id.startsWith("\0") || isNodeModulesPath(id)) return null;
+      if (!SOURCE_FILE_QUERY_FILTER.test(id)) return null;
+
       if (!mayContainCompileCall(code)) {
-        if (filesByImporter.has(id)) track(this, id, []);
+        if (!filesByImporter.has(id) && !generationById.has(id)) return null;
+        const gen = nextGeneration(id);
+        track(this, id, [], gen);
+        if (!inFlightById.has(id)) generationById.delete(id);
         return null;
       }
-      const cleanId = id.split("?")[0] ?? id;
-      const res = await runBuild({ kind: "transform", source: code, file: cleanId, options: opts });
-      track(this, id, res?.watchedFiles ?? []);
-      if (res === null) return null;
-      return { code: res.code, map: res.map };
+
+      const gen = beginInFlight(id);
+      try {
+        const cleanId = stripQuery(id);
+        const res = await transformSourceFile(code, cleanId, opts);
+        track(this, id, res?.watchedFiles ?? [], gen);
+        if (res === null) return null;
+        return { code: res.code, map: res.map };
+      } finally {
+        endInFlight(id);
+      }
     },
     handleHotUpdate(ctx: ViteHotUpdateContextLike): ViteModuleNodeLike[] | undefined {
       const normalized = path.resolve(ctx.file);
+      const seenNodes = new Set<ViteModuleNodeLike>();
+      const seenIds = new Set<string>();
+      const baseModules: ViteModuleNodeLike[] = [];
+      for (const mod of ctx.modules) {
+        if (seenNodes.has(mod)) continue;
+        if (typeof mod.id === "string" && seenIds.has(mod.id)) continue;
+        seenNodes.add(mod);
+        if (typeof mod.id === "string") seenIds.add(mod.id);
+        baseModules.push(mod);
+      }
+
       const affected: ViteModuleNodeLike[] = [];
       const importers = depToImporters.get(normalized);
       if (importers !== undefined) {
@@ -120,11 +176,18 @@ export function schemoraRollupPlugin(opts: BundlerAotPluginOptions = {}): Rollup
           const impMod = ctx.server.moduleGraph.getModuleById(imp);
           if (impMod !== undefined) {
             ctx.server.moduleGraph.invalidateModule?.(impMod);
-            affected.push(impMod);
+            if (
+              !seenNodes.has(impMod) &&
+              (typeof impMod.id !== "string" || !seenIds.has(impMod.id))
+            ) {
+              seenNodes.add(impMod);
+              if (typeof impMod.id === "string") seenIds.add(impMod.id);
+              affected.push(impMod);
+            }
           }
         }
       }
-      return affected.length > 0 ? [...ctx.modules, ...affected] : undefined;
+      return affected.length > 0 ? [...baseModules, ...affected] : undefined;
     },
   };
 }
@@ -169,50 +232,19 @@ export interface EsbuildAotPlugin {
  * Zero-dependency esbuild AOT plugin with native watch-mode transitive file tracking (`watchFiles`).
  */
 export function schemoraEsbuildPlugin(opts: BundlerAotPluginOptions = {}): EsbuildAotPlugin {
-  return {
-    name: "schemora-aot",
-    setup(build) {
-      build.onResolve({ filter: /\?aot$/ }, (args) => {
-        const cleanSpecifier = args.path.slice(0, -4);
-        const resolved = path.resolve(args.resolveDir, cleanSpecifier);
-        return {
-          path: resolved,
-          namespace: "schemora-aot",
-        };
-      });
+  const hooks = createBundlerAotHooks(opts, "v8");
 
-      build.onLoad({ filter: /.*/, namespace: "schemora-aot" }, async (args) => {
-        const { code, watchFiles } = await compileLoadedModule(args.path, {
-          targetEngine: "v8",
-          ...opts,
-        });
-        return {
-          contents: code,
-          loader: "js",
-          resolveDir: path.dirname(args.path),
-          watchFiles,
-        };
-      });
+  return {
+    name: AOT_NAMESPACE,
+    setup(build) {
+      build.onResolve({ filter: AOT_SUFFIX_FILTER }, (args) => hooks.resolveAot(args));
+
+      build.onLoad({ filter: ANY_FILTER, namespace: AOT_NAMESPACE }, (args) => hooks.loadAot(args));
 
       if (opts.transformInFile !== false) {
-        build.onLoad({ filter: /\.(?:[cm]?[jt]sx?)$/ }, async (args) => {
-          if (args.path.includes("node_modules")) return null;
-          const source = await fs.readFile(args.path, "utf8");
-          if (!mayContainCompileCall(source)) return null;
-          const res = await runBuild({
-            kind: "transform",
-            source,
-            file: args.path,
-            options: { targetEngine: "v8", ...opts },
-          });
-          if (res === null) return null;
-          return {
-            contents: res.code,
-            loader: loaderForPath(args.path),
-            resolveDir: path.dirname(args.path),
-            watchFiles: [args.path, ...res.watchedFiles],
-          };
-        });
+        build.onLoad({ filter: SOURCE_FILE_FILTER, namespace: "file" }, (args) =>
+          hooks.loadInFile(args),
+        );
       }
     },
   };

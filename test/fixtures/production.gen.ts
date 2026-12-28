@@ -261,12 +261,12 @@ function _BoundedProps_str_root(v: unknown): string {
   }
   const _kset46 = new Set<string>(["a", "b", "c"]);
   const _ks47 = Object.keys(_so40);
-  for (let _i = 0; _i < _ks47.length; _i++) {
-    const _k48 = _ks47[_i]!;
-    if (_kset46.has(_k48)) continue;
-    const _kv49 = _so40[_k48];
-    if (_kv49 === undefined) continue;
-    _s41 += _sep42 + _escStr(_k48) + ":" + (JSON.stringify(_kv49) ?? "null");
+  for (let _i48 = 0; _i48 < _ks47.length; _i48++) {
+    const _k49 = _ks47[_i48]!;
+    if (_kset46.has(_k49)) continue;
+    const _kv50 = _so40[_k49];
+    if (_kv50 === undefined) continue;
+    _s41 += _sep42 + _escStr(_k49) + ":" + (JSON.stringify(_kv50) ?? "null");
     _sep42 = ",";
   }
   return _s41 + "}";
@@ -276,10 +276,73 @@ export function stringifyBoundedProps(v: InferOut<typeof _Schemas.BoundedPropsSc
   return _BoundedProps_str_root(v);
 }
 
+function _BoundedProps_coldDom_root(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "object",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  const _o51 = v as _Obj;
+  let _ok52 = true;
+  const _fv53 = _o51.a;
+  const _pl54 = Object.getPrototypeOf(_o51) === Object.prototype;
+  if (!(
+    _pl54 &&
+    (_fv53 === undefined ? !("a" in _o51) : typeof _fv53 === "number" && Number.isFinite(_fv53))
+  )) {
+    if (_pl54 ? "a" in _o51 : Object.hasOwn(_o51, "a")) {
+      path.push("a");
+      if (!_BoundedProps_cold_0(_fv53, path, issues)) _ok52 = false;
+      path.pop();
+    }
+  }
+  const _fv55 = _o51.b;
+  if (!(
+    _pl54 &&
+    (_fv55 === undefined ? !("b" in _o51) : typeof _fv55 === "number" && Number.isFinite(_fv55))
+  )) {
+    if (_pl54 ? "b" in _o51 : Object.hasOwn(_o51, "b")) {
+      path.push("b");
+      if (!_BoundedProps_cold_0(_fv55, path, issues)) _ok52 = false;
+      path.pop();
+    }
+  }
+  const _fv56 = _o51.c;
+  if (!(
+    _pl54 &&
+    (_fv56 === undefined ? !("c" in _o51) : typeof _fv56 === "number" && Number.isFinite(_fv56))
+  )) {
+    if (_pl54 ? "c" in _o51 : Object.hasOwn(_o51, "c")) {
+      path.push("c");
+      if (!_BoundedProps_cold_0(_fv56, path, issues)) _ok52 = false;
+      path.pop();
+    }
+  }
+  const _ks57 = Object.keys(_o51);
+  if (_ks57.length < 1) {
+    issues.push({ path: [...path], code: "too_small", expected: ">= 1 keys" });
+    _ok52 = false;
+  }
+  if (_ks57.length > 2) {
+    issues.push({ path: [...path], code: "too_big", expected: "<= 2 keys" });
+    _ok52 = false;
+  }
+  if (!_ok52) return false;
+  return true;
+}
+
 export function validateStringifyBoundedProps(v: unknown): _Result<string> {
   if (_BoundedProps_is_root(v)) return _checkedJson(() => _BoundedProps_str_root(v));
   const issues: _Issue[] = [];
-  _BoundedProps_cold_root(v, [], issues);
+  _BoundedProps_coldDom_root(v, [], issues);
   if (issues.length === 0)
     issues.push({
       path: [],
@@ -301,12 +364,12 @@ function _BoundedRecord_cold_0(v: unknown, path: (string | number)[], issues: _I
     });
     return false;
   }
-  let _ok15 = true;
+  let _ok16 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 characters" });
-    _ok15 = false;
+    _ok16 = false;
   }
-  if (!_ok15) return false;
+  if (!_ok16) return false;
   return true;
 }
 
@@ -320,16 +383,16 @@ function _BoundedRecord_cold_1(v: unknown, path: (string | number)[], issues: _I
     });
     return false;
   }
-  let _ok16 = true;
+  let _ok17 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok16 = false;
+    _ok17 = false;
   }
   if (!Number.isInteger(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
-    _ok16 = false;
+    _ok17 = false;
   }
-  if (!_ok16) return false;
+  if (!_ok17) return false;
   return true;
 }
 
@@ -394,11 +457,11 @@ function _BoundedRecord_cold_root(
     issues.push({ path: [...path], code: "too_big", expected: "<= 3 keys" });
     _ok12 = false;
   }
-  for (let _i = 0; _i < _ks13.length; _i++) {
-    const _k14 = _ks13[_i]!;
-    path.push(_k14);
-    if (!_BoundedRecord_cold_0(_k14, path, issues)) _ok12 = false;
-    if (!_BoundedRecord_cold_1(_rec11[_k14], path, issues)) _ok12 = false;
+  for (let _i14 = 0; _i14 < _ks13.length; _i14++) {
+    const _k15 = _ks13[_i14]!;
+    path.push(_k15);
+    if (!_BoundedRecord_cold_0(_k15, path, issues)) _ok12 = false;
+    if (!_BoundedRecord_cold_1(_rec11[_k15], path, issues)) _ok12 = false;
     path.pop();
   }
   if (!_ok12) return false;
@@ -430,18 +493,18 @@ export function encodeBoundedRecord(
 }
 
 function _BoundedRecord_str_root(v: unknown): string {
-  const _sr17 = v as _Obj;
-  let _s18 = "{";
-  let _sep19 = "";
-  const _ks20 = Object.keys(_sr17);
-  for (let _i21 = 0; _i21 < _ks20.length; _i21++) {
-    const _k22 = _ks20[_i21]!;
-    const _kv23 = _sr17[_k22];
-    if (_kv23 === undefined) continue;
-    _s18 += _sep19 + _escStr(_k22) + ":" + ("" + (_kv23 as number));
-    _sep19 = ",";
+  const _sr18 = v as _Obj;
+  let _s19 = "{";
+  let _sep20 = "";
+  const _ks21 = Object.keys(_sr18);
+  for (let _i22 = 0; _i22 < _ks21.length; _i22++) {
+    const _k23 = _ks21[_i22]!;
+    const _kv24 = _sr18[_k23];
+    if (_kv24 === undefined) continue;
+    _s19 += _sep20 + _escStr(_k23) + ":" + ("" + (_kv24 as number));
+    _sep20 = ",";
   }
-  return _s18 + "}";
+  return _s19 + "}";
 }
 
 export function stringifyBoundedRecord(v: InferOut<typeof _Schemas.BoundedRecordSchema>): string {
@@ -600,20 +663,20 @@ function _CatchReadonlyBrand_coldEnc_10(
     });
     return false;
   }
-  let _ok34 = true;
+  let _ok33 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok34 = false;
+    _ok33 = false;
   }
   if (!Number.isInteger(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
-    _ok34 = false;
+    _ok33 = false;
   }
   if (v < 0) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0" });
-    _ok34 = false;
+    _ok33 = false;
   }
-  if (!_ok34) return false;
+  if (!_ok33) return false;
   return true;
 }
 
@@ -755,20 +818,20 @@ export function parseCatchReadonlyBrand(
 
 function _CatchReadonlyBrand_enc_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o23 = v as _Obj;
-  const _r24 = _o23.role;
-  if (_r24 !== "admin" && _r24 !== "user") return _FAIL;
-  const _r25 = _o23.retries;
-  if (typeof _r25 !== "number" || !Number.isInteger(_r25) || _r25 < 0) return _FAIL;
-  if (Object.getPrototypeOf(_o23) !== Object.prototype && !_CatchReadonlyBrand_own_0(_o23))
+  const _o22 = v as _Obj;
+  const _r23 = _o22.role;
+  if (_r23 !== "admin" && _r23 !== "user") return _FAIL;
+  const _r24 = _o22.retries;
+  if (typeof _r24 !== "number" || !Number.isInteger(_r24) || _r24 < 0) return _FAIL;
+  if (Object.getPrototypeOf(_o22) !== Object.prototype && !_CatchReadonlyBrand_own_0(_o22))
     return _FAIL;
-  if (Array.isArray(_o23)) return _FAIL;
-  const _r26 = _o23.userId;
-  if (typeof _r26 !== "string" || !_CatchReadonlyBrand_fmt_ulid.test(_r26)) return _FAIL;
-  const _r27 = _o23.token;
-  if (typeof _r27 !== "string" || !_CatchReadonlyBrand_fmt_base64.test(_r27)) return _FAIL;
-  const _out28: Record<string, unknown> = { userId: _r26, role: _r24, retries: _r25, token: _r27 };
-  return _out28;
+  if (Array.isArray(_o22)) return _FAIL;
+  const _r25 = _o22.userId;
+  if (typeof _r25 !== "string" || !_CatchReadonlyBrand_fmt_ulid.test(_r25)) return _FAIL;
+  const _r26 = _o22.token;
+  if (typeof _r26 !== "string" || !_CatchReadonlyBrand_fmt_base64.test(_r26)) return _FAIL;
+  const _out27: Record<string, unknown> = { userId: _r25, role: _r23, retries: _r24, token: _r26 };
+  return _out27;
 }
 
 function _CatchReadonlyBrand_coldEnc_root(
@@ -785,54 +848,54 @@ function _CatchReadonlyBrand_coldEnc_root(
     });
     return false;
   }
-  const _o29 = v as _Obj;
-  let _ok30 = true;
-  const _fv31 = _o29.userId;
-  const _pl32 = Object.getPrototypeOf(_o29) === Object.prototype;
-  if (!(_pl32 && typeof _fv31 === "string" && _CatchReadonlyBrand_fmt_ulid.test(_fv31))) {
-    if (_pl32 ? "userId" in _o29 : Object.hasOwn(_o29, "userId")) {
+  const _o28 = v as _Obj;
+  let _ok29 = true;
+  const _fv30 = _o28.userId;
+  const _pl31 = Object.getPrototypeOf(_o28) === Object.prototype;
+  if (!(_pl31 && typeof _fv30 === "string" && _CatchReadonlyBrand_fmt_ulid.test(_fv30))) {
+    if (_pl31 ? "userId" in _o28 : Object.hasOwn(_o28, "userId")) {
       path.push("userId");
-      if (!_CatchReadonlyBrand_cold_4(_fv31, path, issues)) _ok30 = false;
+      if (!_CatchReadonlyBrand_cold_4(_fv30, path, issues)) _ok29 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "userId"], code: "missing_key", expected: "userId" });
-      _ok30 = false;
+      _ok29 = false;
     }
   }
-  const _fv33 = _o29.role;
-  if (!(_pl32 && _CatchReadonlyBrand_is_9(_fv33))) {
-    if (_pl32 ? "role" in _o29 : Object.hasOwn(_o29, "role")) {
+  const _fv32 = _o28.role;
+  if (!(_pl31 && _CatchReadonlyBrand_is_9(_fv32))) {
+    if (_pl31 ? "role" in _o28 : Object.hasOwn(_o28, "role")) {
       path.push("role");
-      if (!_CatchReadonlyBrand_coldEnc_8(_fv33, path, issues)) _ok30 = false;
+      if (!_CatchReadonlyBrand_coldEnc_8(_fv32, path, issues)) _ok29 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "role"], code: "missing_key", expected: "role" });
-      _ok30 = false;
+      _ok29 = false;
     }
   }
-  const _fv35 = _o29.retries;
-  if (!(_pl32 && _CatchReadonlyBrand_is_11(_fv35))) {
-    if (_pl32 ? "retries" in _o29 : Object.hasOwn(_o29, "retries")) {
+  const _fv34 = _o28.retries;
+  if (!(_pl31 && _CatchReadonlyBrand_is_11(_fv34))) {
+    if (_pl31 ? "retries" in _o28 : Object.hasOwn(_o28, "retries")) {
       path.push("retries");
-      if (!_CatchReadonlyBrand_coldEnc_10(_fv35, path, issues)) _ok30 = false;
+      if (!_CatchReadonlyBrand_coldEnc_10(_fv34, path, issues)) _ok29 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "retries"], code: "missing_key", expected: "retries" });
-      _ok30 = false;
+      _ok29 = false;
     }
   }
-  const _fv36 = _o29.token;
-  if (!(_pl32 && typeof _fv36 === "string" && _CatchReadonlyBrand_fmt_base64.test(_fv36))) {
-    if (_pl32 ? "token" in _o29 : Object.hasOwn(_o29, "token")) {
+  const _fv35 = _o28.token;
+  if (!(_pl31 && typeof _fv35 === "string" && _CatchReadonlyBrand_fmt_base64.test(_fv35))) {
+    if (_pl31 ? "token" in _o28 : Object.hasOwn(_o28, "token")) {
       path.push("token");
-      if (!_CatchReadonlyBrand_cold_7(_fv36, path, issues)) _ok30 = false;
+      if (!_CatchReadonlyBrand_cold_7(_fv35, path, issues)) _ok29 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "token"], code: "missing_key", expected: "token" });
-      _ok30 = false;
+      _ok29 = false;
     }
   }
-  if (!_ok30) return false;
+  if (!_ok29) return false;
   return true;
 }
 
@@ -850,18 +913,18 @@ export function encodeCatchReadonlyBrand(
 }
 
 function _CatchReadonlyBrand_str_root(v: unknown): string {
-  const _so38 = v as _Obj;
-  const _sp39 = _so38.role;
-  const _sp40 = _so38.retries;
+  const _so36 = v as _Obj;
+  const _sp37 = _so36.role;
+  const _sp38 = _so36.retries;
   return (
     '{"userId":"' +
-    (_so38.userId as string) +
+    (_so36.userId as string) +
     '","role":' +
-    JSON.stringify(_sp39) +
+    JSON.stringify(_sp37) +
     ',"retries":' +
-    ("" + (_sp40 as number)) +
+    ("" + (_sp38 as number)) +
     ',"token":"' +
-    (_so38.token as string) +
+    (_so36.token as string) +
     '"}'
   );
 }
@@ -1142,26 +1205,29 @@ function _ChecksPipeline_cold_16(v: unknown, path: (string | number)[], issues: 
   return true;
 }
 
-function _ChecksPipeline_coldEnc_21(
-  _v: unknown,
-  path: (string | number)[],
-  issues: _Issue[],
-): boolean {
-  issues.push({
-    path: [...path],
-    code: "not_encodable",
-    message: "One-way transform 'toLowerCase' cannot be encoded",
-  });
-  return false;
-  return true;
-}
-
-function _ChecksPipeline_coldEnc_20(
+function _ChecksPipeline_coldDom_21(
   v: unknown,
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!_ChecksPipeline_coldEnc_21(v, path, issues)) return false;
+  if (typeof v !== "string") {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "string",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  return true;
+}
+
+function _ChecksPipeline_coldDom_20(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (!_ChecksPipeline_coldDom_21(v, path, issues)) return false;
   if (!_testPredicate(_ChecksPipeline_deps[3]!, v)) {
     issues.push({ path: [...path], code: "custom" });
     return false;
@@ -1169,12 +1235,12 @@ function _ChecksPipeline_coldEnc_20(
   return true;
 }
 
-function _ChecksPipeline_coldEnc_19(
+function _ChecksPipeline_coldDom_19(
   v: unknown,
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!_ChecksPipeline_coldEnc_20(v, path, issues)) return false;
+  if (!_ChecksPipeline_coldDom_20(v, path, issues)) return false;
   if (!_testPredicate(_ChecksPipeline_deps[2]!, v)) {
     issues.push({ path: [...path], code: "custom" });
     return false;
@@ -1182,12 +1248,12 @@ function _ChecksPipeline_coldEnc_19(
   return true;
 }
 
-function _ChecksPipeline_coldEnc_18(
+function _ChecksPipeline_coldDom_18(
   v: unknown,
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!_ChecksPipeline_coldEnc_19(v, path, issues)) return false;
+  if (!_ChecksPipeline_coldDom_19(v, path, issues)) return false;
   if (!_testPredicate(_ChecksPipeline_deps[1]!, v)) {
     issues.push({ path: [...path], code: "custom" });
     return false;
@@ -1195,12 +1261,12 @@ function _ChecksPipeline_coldEnc_18(
   return true;
 }
 
-function _ChecksPipeline_coldEnc_17(
+function _ChecksPipeline_coldDom_17(
   v: unknown,
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!_ChecksPipeline_coldEnc_18(v, path, issues)) return false;
+  if (!_ChecksPipeline_coldDom_18(v, path, issues)) return false;
   if (!_testPredicate(_ChecksPipeline_deps[0]!, v)) {
     issues.push({ path: [...path], code: "custom" });
     return false;
@@ -1208,17 +1274,20 @@ function _ChecksPipeline_coldEnc_17(
   return true;
 }
 
-function _ChecksPipeline_coldEnc_22(
-  _v: unknown,
+function _ChecksPipeline_coldDom_22(
+  v: unknown,
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  issues.push({
-    path: [...path],
-    code: "not_encodable",
-    message: "One-way transform 'toUpperCase' cannot be encoded",
-  });
-  return false;
+  if (typeof v !== "string") {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "string",
+      received: _describeType(v),
+    });
+    return false;
+  }
   return true;
 }
 
@@ -1446,22 +1515,22 @@ export function parseChecksPipeline(v: unknown): InferOut<typeof _Schemas.Checks
 }
 
 function _ChecksPipeline_str_root(v: unknown): string {
-  const _so42 = v as _Obj;
-  const _sp43 = _so42.slug;
-  const _sp44 = _so42.upper;
+  const _so41 = v as _Obj;
+  const _sp42 = _so41.slug;
+  const _sp43 = _so41.upper;
   return (
     '{"slug":' +
-    _escStr(_sp43 as string) +
+    _escStr(_sp42 as string) +
     ',"count":' +
-    (_so42.count as number) +
+    (_so41.count as number) +
     ',"flags":' +
-    (_so42.flags as number) +
+    (_so41.flags as number) +
     ',"delta":' +
-    (_so42.delta as number) +
+    (_so41.delta as number) +
     ',"cap":' +
-    (_so42.cap as number) +
+    (_so41.cap as number) +
     ',"upper":' +
-    _escStr(_sp44 as string) +
+    _escStr(_sp43 as string) +
     "}"
   );
 }
@@ -1470,7 +1539,7 @@ export function stringifyChecksPipeline(v: InferOut<typeof _Schemas.ChecksPipeli
   return _ChecksPipeline_str_root(v);
 }
 
-function _ChecksPipeline_coldEnc_root(
+function _ChecksPipeline_coldDom_root(
   v: unknown,
   path: (string | number)[],
   issues: _Issue[],
@@ -1484,90 +1553,90 @@ function _ChecksPipeline_coldEnc_root(
     });
     return false;
   }
-  const _o45 = v as _Obj;
-  let _ok46 = true;
-  const _fv47 = _o45.count;
-  const _pl48 = Object.getPrototypeOf(_o45) === Object.prototype;
-  if (Object.hasOwn(_o45, "slug")) {
+  const _o44 = v as _Obj;
+  let _ok45 = true;
+  const _fv46 = _o44.count;
+  const _pl47 = Object.getPrototypeOf(_o44) === Object.prototype;
+  if (Object.hasOwn(_o44, "slug")) {
     path.push("slug");
-    if (!_ChecksPipeline_coldEnc_17(_o45.slug, path, issues)) _ok46 = false;
+    if (!_ChecksPipeline_coldDom_17(_o44.slug, path, issues)) _ok45 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "slug"], code: "missing_key", expected: "slug" });
-    _ok46 = false;
+    _ok45 = false;
   }
   if (!(
-    _pl48 &&
-    typeof _fv47 === "number" &&
-    Number.isInteger(_fv47) &&
-    _fv47 >= -2147483648 &&
-    _fv47 <= 2147483647 &&
-    _fv47 > 0
+    _pl47 &&
+    typeof _fv46 === "number" &&
+    Number.isInteger(_fv46) &&
+    _fv46 >= -2147483648 &&
+    _fv46 <= 2147483647 &&
+    _fv46 > 0
   )) {
-    if (_pl48 ? "count" in _o45 : Object.hasOwn(_o45, "count")) {
+    if (_pl47 ? "count" in _o44 : Object.hasOwn(_o44, "count")) {
       path.push("count");
-      if (!_ChecksPipeline_cold_12(_fv47, path, issues)) _ok46 = false;
+      if (!_ChecksPipeline_cold_12(_fv46, path, issues)) _ok45 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "count"], code: "missing_key", expected: "count" });
-      _ok46 = false;
+      _ok45 = false;
     }
   }
-  const _fv49 = _o45.flags;
+  const _fv48 = _o44.flags;
   if (!(
-    _pl48 &&
-    typeof _fv49 === "number" &&
-    Number.isInteger(_fv49) &&
-    _fv49 >= 0 &&
-    _fv49 <= 4294967295
+    _pl47 &&
+    typeof _fv48 === "number" &&
+    Number.isInteger(_fv48) &&
+    _fv48 >= 0 &&
+    _fv48 <= 4294967295
   )) {
-    if (_pl48 ? "flags" in _o45 : Object.hasOwn(_o45, "flags")) {
+    if (_pl47 ? "flags" in _o44 : Object.hasOwn(_o44, "flags")) {
       path.push("flags");
-      if (!_ChecksPipeline_cold_13(_fv49, path, issues)) _ok46 = false;
+      if (!_ChecksPipeline_cold_13(_fv48, path, issues)) _ok45 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "flags"], code: "missing_key", expected: "flags" });
-      _ok46 = false;
+      _ok45 = false;
     }
   }
-  const _fv50 = _o45.delta;
-  if (!(_pl48 && typeof _fv50 === "number" && Number.isFinite(_fv50) && _fv50 < 0)) {
-    if (_pl48 ? "delta" in _o45 : Object.hasOwn(_o45, "delta")) {
+  const _fv49 = _o44.delta;
+  if (!(_pl47 && typeof _fv49 === "number" && Number.isFinite(_fv49) && _fv49 < 0)) {
+    if (_pl47 ? "delta" in _o44 : Object.hasOwn(_o44, "delta")) {
       path.push("delta");
-      if (!_ChecksPipeline_cold_14(_fv50, path, issues)) _ok46 = false;
+      if (!_ChecksPipeline_cold_14(_fv49, path, issues)) _ok45 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "delta"], code: "missing_key", expected: "delta" });
-      _ok46 = false;
+      _ok45 = false;
     }
   }
-  const _fv51 = _o45.cap;
-  if (!(_pl48 && typeof _fv51 === "number" && Number.isFinite(_fv51) && _fv51 <= 0)) {
-    if (_pl48 ? "cap" in _o45 : Object.hasOwn(_o45, "cap")) {
+  const _fv50 = _o44.cap;
+  if (!(_pl47 && typeof _fv50 === "number" && Number.isFinite(_fv50) && _fv50 <= 0)) {
+    if (_pl47 ? "cap" in _o44 : Object.hasOwn(_o44, "cap")) {
       path.push("cap");
-      if (!_ChecksPipeline_cold_15(_fv51, path, issues)) _ok46 = false;
+      if (!_ChecksPipeline_cold_15(_fv50, path, issues)) _ok45 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "cap"], code: "missing_key", expected: "cap" });
-      _ok46 = false;
+      _ok45 = false;
     }
   }
-  if (Object.hasOwn(_o45, "upper")) {
+  if (Object.hasOwn(_o44, "upper")) {
     path.push("upper");
-    if (!_ChecksPipeline_coldEnc_22(_o45.upper, path, issues)) _ok46 = false;
+    if (!_ChecksPipeline_coldDom_22(_o44.upper, path, issues)) _ok45 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "upper"], code: "missing_key", expected: "upper" });
-    _ok46 = false;
+    _ok45 = false;
   }
-  if (!_ok46) return false;
+  if (!_ok45) return false;
   return true;
 }
 
 export function validateStringifyChecksPipeline(v: unknown): _Result<string> {
   if (_ChecksPipeline_is_root(v)) return _checkedJson(() => _ChecksPipeline_str_root(v));
   const issues: _Issue[] = [];
-  _ChecksPipeline_coldEnc_root(v, [], issues);
+  _ChecksPipeline_coldDom_root(v, [], issues);
   if (issues.length === 0)
     issues.push({
       path: [],
@@ -1924,20 +1993,20 @@ export function encodeCollectionsAndClass(
 }
 
 function _CollectionsAndClass_str_root(v: unknown): string {
-  const _so31 = v as _Obj;
-  const _sp32 = _so31.tags;
-  const _sp33 = _so31.scores;
-  const _sp34 = _so31.payload;
-  const _sp35 = _so31.box;
+  const _so30 = v as _Obj;
+  const _sp31 = _so30.tags;
+  const _sp32 = _so30.scores;
+  const _sp33 = _so30.payload;
+  const _sp34 = _so30.box;
   return (
     '{"tags":' +
-    (JSON.stringify(_sp32) ?? "null") +
+    (JSON.stringify(_sp31) ?? "null") +
     ',"scores":' +
-    (JSON.stringify(_sp33) ?? "null") +
+    (JSON.stringify(_sp32) ?? "null") +
     ',"payload":' +
-    (JSON.stringify(_sp34) ?? "null") +
+    (JSON.stringify(_sp33) ?? "null") +
     ',"box":' +
-    (JSON.stringify(_sp35) ?? "null") +
+    (JSON.stringify(_sp34) ?? "null") +
     "}"
   );
 }
@@ -2092,19 +2161,19 @@ function _DeepRecursive_cold_lazy_DeepNode(
 
 function _DeepRecursive_str_lazy_DeepNode(v: unknown, _depth = 0): string {
   if (_depth > 128) throw new RangeError("Max stringify depth (128) exceeded");
-  const _so18 = v as _Obj;
-  let _s19 = '{"id":' + (_so18.id as number);
-  if (Object.hasOwn(_so18, "next")) {
-    const _sp20 = _so18.next;
-    if (_sp20 !== undefined) {
-      let _sn21 = "null";
-      if (_sp20 !== null) {
-        _sn21 = _DeepRecursive_str_lazy_DeepNode(_sp20, _depth + 1);
+  const _so17 = v as _Obj;
+  let _s18 = '{"id":' + (_so17.id as number);
+  if (Object.hasOwn(_so17, "next")) {
+    const _sp19 = _so17.next;
+    if (_sp19 !== undefined) {
+      let _sn20 = "null";
+      if (_sp19 !== null) {
+        _sn20 = _DeepRecursive_str_lazy_DeepNode(_sp19, _depth + 1);
       }
-      _s19 += ',"next":' + _sn21;
+      _s18 += ',"next":' + _sn20;
     }
   }
-  return _s19 + "}";
+  return _s18 + "}";
 }
 
 function _DeepRecursive_is_root(v: unknown): boolean {
@@ -2334,12 +2403,12 @@ function _IntersectionObject_cold_8(
     });
     return false;
   }
-  let _ok41 = true;
+  let _ok40 = true;
   if (!_IntersectionObject_fmt_ipv4.test(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "ipv4" });
-    _ok41 = false;
+    _ok40 = false;
   }
-  if (!_ok41) return false;
+  if (!_ok40) return false;
   return true;
 }
 
@@ -2357,12 +2426,12 @@ function _IntersectionObject_cold_9(
     });
     return false;
   }
-  let _ok42 = true;
+  let _ok41 = true;
   if (!_IntersectionObject_fmt_ipv6.test(v) || !_validateIpv6(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "ipv6" });
-    _ok42 = false;
+    _ok41 = false;
   }
-  if (!_ok42) return false;
+  if (!_ok41) return false;
   return true;
 }
 
@@ -2380,86 +2449,86 @@ function _IntersectionObject_cold_7(
     });
     return false;
   }
-  const _o37 = v as _Obj;
-  let _ok38 = true;
-  const _fv39 = _o37.ip;
-  const _pl40 = Object.getPrototypeOf(_o37) === Object.prototype;
-  if (!(_pl40 && typeof _fv39 === "string" && _IntersectionObject_fmt_ipv4.test(_fv39))) {
-    if (_pl40 ? "ip" in _o37 : Object.hasOwn(_o37, "ip")) {
+  const _o36 = v as _Obj;
+  let _ok37 = true;
+  const _fv38 = _o36.ip;
+  const _pl39 = Object.getPrototypeOf(_o36) === Object.prototype;
+  if (!(_pl39 && typeof _fv38 === "string" && _IntersectionObject_fmt_ipv4.test(_fv38))) {
+    if (_pl39 ? "ip" in _o36 : Object.hasOwn(_o36, "ip")) {
       path.push("ip");
-      if (!_IntersectionObject_cold_8(_fv39, path, issues)) _ok38 = false;
+      if (!_IntersectionObject_cold_8(_fv38, path, issues)) _ok37 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "ip"], code: "missing_key", expected: "ip" });
-      _ok38 = false;
+      _ok37 = false;
     }
   }
-  const _fv43 = _o37.ipv6;
+  const _fv42 = _o36.ipv6;
   if (!(
-    _pl40 &&
-    (_fv43 === undefined
-      ? !("ipv6" in _o37)
-      : typeof _fv43 === "string" &&
-        _IntersectionObject_fmt_ipv6.test(_fv43) &&
-        _validateIpv6(_fv43))
+    _pl39 &&
+    (_fv42 === undefined
+      ? !("ipv6" in _o36)
+      : typeof _fv42 === "string" &&
+        _IntersectionObject_fmt_ipv6.test(_fv42) &&
+        _validateIpv6(_fv42))
   )) {
-    if (_pl40 ? "ipv6" in _o37 : Object.hasOwn(_o37, "ipv6")) {
+    if (_pl39 ? "ipv6" in _o36 : Object.hasOwn(_o36, "ipv6")) {
       path.push("ipv6");
-      if (!_IntersectionObject_cold_9(_fv43, path, issues)) _ok38 = false;
+      if (!_IntersectionObject_cold_9(_fv42, path, issues)) _ok37 = false;
       path.pop();
     }
   }
-  if (!_ok38) return false;
+  if (!_ok37) return false;
   return true;
 }
 
 function _IntersectionObject_dec_10(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o46 = v as _Obj;
-  const _r47 = _o46.id;
-  if (Object.getPrototypeOf(_o46) !== Object.prototype && !_IntersectionObject_own_0(_o46))
+  const _o44 = v as _Obj;
+  const _r45 = _o44.id;
+  if (Object.getPrototypeOf(_o44) !== Object.prototype && !_IntersectionObject_own_0(_o44))
     return _FAIL;
-  if (Array.isArray(_o46)) return _FAIL;
-  if (typeof _r47 !== "string" || !_IntersectionObject_fmt_ulid.test(_r47)) return _FAIL;
-  const _r48 = _o46.createdAt;
+  if (Array.isArray(_o44)) return _FAIL;
+  if (typeof _r45 !== "string" || !_IntersectionObject_fmt_ulid.test(_r45)) return _FAIL;
+  const _r46 = _o44.createdAt;
   if (
-    typeof _r48 !== "string" ||
-    !_IntersectionObject_fmt_iso_datetime.test(_r48) ||
-    !_validateIsoDateTime(_r48)
+    typeof _r46 !== "string" ||
+    !_IntersectionObject_fmt_iso_datetime.test(_r46) ||
+    !_validateIsoDateTime(_r46)
   )
     return _FAIL;
-  const _cd49: unknown = new Date(_r48);
-  if (!(_cd49 instanceof Date)) return _FAIL;
-  const _ms50 = _cd49.getTime();
-  if (Number.isNaN(_ms50) || _ms50 < -62167219200000 || _ms50 > 253402300799999) return _FAIL;
-  const _out51: Record<string, unknown> = { id: _r47, createdAt: _cd49 };
-  return _out51;
+  const _cd47: unknown = new Date(_r46);
+  if (!(_cd47 instanceof Date)) return _FAIL;
+  const _ms48 = _cd47.getTime();
+  if (Number.isNaN(_ms48) || _ms48 < -62167219200000 || _ms48 > 253402300799999) return _FAIL;
+  const _out49: Record<string, unknown> = { id: _r45, createdAt: _cd47 };
+  return _out49;
 }
 
 function _IntersectionObject_dec_11(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o52 = v as _Obj;
-  const _r53 = _o52.ip;
-  const _pl54 = Object.getPrototypeOf(_o52) === Object.prototype;
-  if (!_pl54 && !_IntersectionObject_own_1(_o52)) return _FAIL;
-  if (Array.isArray(_o52)) return _FAIL;
-  if (typeof _r53 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r53)) return _FAIL;
-  let _h56 = false;
-  let _opt57: unknown;
-  const _r58 = _pl54 ? _o52.ipv6 : undefined;
-  if (_r58 !== undefined || (_pl54 ? "ipv6" in _o52 : Object.hasOwn(_o52, "ipv6"))) {
-    const _r59 = _pl54 ? _r58 : _o52.ipv6;
+  const _o50 = v as _Obj;
+  const _r51 = _o50.ip;
+  const _pl52 = Object.getPrototypeOf(_o50) === Object.prototype;
+  if (!_pl52 && !_IntersectionObject_own_1(_o50)) return _FAIL;
+  if (Array.isArray(_o50)) return _FAIL;
+  if (typeof _r51 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r51)) return _FAIL;
+  let _h54 = false;
+  let _opt55: unknown;
+  const _r56 = _pl52 ? _o50.ipv6 : undefined;
+  if (_r56 !== undefined || (_pl52 ? "ipv6" in _o50 : Object.hasOwn(_o50, "ipv6"))) {
+    const _r57 = _pl52 ? _r56 : _o50.ipv6;
     if (
-      typeof _r59 !== "string" ||
-      !_IntersectionObject_fmt_ipv6.test(_r59) ||
-      !_validateIpv6(_r59)
+      typeof _r57 !== "string" ||
+      !_IntersectionObject_fmt_ipv6.test(_r57) ||
+      !_validateIpv6(_r57)
     )
       return _FAIL;
-    _opt57 = _r59;
-    _h56 = true;
+    _opt55 = _r57;
+    _h54 = true;
   }
-  const _out60: Record<string, unknown> = _h56 ? { ip: _r53, ipv6: _opt57 } : { ip: _r53 };
-  return _out60;
+  const _out58: Record<string, unknown> = _h54 ? { ip: _r51, ipv6: _opt55 } : { ip: _r51 };
+  return _out58;
 }
 
 function _IntersectionObject_coldEnc_13(
@@ -2468,8 +2537,8 @@ function _IntersectionObject_coldEnc_13(
   issues: _Issue[],
 ): boolean {
   if (!_IntersectionObject_cold_5(v, path, issues)) return false;
-  const _ce82: unknown = (v as Date).toISOString();
-  if (!_IntersectionObject_cold_6(_ce82, path, issues)) return false;
+  const _ce80: unknown = (v as Date).toISOString();
+  if (!_IntersectionObject_cold_6(_ce80, path, issues)) return false;
   return true;
 }
 
@@ -2487,127 +2556,127 @@ function _IntersectionObject_coldEnc_12(
     });
     return false;
   }
-  const _o78 = v as _Obj;
-  let _ok79 = true;
-  const _fv80 = _o78.id;
-  const _pl81 = Object.getPrototypeOf(_o78) === Object.prototype;
-  if (!(_pl81 && typeof _fv80 === "string" && _IntersectionObject_fmt_ulid.test(_fv80))) {
-    if (_pl81 ? "id" in _o78 : Object.hasOwn(_o78, "id")) {
+  const _o76 = v as _Obj;
+  let _ok77 = true;
+  const _fv78 = _o76.id;
+  const _pl79 = Object.getPrototypeOf(_o76) === Object.prototype;
+  if (!(_pl79 && typeof _fv78 === "string" && _IntersectionObject_fmt_ulid.test(_fv78))) {
+    if (_pl79 ? "id" in _o76 : Object.hasOwn(_o76, "id")) {
       path.push("id");
-      if (!_IntersectionObject_cold_3(_fv80, path, issues)) _ok79 = false;
+      if (!_IntersectionObject_cold_3(_fv78, path, issues)) _ok77 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "id"], code: "missing_key", expected: "id" });
-      _ok79 = false;
+      _ok77 = false;
     }
   }
-  if (Object.hasOwn(_o78, "createdAt")) {
+  if (Object.hasOwn(_o76, "createdAt")) {
     path.push("createdAt");
-    if (!_IntersectionObject_coldEnc_13(_o78.createdAt, path, issues)) _ok79 = false;
+    if (!_IntersectionObject_coldEnc_13(_o76.createdAt, path, issues)) _ok77 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "createdAt"], code: "missing_key", expected: "createdAt" });
-    _ok79 = false;
+    _ok77 = false;
   }
-  if (!_ok79) return false;
+  if (!_ok77) return false;
   return true;
 }
 
 function _IntersectionObject_enc_14(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o85 = v as _Obj;
-  const _r86 = _o85.id;
-  if (Object.getPrototypeOf(_o85) !== Object.prototype && !_IntersectionObject_own_0(_o85))
+  const _o82 = v as _Obj;
+  const _r83 = _o82.id;
+  if (Object.getPrototypeOf(_o82) !== Object.prototype && !_IntersectionObject_own_0(_o82))
     return _FAIL;
-  if (Array.isArray(_o85)) return _FAIL;
-  if (typeof _r86 !== "string" || !_IntersectionObject_fmt_ulid.test(_r86)) return _FAIL;
-  const _r87 = _o85.createdAt;
-  if (!(_r87 instanceof Date)) return _FAIL;
-  const _ms88 = _r87.getTime();
-  if (Number.isNaN(_ms88) || _ms88 < -62167219200000 || _ms88 > 253402300799999) return _FAIL;
-  const _ce89: unknown = _r87.toISOString();
+  if (Array.isArray(_o82)) return _FAIL;
+  if (typeof _r83 !== "string" || !_IntersectionObject_fmt_ulid.test(_r83)) return _FAIL;
+  const _r84 = _o82.createdAt;
+  if (!(_r84 instanceof Date)) return _FAIL;
+  const _ms85 = _r84.getTime();
+  if (Number.isNaN(_ms85) || _ms85 < -62167219200000 || _ms85 > 253402300799999) return _FAIL;
+  const _ce86: unknown = _r84.toISOString();
   if (
-    typeof _ce89 !== "string" ||
-    !_IntersectionObject_fmt_iso_datetime.test(_ce89) ||
-    !_validateIsoDateTime(_ce89)
+    typeof _ce86 !== "string" ||
+    !_IntersectionObject_fmt_iso_datetime.test(_ce86) ||
+    !_validateIsoDateTime(_ce86)
   )
     return _FAIL;
-  const _out90: Record<string, unknown> = { id: _r86, createdAt: _ce89 };
-  return _out90;
+  const _out87: Record<string, unknown> = { id: _r83, createdAt: _ce86 };
+  return _out87;
 }
 
 function _IntersectionObject_enc_15(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o91 = v as _Obj;
-  const _r92 = _o91.ip;
-  const _pl93 = Object.getPrototypeOf(_o91) === Object.prototype;
-  if (!_pl93 && !_IntersectionObject_own_1(_o91)) return _FAIL;
-  if (Array.isArray(_o91)) return _FAIL;
-  if (typeof _r92 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r92)) return _FAIL;
-  let _h95 = false;
-  let _opt96: unknown;
-  const _r97 = _pl93 ? _o91.ipv6 : undefined;
-  if (_r97 !== undefined || (_pl93 ? "ipv6" in _o91 : Object.hasOwn(_o91, "ipv6"))) {
-    const _r98 = _pl93 ? _r97 : _o91.ipv6;
+  const _o88 = v as _Obj;
+  const _r89 = _o88.ip;
+  const _pl90 = Object.getPrototypeOf(_o88) === Object.prototype;
+  if (!_pl90 && !_IntersectionObject_own_1(_o88)) return _FAIL;
+  if (Array.isArray(_o88)) return _FAIL;
+  if (typeof _r89 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r89)) return _FAIL;
+  let _h92 = false;
+  let _opt93: unknown;
+  const _r94 = _pl90 ? _o88.ipv6 : undefined;
+  if (_r94 !== undefined || (_pl90 ? "ipv6" in _o88 : Object.hasOwn(_o88, "ipv6"))) {
+    const _r95 = _pl90 ? _r94 : _o88.ipv6;
     if (
-      typeof _r98 !== "string" ||
-      !_IntersectionObject_fmt_ipv6.test(_r98) ||
-      !_validateIpv6(_r98)
+      typeof _r95 !== "string" ||
+      !_IntersectionObject_fmt_ipv6.test(_r95) ||
+      !_validateIpv6(_r95)
     )
       return _FAIL;
-    _opt96 = _r98;
-    _h95 = true;
+    _opt93 = _r95;
+    _h92 = true;
   }
-  const _out99: Record<string, unknown> = _h95 ? { ip: _r92, ipv6: _opt96 } : { ip: _r92 };
-  return _out99;
+  const _out96: Record<string, unknown> = _h92 ? { ip: _r89, ipv6: _opt93 } : { ip: _r89 };
+  return _out96;
 }
 
 function _IntersectionObject_enc_16(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o100 = v as _Obj;
-  const _r101 = _o100.id;
-  if (Object.getPrototypeOf(_o100) !== Object.prototype && !_IntersectionObject_own_0(_o100))
+  const _o97 = v as _Obj;
+  const _r98 = _o97.id;
+  if (Object.getPrototypeOf(_o97) !== Object.prototype && !_IntersectionObject_own_0(_o97))
     return _FAIL;
-  if (Array.isArray(_o100)) return _FAIL;
-  if (typeof _r101 !== "string" || !_IntersectionObject_fmt_ulid.test(_r101)) return _FAIL;
-  const _r102 = _o100.createdAt;
-  if (!(_r102 instanceof Date)) return _FAIL;
-  const _ms103 = _r102.getTime();
-  if (Number.isNaN(_ms103) || _ms103 < -62167219200000 || _ms103 > 253402300799999) return _FAIL;
-  const _ce104: unknown = _r102.toISOString();
+  if (Array.isArray(_o97)) return _FAIL;
+  if (typeof _r98 !== "string" || !_IntersectionObject_fmt_ulid.test(_r98)) return _FAIL;
+  const _r99 = _o97.createdAt;
+  if (!(_r99 instanceof Date)) return _FAIL;
+  const _ms100 = _r99.getTime();
+  if (Number.isNaN(_ms100) || _ms100 < -62167219200000 || _ms100 > 253402300799999) return _FAIL;
+  const _ce101: unknown = _r99.toISOString();
   if (
-    typeof _ce104 !== "string" ||
-    !_IntersectionObject_fmt_iso_datetime.test(_ce104) ||
-    !_validateIsoDateTime(_ce104)
+    typeof _ce101 !== "string" ||
+    !_IntersectionObject_fmt_iso_datetime.test(_ce101) ||
+    !_validateIsoDateTime(_ce101)
   )
     return _FAIL;
-  const _out105: Record<string, unknown> = { id: _r101, createdAt: _ce104 };
-  const _ir106: unknown = v;
-  if (typeof _ir106 !== "object" || _ir106 === null) return _FAIL;
-  const _o107 = _ir106 as _Obj;
-  const _r108 = _o107.ip;
-  const _pl109 = Object.getPrototypeOf(_o107) === Object.prototype;
-  if (!_pl109 && !_IntersectionObject_own_1(_o107)) return _FAIL;
-  if (Array.isArray(_o107)) return _FAIL;
-  if (typeof _r108 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r108)) return _FAIL;
-  let _h111 = false;
-  let _opt112: unknown;
-  const _r113 = _pl109 ? _o107.ipv6 : undefined;
-  if (_r113 !== undefined || (_pl109 ? "ipv6" in _o107 : Object.hasOwn(_o107, "ipv6"))) {
-    const _r114 = _pl109 ? _r113 : _o107.ipv6;
+  const _out102: Record<string, unknown> = { id: _r98, createdAt: _ce101 };
+  const _ir103: unknown = v;
+  if (typeof _ir103 !== "object" || _ir103 === null) return _FAIL;
+  const _o104 = _ir103 as _Obj;
+  const _r105 = _o104.ip;
+  const _pl106 = Object.getPrototypeOf(_o104) === Object.prototype;
+  if (!_pl106 && !_IntersectionObject_own_1(_o104)) return _FAIL;
+  if (Array.isArray(_o104)) return _FAIL;
+  if (typeof _r105 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r105)) return _FAIL;
+  let _h108 = false;
+  let _opt109: unknown;
+  const _r110 = _pl106 ? _o104.ipv6 : undefined;
+  if (_r110 !== undefined || (_pl106 ? "ipv6" in _o104 : Object.hasOwn(_o104, "ipv6"))) {
+    const _r111 = _pl106 ? _r110 : _o104.ipv6;
     if (
-      typeof _r114 !== "string" ||
-      !_IntersectionObject_fmt_ipv6.test(_r114) ||
-      !_validateIpv6(_r114)
+      typeof _r111 !== "string" ||
+      !_IntersectionObject_fmt_ipv6.test(_r111) ||
+      !_validateIpv6(_r111)
     )
       return _FAIL;
-    _opt112 = _r114;
-    _h111 = true;
+    _opt109 = _r111;
+    _h108 = true;
   }
-  const _out115: Record<string, unknown> = _h111 ? { ip: _r108, ipv6: _opt112 } : { ip: _r108 };
-  const _ix116 = _mergeIntersect(_out105, _out115);
-  if (!_ix116.ok) return _FAIL;
-  return _ix116.value;
+  const _out112: Record<string, unknown> = _h108 ? { ip: _r105, ipv6: _opt109 } : { ip: _r105 };
+  const _ix113 = _mergeIntersect(_out102, _out112);
+  if (!_ix113.ok) return _FAIL;
+  return _ix113.value;
 }
 
 function _IntersectionObject_is_root(v: unknown): boolean {
@@ -2698,10 +2767,10 @@ function _IntersectionObject_cold_root(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok45 = true;
-  if (!_IntersectionObject_cold_2(v, path, issues)) _ok45 = false;
-  if (!_IntersectionObject_cold_7(v, path, issues)) _ok45 = false;
-  if (!_ok45) return false;
+  let _ok43 = true;
+  if (!_IntersectionObject_cold_2(v, path, issues)) _ok43 = false;
+  if (!_IntersectionObject_cold_7(v, path, issues)) _ok43 = false;
+  if (!_ok43) return false;
   if (
     !_mergeIntersect(_IntersectionObject_dec_10(v), _IntersectionObject_dec_11(v), path, issues).ok
   )
@@ -2732,50 +2801,50 @@ export function parseIntersectionObject(
 
 function _IntersectionObject_enc_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o61 = v as _Obj;
-  const _r62 = _o61.id;
-  if (Object.getPrototypeOf(_o61) !== Object.prototype && !_IntersectionObject_own_0(_o61))
+  const _o59 = v as _Obj;
+  const _r60 = _o59.id;
+  if (Object.getPrototypeOf(_o59) !== Object.prototype && !_IntersectionObject_own_0(_o59))
     return _FAIL;
-  if (Array.isArray(_o61)) return _FAIL;
-  if (typeof _r62 !== "string" || !_IntersectionObject_fmt_ulid.test(_r62)) return _FAIL;
-  const _r63 = _o61.createdAt;
-  if (!(_r63 instanceof Date)) return _FAIL;
-  const _ms64 = _r63.getTime();
-  if (Number.isNaN(_ms64) || _ms64 < -62167219200000 || _ms64 > 253402300799999) return _FAIL;
-  const _ce65: unknown = _r63.toISOString();
+  if (Array.isArray(_o59)) return _FAIL;
+  if (typeof _r60 !== "string" || !_IntersectionObject_fmt_ulid.test(_r60)) return _FAIL;
+  const _r61 = _o59.createdAt;
+  if (!(_r61 instanceof Date)) return _FAIL;
+  const _ms62 = _r61.getTime();
+  if (Number.isNaN(_ms62) || _ms62 < -62167219200000 || _ms62 > 253402300799999) return _FAIL;
+  const _ce63: unknown = _r61.toISOString();
   if (
-    typeof _ce65 !== "string" ||
-    !_IntersectionObject_fmt_iso_datetime.test(_ce65) ||
-    !_validateIsoDateTime(_ce65)
+    typeof _ce63 !== "string" ||
+    !_IntersectionObject_fmt_iso_datetime.test(_ce63) ||
+    !_validateIsoDateTime(_ce63)
   )
     return _FAIL;
-  const _out66: Record<string, unknown> = { id: _r62, createdAt: _ce65 };
-  const _ir67: unknown = v;
-  if (typeof _ir67 !== "object" || _ir67 === null) return _FAIL;
-  const _o68 = _ir67 as _Obj;
-  const _r69 = _o68.ip;
-  const _pl70 = Object.getPrototypeOf(_o68) === Object.prototype;
-  if (!_pl70 && !_IntersectionObject_own_1(_o68)) return _FAIL;
-  if (Array.isArray(_o68)) return _FAIL;
-  if (typeof _r69 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r69)) return _FAIL;
-  let _h72 = false;
-  let _opt73: unknown;
-  const _r74 = _pl70 ? _o68.ipv6 : undefined;
-  if (_r74 !== undefined || (_pl70 ? "ipv6" in _o68 : Object.hasOwn(_o68, "ipv6"))) {
-    const _r75 = _pl70 ? _r74 : _o68.ipv6;
+  const _out64: Record<string, unknown> = { id: _r60, createdAt: _ce63 };
+  const _ir65: unknown = v;
+  if (typeof _ir65 !== "object" || _ir65 === null) return _FAIL;
+  const _o66 = _ir65 as _Obj;
+  const _r67 = _o66.ip;
+  const _pl68 = Object.getPrototypeOf(_o66) === Object.prototype;
+  if (!_pl68 && !_IntersectionObject_own_1(_o66)) return _FAIL;
+  if (Array.isArray(_o66)) return _FAIL;
+  if (typeof _r67 !== "string" || !_IntersectionObject_fmt_ipv4.test(_r67)) return _FAIL;
+  let _h70 = false;
+  let _opt71: unknown;
+  const _r72 = _pl68 ? _o66.ipv6 : undefined;
+  if (_r72 !== undefined || (_pl68 ? "ipv6" in _o66 : Object.hasOwn(_o66, "ipv6"))) {
+    const _r73 = _pl68 ? _r72 : _o66.ipv6;
     if (
-      typeof _r75 !== "string" ||
-      !_IntersectionObject_fmt_ipv6.test(_r75) ||
-      !_validateIpv6(_r75)
+      typeof _r73 !== "string" ||
+      !_IntersectionObject_fmt_ipv6.test(_r73) ||
+      !_validateIpv6(_r73)
     )
       return _FAIL;
-    _opt73 = _r75;
-    _h72 = true;
+    _opt71 = _r73;
+    _h70 = true;
   }
-  const _out76: Record<string, unknown> = _h72 ? { ip: _r69, ipv6: _opt73 } : { ip: _r69 };
-  const _ix77 = _mergeIntersect(_out66, _out76);
-  if (!_ix77.ok) return _FAIL;
-  return _ix77.value;
+  const _out74: Record<string, unknown> = _h70 ? { ip: _r67, ipv6: _opt71 } : { ip: _r67 };
+  const _ix75 = _mergeIntersect(_out64, _out74);
+  if (!_ix75.ok) return _FAIL;
+  return _ix75.value;
 }
 
 function _IntersectionObject_coldEnc_root(
@@ -2783,10 +2852,10 @@ function _IntersectionObject_coldEnc_root(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _ok84 = true;
-  if (!_IntersectionObject_coldEnc_12(v, path, issues)) _ok84 = false;
-  if (!_IntersectionObject_cold_7(v, path, issues)) _ok84 = false;
-  if (!_ok84) return false;
+  let _ok81 = true;
+  if (!_IntersectionObject_coldEnc_12(v, path, issues)) _ok81 = false;
+  if (!_IntersectionObject_cold_7(v, path, issues)) _ok81 = false;
+  if (!_ok81) return false;
   if (
     !_mergeIntersect(_IntersectionObject_enc_14(v), _IntersectionObject_enc_15(v), path, issues).ok
   )
@@ -2808,9 +2877,9 @@ export function encodeIntersectionObject(
 }
 
 function _IntersectionObject_str_root(v: unknown): string {
-  const _si117 = _IntersectionObject_enc_16(v);
-  if (_si117 === _FAIL) throw new TypeError("Invalid intersection encoding");
-  return JSON.stringify(_si117) ?? "null";
+  const _si114 = _IntersectionObject_enc_16(v);
+  if (_si114 === _FAIL) throw new TypeError("Invalid intersection encoding");
+  return JSON.stringify(_si114) ?? "null";
 }
 
 export function stringifyIntersectionObject(
@@ -2819,10 +2888,22 @@ export function stringifyIntersectionObject(
   return _IntersectionObject_str_root(v);
 }
 
+function _IntersectionObject_coldDom_root(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  let _ok115 = true;
+  if (!_IntersectionObject_coldEnc_12(v, path, issues)) _ok115 = false;
+  if (!_IntersectionObject_cold_7(v, path, issues)) _ok115 = false;
+  if (!_ok115) return false;
+  return true;
+}
+
 export function validateStringifyIntersectionObject(v: unknown): _Result<string> {
   if (_IntersectionObject_is_root(v)) return _checkedJson(() => _IntersectionObject_str_root(v));
   const issues: _Issue[] = [];
-  _IntersectionObject_coldEnc_root(v, [], issues);
+  _IntersectionObject_coldDom_root(v, [], issues);
   if (issues.length === 0)
     issues.push({
       path: [],
@@ -3190,12 +3271,12 @@ function _NestedEncodeError_cold_13(
     });
     return false;
   }
-  let _ok59 = true;
+  let _ok58 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 characters" });
-    _ok59 = false;
+    _ok58 = false;
   }
-  if (!_ok59) return false;
+  if (!_ok58) return false;
   return true;
 }
 
@@ -3213,12 +3294,12 @@ function _NestedEncodeError_cold_15(
     });
     return false;
   }
-  let _ok60 = true;
+  let _ok59 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok60 = false;
+    _ok59 = false;
   }
-  if (!_ok60) return false;
+  if (!_ok59) return false;
   return true;
 }
 
@@ -3236,12 +3317,12 @@ function _NestedEncodeError_cold_16(
     });
     return false;
   }
-  let _ok61 = true;
+  let _ok60 = true;
   if (!_NestedEncodeError_re1.test(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "number" });
-    _ok61 = false;
+    _ok60 = false;
   }
-  if (!_ok61) return false;
+  if (!_ok60) return false;
   return true;
 }
 
@@ -3251,8 +3332,8 @@ function _NestedEncodeError_cold_14(
   issues: _Issue[],
 ): boolean {
   if (!_NestedEncodeError_cold_16(v, path, issues)) return false;
-  const _cd62: unknown = Number(v);
-  if (!_NestedEncodeError_cold_15(_cd62, path, issues)) return false;
+  const _cd61: unknown = Number(v);
+  if (!_NestedEncodeError_cold_15(_cd61, path, issues)) return false;
   return true;
 }
 
@@ -3270,29 +3351,29 @@ function _NestedEncodeError_cold_12(
     });
     return false;
   }
-  const _o55 = v as _Obj;
-  let _ok56 = true;
-  const _fv57 = _o55.sku;
-  const _pl58 = Object.getPrototypeOf(_o55) === Object.prototype;
-  if (!(_pl58 && typeof _fv57 === "string" && _fv57.length >= 1)) {
-    if (_pl58 ? "sku" in _o55 : Object.hasOwn(_o55, "sku")) {
+  const _o54 = v as _Obj;
+  let _ok55 = true;
+  const _fv56 = _o54.sku;
+  const _pl57 = Object.getPrototypeOf(_o54) === Object.prototype;
+  if (!(_pl57 && typeof _fv56 === "string" && _fv56.length >= 1)) {
+    if (_pl57 ? "sku" in _o54 : Object.hasOwn(_o54, "sku")) {
       path.push("sku");
-      if (!_NestedEncodeError_cold_13(_fv57, path, issues)) _ok56 = false;
+      if (!_NestedEncodeError_cold_13(_fv56, path, issues)) _ok55 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "sku"], code: "missing_key", expected: "sku" });
-      _ok56 = false;
+      _ok55 = false;
     }
   }
-  if (Object.hasOwn(_o55, "unitPrice")) {
+  if (Object.hasOwn(_o54, "unitPrice")) {
     path.push("unitPrice");
-    if (!_NestedEncodeError_cold_14(_o55.unitPrice, path, issues)) _ok56 = false;
+    if (!_NestedEncodeError_cold_14(_o54.unitPrice, path, issues)) _ok55 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "unitPrice"], code: "missing_key", expected: "unitPrice" });
-    _ok56 = false;
+    _ok55 = false;
   }
-  if (!_ok56) return false;
+  if (!_ok55) return false;
   return true;
 }
 
@@ -3310,17 +3391,17 @@ function _NestedEncodeError_cold_11(
     });
     return false;
   }
-  let _ok54 = true;
+  let _ok53 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 items" });
-    _ok54 = false;
+    _ok53 = false;
   }
-  for (let _i64 = 0; _i64 < v.length; _i64++) {
-    path.push(_i64);
-    if (!_NestedEncodeError_cold_12(v[_i64], path, issues)) _ok54 = false;
+  for (let _i62 = 0; _i62 < v.length; _i62++) {
+    path.push(_i62);
+    if (!_NestedEncodeError_cold_12(v[_i62], path, issues)) _ok53 = false;
     path.pop();
   }
-  if (!_ok54) return false;
+  if (!_ok53) return false;
   return true;
 }
 
@@ -3330,8 +3411,8 @@ function _NestedEncodeError_coldEnc_17(
   issues: _Issue[],
 ): boolean {
   if (!_NestedEncodeError_cold_5(v, path, issues)) return false;
-  const _ce95: unknown = (v as Date).toISOString();
-  if (!_NestedEncodeError_cold_6(_ce95, path, issues)) return false;
+  const _ce94: unknown = (v as Date).toISOString();
+  if (!_NestedEncodeError_cold_6(_ce94, path, issues)) return false;
   return true;
 }
 
@@ -3341,8 +3422,8 @@ function _NestedEncodeError_coldEnc_19(
   issues: _Issue[],
 ): boolean {
   if (!_NestedEncodeError_cold_9(v, path, issues)) return false;
-  const _ce98: unknown = (v as bigint).toString();
-  if (!_NestedEncodeError_cold_10(_ce98, path, issues)) return false;
+  const _ce97: unknown = (v as bigint).toString();
+  if (!_NestedEncodeError_cold_10(_ce97, path, issues)) return false;
   return true;
 }
 
@@ -3360,17 +3441,17 @@ function _NestedEncodeError_coldEnc_18(
     });
     return false;
   }
-  const _o96 = v as _Obj;
-  let _ok97 = true;
-  if (Object.hasOwn(_o96, "ledgerId")) {
+  const _o95 = v as _Obj;
+  let _ok96 = true;
+  if (Object.hasOwn(_o95, "ledgerId")) {
     path.push("ledgerId");
-    if (!_NestedEncodeError_coldEnc_19(_o96.ledgerId, path, issues)) _ok97 = false;
+    if (!_NestedEncodeError_coldEnc_19(_o95.ledgerId, path, issues)) _ok96 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "ledgerId"], code: "missing_key", expected: "ledgerId" });
-    _ok97 = false;
+    _ok96 = false;
   }
-  if (!_ok97) return false;
+  if (!_ok96) return false;
   return true;
 }
 
@@ -3380,8 +3461,8 @@ function _NestedEncodeError_coldEnc_22(
   issues: _Issue[],
 ): boolean {
   if (!_NestedEncodeError_cold_15(v, path, issues)) return false;
-  const _ce105: unknown = "" + (v as number);
-  if (!_NestedEncodeError_cold_16(_ce105, path, issues)) return false;
+  const _ce103: unknown = "" + (v as number);
+  if (!_NestedEncodeError_cold_16(_ce103, path, issues)) return false;
   return true;
 }
 
@@ -3399,29 +3480,29 @@ function _NestedEncodeError_coldEnc_21(
     });
     return false;
   }
-  const _o101 = v as _Obj;
-  let _ok102 = true;
-  const _fv103 = _o101.sku;
-  const _pl104 = Object.getPrototypeOf(_o101) === Object.prototype;
-  if (!(_pl104 && typeof _fv103 === "string" && _fv103.length >= 1)) {
-    if (_pl104 ? "sku" in _o101 : Object.hasOwn(_o101, "sku")) {
+  const _o99 = v as _Obj;
+  let _ok100 = true;
+  const _fv101 = _o99.sku;
+  const _pl102 = Object.getPrototypeOf(_o99) === Object.prototype;
+  if (!(_pl102 && typeof _fv101 === "string" && _fv101.length >= 1)) {
+    if (_pl102 ? "sku" in _o99 : Object.hasOwn(_o99, "sku")) {
       path.push("sku");
-      if (!_NestedEncodeError_cold_13(_fv103, path, issues)) _ok102 = false;
+      if (!_NestedEncodeError_cold_13(_fv101, path, issues)) _ok100 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "sku"], code: "missing_key", expected: "sku" });
-      _ok102 = false;
+      _ok100 = false;
     }
   }
-  if (Object.hasOwn(_o101, "unitPrice")) {
+  if (Object.hasOwn(_o99, "unitPrice")) {
     path.push("unitPrice");
-    if (!_NestedEncodeError_coldEnc_22(_o101.unitPrice, path, issues)) _ok102 = false;
+    if (!_NestedEncodeError_coldEnc_22(_o99.unitPrice, path, issues)) _ok100 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "unitPrice"], code: "missing_key", expected: "unitPrice" });
-    _ok102 = false;
+    _ok100 = false;
   }
-  if (!_ok102) return false;
+  if (!_ok100) return false;
   return true;
 }
 
@@ -3439,17 +3520,17 @@ function _NestedEncodeError_coldEnc_20(
     });
     return false;
   }
-  let _ok100 = true;
+  let _ok98 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 items" });
-    _ok100 = false;
+    _ok98 = false;
   }
-  for (let _i107 = 0; _i107 < v.length; _i107++) {
-    path.push(_i107);
-    if (!_NestedEncodeError_coldEnc_21(v[_i107], path, issues)) _ok100 = false;
+  for (let _i104 = 0; _i104 < v.length; _i104++) {
+    path.push(_i104);
+    if (!_NestedEncodeError_coldEnc_21(v[_i104], path, issues)) _ok98 = false;
     path.pop();
   }
-  if (!_ok100) return false;
+  if (!_ok98) return false;
   return true;
 }
 
@@ -3615,12 +3696,12 @@ function _NestedEncodeError_cold_root(
     issues.push({ path: [...path, "items"], code: "missing_key", expected: "items" });
     _ok41 = false;
   }
-  const _ks65 = Object.keys(_o40);
-  const _set67 = new Set<string>(["orderId", "createdAt", "meta", "items"]);
-  for (let _i = 0; _i < _ks65.length; _i++) {
-    const _k66 = _ks65[_i]!;
-    if (!_set67.has(_k66)) {
-      issues.push({ path: [...path, _k66], code: "unrecognized_key" });
+  const _ks63 = Object.keys(_o40);
+  const _set66 = new Set<string>(["orderId", "createdAt", "meta", "items"]);
+  for (let _i64 = 0; _i64 < _ks63.length; _i64++) {
+    const _k65 = _ks63[_i64]!;
+    if (!_set66.has(_k65)) {
+      issues.push({ path: [...path, _k65], code: "unrecognized_key" });
       _ok41 = false;
     }
   }
@@ -3651,65 +3732,65 @@ export function parseNestedEncodeError(
 
 function _NestedEncodeError_enc_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o68 = v as _Obj;
-  const _r69 = _o68.orderId;
-  if (Object.getPrototypeOf(_o68) !== Object.prototype && !_NestedEncodeError_own_0(_o68))
+  const _o67 = v as _Obj;
+  const _r68 = _o67.orderId;
+  if (Object.getPrototypeOf(_o67) !== Object.prototype && !_NestedEncodeError_own_0(_o67))
     return _FAIL;
-  if (Array.isArray(_o68)) return _FAIL;
-  if (typeof _r69 !== "string" || !_NestedEncodeError_fmt_uuid.test(_r69)) return _FAIL;
-  const _r70 = _o68.createdAt;
-  if (!(_r70 instanceof Date)) return _FAIL;
-  const _ms71 = _r70.getTime();
-  if (Number.isNaN(_ms71) || _ms71 < -62167219200000 || _ms71 > 253402300799999) return _FAIL;
-  const _ce72: unknown = _r70.toISOString();
+  if (Array.isArray(_o67)) return _FAIL;
+  if (typeof _r68 !== "string" || !_NestedEncodeError_fmt_uuid.test(_r68)) return _FAIL;
+  const _r69 = _o67.createdAt;
+  if (!(_r69 instanceof Date)) return _FAIL;
+  const _ms70 = _r69.getTime();
+  if (Number.isNaN(_ms70) || _ms70 < -62167219200000 || _ms70 > 253402300799999) return _FAIL;
+  const _ce71: unknown = _r69.toISOString();
   if (
-    typeof _ce72 !== "string" ||
-    !_NestedEncodeError_fmt_iso_datetime.test(_ce72) ||
-    !_validateIsoDateTime(_ce72)
+    typeof _ce71 !== "string" ||
+    !_NestedEncodeError_fmt_iso_datetime.test(_ce71) ||
+    !_validateIsoDateTime(_ce71)
   )
     return _FAIL;
-  const _r73 = _o68.meta;
-  if (typeof _r73 !== "object" || _r73 === null) return _FAIL;
-  const _o74 = _r73 as _Obj;
-  const _r75 = _o74.ledgerId;
-  if (Object.getPrototypeOf(_o74) !== Object.prototype && !_NestedEncodeError_own_1(_o74))
+  const _r72 = _o67.meta;
+  if (typeof _r72 !== "object" || _r72 === null) return _FAIL;
+  const _o73 = _r72 as _Obj;
+  const _r74 = _o73.ledgerId;
+  if (Object.getPrototypeOf(_o73) !== Object.prototype && !_NestedEncodeError_own_1(_o73))
     return _FAIL;
-  if (Array.isArray(_o74)) return _FAIL;
-  if (typeof _r75 !== "bigint") return _FAIL;
-  const _ce76: unknown = _r75.toString();
-  if (typeof _ce76 !== "string" || !_NestedEncodeError_re0.test(_ce76)) return _FAIL;
-  const _out77: Record<string, unknown> = { ledgerId: _ce76 };
-  const _r78 = _o68.items;
-  if (!Array.isArray(_r78) || _r78.length < 1) return _FAIL;
-  const _len80 = _r78.length;
-  const _arr79 = new Array<unknown>(_len80);
-  for (let _i81 = 0; _i81 < _len80; _i81++) {
-    const _it82: unknown = _r78[_i81];
-    if (typeof _it82 !== "object" || _it82 === null) return _FAIL;
-    const _o83 = _it82 as _Obj;
-    const _r84 = _o83.sku;
-    if (typeof _r84 !== "string" || _r84.length < 1) return _FAIL;
-    if (Object.getPrototypeOf(_o83) !== Object.prototype && !_NestedEncodeError_own_2(_o83))
+  if (Array.isArray(_o73)) return _FAIL;
+  if (typeof _r74 !== "bigint") return _FAIL;
+  const _ce75: unknown = _r74.toString();
+  if (typeof _ce75 !== "string" || !_NestedEncodeError_re0.test(_ce75)) return _FAIL;
+  const _out76: Record<string, unknown> = { ledgerId: _ce75 };
+  const _r77 = _o67.items;
+  if (!Array.isArray(_r77) || _r77.length < 1) return _FAIL;
+  const _len79 = _r77.length;
+  const _arr78 = new Array<unknown>(_len79);
+  for (let _i80 = 0; _i80 < _len79; _i80++) {
+    const _it81: unknown = _r77[_i80];
+    if (typeof _it81 !== "object" || _it81 === null) return _FAIL;
+    const _o82 = _it81 as _Obj;
+    const _r83 = _o82.sku;
+    if (typeof _r83 !== "string" || _r83.length < 1) return _FAIL;
+    if (Object.getPrototypeOf(_o82) !== Object.prototype && !_NestedEncodeError_own_2(_o82))
       return _FAIL;
-    if (Array.isArray(_o83)) return _FAIL;
-    const _r85 = _o83.unitPrice;
-    if (typeof _r85 !== "number" || !Number.isFinite(_r85)) return _FAIL;
-    const _ce86: unknown = "" + _r85;
-    if (typeof _ce86 !== "string" || !_NestedEncodeError_re1.test(_ce86)) return _FAIL;
-    const _out87: Record<string, unknown> = { sku: _r84, unitPrice: _ce86 };
-    _arr79[_i81] = _out87;
+    if (Array.isArray(_o82)) return _FAIL;
+    const _r84 = _o82.unitPrice;
+    if (typeof _r84 !== "number" || !Number.isFinite(_r84)) return _FAIL;
+    const _ce85: unknown = "" + _r84;
+    if (typeof _ce85 !== "string" || !_NestedEncodeError_re1.test(_ce85)) return _FAIL;
+    const _out86: Record<string, unknown> = { sku: _r83, unitPrice: _ce85 };
+    _arr78[_i80] = _out86;
   }
-  const _ek88 = Object.keys(_o68);
-  for (const _key89 of _ek88)
-    if (_key89 !== "orderId" && _key89 !== "createdAt" && _key89 !== "meta" && _key89 !== "items")
+  const _ek87 = Object.keys(_o67);
+  for (const _key88 of _ek87)
+    if (_key88 !== "orderId" && _key88 !== "createdAt" && _key88 !== "meta" && _key88 !== "items")
       return _FAIL;
-  const _out90: Record<string, unknown> = {
-    orderId: _r69,
-    createdAt: _ce72,
-    meta: _out77,
-    items: _arr79,
+  const _out89: Record<string, unknown> = {
+    orderId: _r68,
+    createdAt: _ce71,
+    meta: _out76,
+    items: _arr78,
   };
-  return _out90;
+  return _out89;
 }
 
 function _NestedEncodeError_coldEnc_root(
@@ -3726,54 +3807,54 @@ function _NestedEncodeError_coldEnc_root(
     });
     return false;
   }
-  const _o91 = v as _Obj;
-  let _ok92 = true;
-  const _fv93 = _o91.orderId;
-  const _pl94 = Object.getPrototypeOf(_o91) === Object.prototype;
-  if (!(_pl94 && typeof _fv93 === "string" && _NestedEncodeError_fmt_uuid.test(_fv93))) {
-    if (_pl94 ? "orderId" in _o91 : Object.hasOwn(_o91, "orderId")) {
+  const _o90 = v as _Obj;
+  let _ok91 = true;
+  const _fv92 = _o90.orderId;
+  const _pl93 = Object.getPrototypeOf(_o90) === Object.prototype;
+  if (!(_pl93 && typeof _fv92 === "string" && _NestedEncodeError_fmt_uuid.test(_fv92))) {
+    if (_pl93 ? "orderId" in _o90 : Object.hasOwn(_o90, "orderId")) {
       path.push("orderId");
-      if (!_NestedEncodeError_cold_3(_fv93, path, issues)) _ok92 = false;
+      if (!_NestedEncodeError_cold_3(_fv92, path, issues)) _ok91 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "orderId"], code: "missing_key", expected: "orderId" });
-      _ok92 = false;
+      _ok91 = false;
     }
   }
-  if (Object.hasOwn(_o91, "createdAt")) {
+  if (Object.hasOwn(_o90, "createdAt")) {
     path.push("createdAt");
-    if (!_NestedEncodeError_coldEnc_17(_o91.createdAt, path, issues)) _ok92 = false;
+    if (!_NestedEncodeError_coldEnc_17(_o90.createdAt, path, issues)) _ok91 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "createdAt"], code: "missing_key", expected: "createdAt" });
-    _ok92 = false;
+    _ok91 = false;
   }
-  if (Object.hasOwn(_o91, "meta")) {
+  if (Object.hasOwn(_o90, "meta")) {
     path.push("meta");
-    if (!_NestedEncodeError_coldEnc_18(_o91.meta, path, issues)) _ok92 = false;
+    if (!_NestedEncodeError_coldEnc_18(_o90.meta, path, issues)) _ok91 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "meta"], code: "missing_key", expected: "meta" });
-    _ok92 = false;
+    _ok91 = false;
   }
-  if (Object.hasOwn(_o91, "items")) {
+  if (Object.hasOwn(_o90, "items")) {
     path.push("items");
-    if (!_NestedEncodeError_coldEnc_20(_o91.items, path, issues)) _ok92 = false;
+    if (!_NestedEncodeError_coldEnc_20(_o90.items, path, issues)) _ok91 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "items"], code: "missing_key", expected: "items" });
-    _ok92 = false;
+    _ok91 = false;
   }
-  const _ks108 = Object.keys(_o91);
-  const _set110 = new Set<string>(["orderId", "createdAt", "meta", "items"]);
-  for (let _i = 0; _i < _ks108.length; _i++) {
-    const _k109 = _ks108[_i]!;
-    if (!_set110.has(_k109)) {
-      issues.push({ path: [...path, _k109], code: "unrecognized_key" });
-      _ok92 = false;
+  const _ks105 = Object.keys(_o90);
+  const _set108 = new Set<string>(["orderId", "createdAt", "meta", "items"]);
+  for (let _i106 = 0; _i106 < _ks105.length; _i106++) {
+    const _k107 = _ks105[_i106]!;
+    if (!_set108.has(_k107)) {
+      issues.push({ path: [...path, _k107], code: "unrecognized_key" });
+      _ok91 = false;
     }
   }
-  if (!_ok92) return false;
+  if (!_ok91) return false;
   return true;
 }
 
@@ -3791,46 +3872,46 @@ export function encodeNestedEncodeError(
 }
 
 function _NestedEncodeError_str_root(v: unknown): string {
-  const _so111 = v as _Obj;
-  const _sp112 = _so111.createdAt;
-  const _sp113 = _so111.meta;
-  const _so114 = _sp113 as _Obj;
-  const _sp115 = _so114.ledgerId;
-  const _sp116 = _so111.items;
-  const _sa117 = _sp116 as readonly unknown[];
-  const _len118 = _sa117.length;
-  let _s119 = "[";
-  for (let _i120 = 0; _i120 < _len118; _i120++) {
-    const _it121 = _sa117[_i120];
-    const _so122 = _it121 as _Obj;
-    const _sp123 = _so122.sku;
-    const _sp124 = _so122.unitPrice;
-    _s119 +=
-      (_i120 ? "," : "") +
+  const _so109 = v as _Obj;
+  const _sp110 = _so109.createdAt;
+  const _sp111 = _so109.meta;
+  const _so112 = _sp111 as _Obj;
+  const _sp113 = _so112.ledgerId;
+  const _sp114 = _so109.items;
+  const _sa115 = _sp114 as readonly unknown[];
+  const _len116 = _sa115.length;
+  let _s117 = "[";
+  for (let _i118 = 0; _i118 < _len116; _i118++) {
+    const _it119 = _sa115[_i118];
+    const _so120 = _it119 as _Obj;
+    const _sp121 = _so120.sku;
+    const _sp122 = _so120.unitPrice;
+    _s117 +=
+      (_i118 ? "," : "") +
       '{"sku":' +
-      _escStr(_sp123 as string) +
+      _escStr(_sp121 as string) +
       ',"unitPrice":' +
       '"' +
-      (_sp124 as number) +
+      (_sp122 as number) +
       '"' +
       "}";
   }
-  _s119 += "]";
+  _s117 += "]";
   return (
     '{"orderId":"' +
-    (_so111.orderId as string) +
+    (_so109.orderId as string) +
     '","createdAt":' +
     '"' +
-    (_sp112 as Date).toISOString() +
+    (_sp110 as Date).toISOString() +
     '"' +
     ',"meta":' +
     '{"ledgerId":' +
     '"' +
-    (_sp115 as bigint).toString() +
+    (_sp113 as bigint).toString() +
     '"' +
     "}" +
     ',"items":' +
-    _s119 +
+    _s117 +
     "}"
   );
 }

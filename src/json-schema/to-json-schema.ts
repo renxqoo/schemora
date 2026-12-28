@@ -1,18 +1,29 @@
-import { jsonTarget } from "../runtime/index.ts";
+import {
+  jsonTarget,
+  type JsonSchemaObject,
+  type JsonSchemaOptions,
+} from "../core/json-schema-types.ts";
+import { getBuiltinCodecWireJsonSchema } from "../ir/builtin-codecs.ts";
+import { BUILTIN_FORMAT_META } from "../ir/format-patterns.ts";
+import { hasPropertyDefault, isUnconstrainedString } from "../ir/properties.ts";
 import { escapeRegexLiteral, scopedPattern } from "../ir/regex.ts";
-import { hasPropertyDefault } from "../ir/walk.ts";
 import type { AnySchema, IRNode, SchemaMeta } from "../ir/nodes.ts";
-import { setSafeProp } from "../ref/helpers.ts";
+import { setSafeProp } from "../runtime/helpers.ts";
+import { DRAFT_2020_12_URI, escapeJsonPointerSegment } from "./shared.ts";
 
-export interface JsonSchemaOptions {
-  readonly side?: "wire" | "domain";
-  readonly target?: "draft-2020-12" | "llm-strict";
-}
+export type { JsonSchemaObject, JsonSchemaOptions };
 
-export type JsonSchemaObject = Record<string, unknown>;
+const META_ONLY_KEYS = new Set(["$id", "title", "description", "examples", "deprecated"]);
 
-function escapeJsonPointerSegment(seg: string): string {
-  return encodeURIComponent(seg.replace(/~/g, "~0").replace(/\//g, "~1"));
+function makeLlmNullable(schema: JsonSchemaObject): JsonSchemaObject {
+  if (Array.isArray(schema.anyOf)) {
+    const branches = schema.anyOf as JsonSchemaObject[];
+    if (branches.some((b) => b.type === "null")) return schema;
+    if (Object.keys(schema).every((k) => k === "anyOf" || META_ONLY_KEYS.has(k))) {
+      return { ...schema, anyOf: [...branches, { type: "null" }] };
+    }
+  }
+  return { anyOf: [schema, { type: "null" }] };
 }
 
 function applyMeta(out: JsonSchemaObject, meta?: SchemaMeta): JsonSchemaObject {
@@ -57,16 +68,7 @@ function nodeToJsonSchemaCore(
       if (patterns.length === 1) out.pattern = patterns[0];
       if (patterns.length > 1) out.allOf = patterns.map((pattern) => ({ pattern }));
       if (node.format !== undefined) {
-        out.format =
-          node.format === "iso-date"
-            ? "date"
-            : node.format === "iso-datetime"
-              ? "date-time"
-              : node.format === "iso-time"
-                ? "time"
-                : node.format === "url"
-                  ? "uri"
-                  : node.format;
+        out.format = BUILTIN_FORMAT_META[node.format].jsonSchemaFormat ?? node.format;
       }
       return out;
     }
@@ -129,14 +131,7 @@ function nodeToJsonSchemaCore(
       for (const prop of node.props) {
         const propSchema = nodeToJsonSchema(prop.schema, opts, defs, visiting);
         if (opts.target === "llm-strict" && prop.optional && !hasPropertyDefault(prop.schema)) {
-          const alreadyNullable =
-            Array.isArray(propSchema.anyOf) &&
-            (propSchema.anyOf as JsonSchemaObject[]).some((b) => b.type === "null");
-          setSafeProp(
-            properties,
-            prop.key,
-            alreadyNullable ? propSchema : { anyOf: [propSchema, { type: "null" }] },
-          );
+          setSafeProp(properties, prop.key, makeLlmNullable(propSchema));
         } else {
           setSafeProp(properties, prop.key, propSchema);
         }
@@ -189,16 +184,7 @@ function nodeToJsonSchemaCore(
         type: "object",
         additionalProperties: nodeToJsonSchema(node.value, opts, defs, visiting),
       };
-      if (
-        node.key.kind !== "string" ||
-        node.key.min !== undefined ||
-        node.key.max !== undefined ||
-        node.key.pattern !== undefined ||
-        node.key.startsWith !== undefined ||
-        node.key.endsWith !== undefined ||
-        node.key.includes !== undefined ||
-        node.key.format !== undefined
-      ) {
+      if (!isUnconstrainedString(node.key)) {
         out.propertyNames = nodeToJsonSchema(node.key, opts, defs, visiting);
       }
       if (node.minProps !== undefined) out.minProperties = node.minProps;
@@ -241,6 +227,10 @@ function nodeToJsonSchemaCore(
     case "refine":
       return nodeToJsonSchema(node.inner, opts, defs, visiting);
     case "codec":
+      if (opts.side === "wire" && node.builtin !== undefined) {
+        const wireSchema = getBuiltinCodecWireJsonSchema(node.builtin);
+        if (wireSchema !== undefined) return wireSchema;
+      }
       return nodeToJsonSchema(opts.side === "wire" ? node.wire : node.domain, opts, defs, visiting);
     case "transform":
       return nodeToJsonSchema(
@@ -270,7 +260,7 @@ export function toJsonSchema(schema: AnySchema, options?: JsonSchemaOptions): Js
   const defs: Record<string, JsonSchemaObject> = {};
   const root = nodeToJsonSchema(schema.__ir, opts, defs, new Set());
   const out: JsonSchemaObject = {
-    $schema: "https://json-schema.org/draft/2020-12/schema",
+    $schema: DRAFT_2020_12_URI,
     ...root,
   };
   if (Object.keys(defs).length > 0) {

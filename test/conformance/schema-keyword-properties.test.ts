@@ -2,7 +2,13 @@ import { runInNewContext } from "node:vm";
 import { analyzeSchema } from "../../src/compiler/index.ts";
 import { diffSchemas } from "../../src/audit/index.ts";
 import { expect, test } from "bun:test";
-import { s, fromJsonSchema, UnsupportedJsonSchemaError, type AnySchema } from "../../src/index.ts";
+import {
+  s,
+  fromJsonSchema,
+  toJsonSchema,
+  UnsupportedJsonSchemaError,
+  type AnySchema,
+} from "../../src/index.ts";
 import {
   verifyIdentity as verify,
   type IdentityCase as Case,
@@ -637,4 +643,62 @@ test("I17: every constraint applies to the same span of a composed template", as
     cases: [-1n, 0n, 1n, 2n, 3n].map((d) => [String(big + d) + "!", d >= 0n && d <= 2n]),
   };
   await verify(matrix);
+});
+
+test("standalone and combined anyOf, oneOf, allOf and enum reject invalid values consistently", () => {
+  for (const invalid of [null, true, false, 42, "bad", {}]) {
+    for (const kw of ["anyOf", "oneOf", "allOf", "enum"] as const) {
+      expect(() => fromJsonSchema({ [kw]: invalid })).toThrow(UnsupportedJsonSchemaError);
+      expect(() => fromJsonSchema({ type: "string", [kw]: invalid })).toThrow(
+        UnsupportedJsonSchemaError,
+      );
+    }
+  }
+  for (const kw of ["anyOf", "oneOf", "allOf"] as const) {
+    expect(() => fromJsonSchema({ [kw]: [] })).toThrow(UnsupportedJsonSchemaError);
+    expect(() => fromJsonSchema({ type: "string", [kw]: [] })).toThrow(UnsupportedJsonSchemaError);
+  }
+  const combinedEmptyEnum = fromJsonSchema({ type: "string", enum: [] });
+  expect(combinedEmptyEnum.is("a")).toBe(false);
+  expect(combinedEmptyEnum.is(1)).toBe(false);
+});
+
+test("llm-strict flattens optional custom-wire codecs and unions into a single anyOf with null", () => {
+  const schema = s.object({
+    count: s.coerce.int().optional(),
+    flag: s.codec.stringBool().describe("boolean flag").optional(),
+    choice: s.union([s.string(), s.int()]).optional(),
+    nullableStr: s.string().nullable().optional(),
+    requiredCount: s.coerce.int(),
+  });
+  const js = toJsonSchema(schema, { target: "llm-strict" });
+  const props = js.properties as Record<string, Record<string, unknown>>;
+  expect(js.additionalProperties).toBe(false);
+  expect(js.required).toEqual(["count", "flag", "choice", "nullableStr", "requiredCount"]);
+  expect(props.count).toEqual({
+    anyOf: [{ type: "integer" }, { type: "string" }, { type: "null" }],
+  });
+  expect(props.flag).toEqual({
+    anyOf: [{ type: "boolean" }, { type: "string" }, { type: "null" }],
+    description: "boolean flag",
+  });
+  expect(props.choice).toEqual({
+    anyOf: [{ type: "string" }, { type: "integer" }, { type: "null" }],
+  });
+  expect(props.nullableStr).toEqual({
+    anyOf: [{ type: "string" }, { type: "null" }],
+  });
+  expect(props.requiredCount).toEqual({
+    anyOf: [{ type: "integer" }, { type: "string" }],
+  });
+  const rt = fromJsonSchema(js);
+  expect(
+    rt.is({ count: null, flag: "true", choice: null, nullableStr: null, requiredCount: "5" }),
+  ).toBe(true);
+  expect(rt.is({ count: 3, flag: null, choice: "a", nullableStr: "ok", requiredCount: 5 })).toBe(
+    true,
+  );
+  expect(
+    rt.is({ count: true, flag: null, choice: null, nullableStr: null, requiredCount: 5 }),
+  ).toBe(false);
 });

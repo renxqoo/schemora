@@ -17,6 +17,7 @@ and this project aims to adhere to [Semantic Versioning](https://semver.org/spec
 - Guarded `compileObjectIs` and `compileObjectConversion` in `src/ref/fast-plan.ts` so objects containing user callbacks (`.refine()`) verify prototype/own-property ownership and `Array.isArray` before executing field callbacks.
 - Hardened `s.url()` with semantic WHATWG `URL` validation (`validateHttpUrl`) alongside strict HTTP/HTTPS lexical pre-filtering so malformed ports, unclosed IPv6 brackets, raw backslashes, control characters, and empty authorities are rejected while valid single-label hosts (e.g. `http://a`) are accepted.
 - Restricted `s.json()`'s object branch to plain objects (`Object.prototype` or `null` prototype) via a pure-IR `plainObject` flag so `Date`, `Map`, `Set`, `RegExp`, `Uint8Array`, `Blob`, `File`, and custom class instances are rejected rather than coerced into `{}` in both Ref and zero-dep AOT.
+- Projected wire-side JSON Schema accurately for all custom-wire built-in codecs and coercions (`s.codec.jsonString`, `s.codec.stringBool`, `s.coerce.*`) instead of emitting an empty `{}` schema.
 
 ### Changed
 - Optimized both the AOT code generator (`src/compiler/codegen/emit.ts`) and the zero-`eval` Ref fast planner (`src/ref/fast-plan.ts`) for V8 (Node) and JSC (Bun), significantly improving object guards, decoding, cold-path error skipping, discriminated union dispatch, and JSON serialization.

@@ -1,5 +1,3 @@
-import type { NumberNode } from "./nodes.ts";
-
 function toExactDecimal(n: number): { readonly sig: bigint; readonly exp: number } {
   const s = Math.abs(n).toExponential();
   const eIdx = s.indexOf("e");
@@ -51,16 +49,4 @@ export function checkMultipleOf(value: number, divisor: number): boolean {
   // Both significands have had every trailing zero removed. For diff < 0
   // divisibility would require the nonzero numerator to end in at least one zero.
   return diff >= 0 && ((a.sig % b.sig) * modPow10(diff, b.sig)) % b.sig === 0n;
-}
-
-export function acceptsNumber(node: NumberNode, value: unknown): value is number {
-  if (typeof value !== "number" || Number.isNaN(value)) return false;
-  if (node.finite && !Number.isFinite(value)) return false;
-  if (node.safeInt ? !Number.isSafeInteger(value) : node.int && !Number.isInteger(value))
-    return false;
-  if (node.min !== undefined && value < node.min) return false;
-  if (node.max !== undefined && value > node.max) return false;
-  if (node.exclusiveMin !== undefined && value <= node.exclusiveMin) return false;
-  if (node.exclusiveMax !== undefined && value >= node.exclusiveMax) return false;
-  return node.multipleOf === undefined || checkMultipleOf(value, node.multipleOf);
 }

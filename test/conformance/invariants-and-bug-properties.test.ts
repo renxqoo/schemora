@@ -1459,3 +1459,80 @@ describe("Invariant I15 + Bug 1: Exact Decimal Arithmetic & Stateful RegExp Inva
     }
   });
 });
+
+// ============================================================================
+// T3 Regressions: I2 Fast-Plan Replay Flip & I40 Shared Object DAG Performance
+// ============================================================================
+describe("T3 Regressions: I2 Fast-Plan Replay & I40 Shared Object DAG", () => {
+  test("I2: fast-plan refDecode and refEncode never flip a failed initial pass into ok: true on replay", async () => {
+    let decCalls = 0;
+    const FlipDecodeObj = s.object({ n: s.int() }).refine(() => decCalls++ > 0, {
+      id: "flipDecodeObj",
+      message: "flips on replay",
+    });
+    const FlipDecodeInt = s.int().refine(() => decCalls++ > 0, {
+      id: "flipDecodeInt",
+      message: "flips on replay",
+    });
+    const FlipEncodeObj = s.object({ n: s.int() });
+
+    const decObjRes = refDecode(FlipDecodeObj, { n: 1 });
+    expect(decObjRes.ok).toBe(false);
+    if (!decObjRes.ok) {
+      expect(decObjRes.issues.length).toBeGreaterThanOrEqual(1);
+      expect(decObjRes.issues[0]?.message).toBe("Validation failed during the initial pass");
+    }
+
+    decCalls = 0;
+    const decIntRes = refDecode(FlipDecodeInt, 42);
+    expect(decIntRes.ok).toBe(false);
+    if (!decIntRes.ok) {
+      expect(decIntRes.issues.length).toBeGreaterThanOrEqual(1);
+      expect(decIntRes.issues[0]?.message).toBe("Validation failed during the initial pass");
+    }
+
+    let encReads = 0;
+    const flappyInput = {
+      get n() {
+        return encReads++ === 0 ? ("bad" as unknown as number) : 1;
+      },
+    };
+    const encRes = refEncode(FlipEncodeObj, flappyInput);
+    expect(encRes.ok).toBe(false);
+    if (!encRes.ok) {
+      expect(encRes.issues.length).toBeGreaterThanOrEqual(1);
+      expect(encRes.issues[0]?.message).toBe("Validation failed during the initial pass");
+    }
+
+    // Verify exact Ref === AOT parity on both replay-flip scenarios
+    const { mod, cleanup } = await compileAndLoadAot({ FlipDecodeObj, FlipEncodeObj });
+    try {
+      decCalls = 0;
+      const aotDec = (
+        mod.decodeFlipDecodeObj as (v: unknown) => { ok: boolean; issues?: readonly Issue[] }
+      )({ n: 1 });
+      expect(aotDec).toEqual(decObjRes);
+
+      encReads = 0;
+      const aotEnc = (
+        mod.encodeFlipEncodeObj as (v: unknown) => { ok: boolean; issues?: readonly Issue[] }
+      )(flappyInput);
+      expect(aotEnc).toEqual(encRes);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  test("I40: 27-level shared binary object DAG completes refIs and refDecode without exponential blowup", () => {
+    let cur: AnySchema = s.object({ v: s.int() });
+    for (let i = 0; i < 27; i++) cur = s.object({ a: cur, b: cur });
+
+    const start = performance.now();
+    expect(refIs(cur, null)).toBe(false);
+    const dec = refDecode(cur, null);
+    const elapsedMs = performance.now() - start;
+
+    expect(dec.ok).toBe(false);
+    expect(elapsedMs).toBeLessThan(200);
+  }, 5000);
+});

@@ -1,3 +1,11 @@
+import {
+  DRAFT_2019_09_URI,
+  DRAFT_2020_12_URI,
+  SCHEMA_LIST_KEYWORDS,
+  SCHEMA_MAP_KEYWORDS,
+  SCHEMA_SINGLE_KEYWORDS,
+} from "./shared.ts";
+
 export class UnsupportedJsonSchemaError extends Error {
   constructor(reason: string) {
     super(reason);
@@ -11,14 +19,17 @@ export const REFERENCE_KEYS = ["$ref", "$dynamicRef", "$recursiveRef"] as const;
 // Dynamic anchor names cannot be empty. Draft 2019-09 uses the empty
 // fragment for the one anonymous recursive binding.
 const recursiveName = "";
-const draft2019 = "https://json-schema.org/draft/2019-09/schema";
-const draft2020 = "https://json-schema.org/draft/2020-12/schema";
 const legacyAnchorName = /^[A-Za-z][-A-Za-z0-9._:]*$/;
 const anchorName = /^[A-Za-z_][-A-Za-z0-9._]*$/;
+const TRAILING_HASH_RE = /#$/;
+const ESCAPED_SLASH_RE = /~1/g;
+const ESCAPED_TILDE_RE = /~0/g;
+const INVALID_TILDE_RE = /~(?:[^01]|$)/;
+const ARRAY_INDEX_RE = /^(0|[1-9]\d*)$/;
 
 function absolute(uri: string, base: string): string {
   try {
-    return new URL(uri, base).href.replace(/#$/, "");
+    return new URL(uri, base).href.replace(TRAILING_HASH_RE, "");
   } catch {
     throw new UnsupportedJsonSchemaError(`Invalid schema URI: ${uri}`);
   }
@@ -35,13 +46,13 @@ function decodeFragment(fragment: string): string {
 function pointer(root: unknown, path: string): unknown {
   let node = root;
   for (const token of path.slice(1).split("/")) {
-    const key = token.replace(/~1/g, "/").replace(/~0/g, "~");
+    const key = token.replace(ESCAPED_SLASH_RE, "/").replace(ESCAPED_TILDE_RE, "~");
     if (
-      /~(?:[^01]|$)/.test(token) ||
+      INVALID_TILDE_RE.test(token) ||
       !node ||
       typeof node !== "object" ||
       !Object.hasOwn(node, key) ||
-      (Array.isArray(node) && !/^(0|[1-9]\d*)$/.test(key))
+      (Array.isArray(node) && !ARRAY_INDEX_RE.test(key))
     ) {
       throw new UnsupportedJsonSchemaError(`Unresolved JSON Pointer: #${path}`);
     }
@@ -50,40 +61,19 @@ function pointer(root: unknown, path: string): unknown {
   return node;
 }
 
-// Only schema-valued positions establish URI scopes. Data inside const, enum,
-// examples, etc. must never participate in reference resolution.
-const maps = [
-  "$defs",
-  "definitions",
-  "properties",
-  "patternProperties",
-  "dependentSchemas",
-  "dependencies",
-];
-const groups = ["allOf", "anyOf", "oneOf", "prefixItems"];
-const singles = [
-  "additionalProperties",
-  "unevaluatedProperties",
-  "unevaluatedItems",
-  "additionalItems",
-  "contains",
-  "not",
-  "if",
-  "then",
-  "else",
-  "propertyNames",
-];
-
 /** Per-import, offline registry. A retrieval URI and an $id may name the same resource. */
 export class SchemaResources {
   readonly root: unknown;
-  tracksEvaluation = false;
+  private _tracksEvaluation = false;
   private readonly dynamic = new Map<string, Map<string, RawSchema>>();
   private readonly referencedNames = new Set<string>();
   private readonly dialects = new Map<string, string>();
   private readonly indexed = new WeakMap<object, Map<string, RawSchema>>();
   private readonly bases = new WeakMap<object, string>();
   private readonly resources = new Map<string, unknown>();
+  get tracksEvaluation(): boolean {
+    return this._tracksEvaluation;
+  }
   constructor(
     root: unknown,
     baseUri: string = "schemora://local/root",
@@ -122,11 +112,13 @@ export class SchemaResources {
     this.indexed.set(raw, byBase);
     this.bases.set(obj, base);
     if (obj.unevaluatedProperties !== undefined || obj.unevaluatedItems !== undefined)
-      this.tracksEvaluation = true;
+      this._tracksEvaluation = true;
     const resourceRoot = document || obj.$id !== undefined;
     if (resourceRoot) {
       const dialect =
-        typeof obj.$schema === "string" ? obj.$schema.replace(/#$/, "") : this.dialects.get(parent);
+        typeof obj.$schema === "string"
+          ? obj.$schema.replace(TRAILING_HASH_RE, "")
+          : this.dialects.get(parent);
       if (dialect) this.dialects.set(base, dialect);
     }
     if (obj.$id !== undefined) this.register(base, obj);
@@ -135,14 +127,16 @@ export class SchemaResources {
       const ref = obj.$dynamicRef;
       const hash = ref.indexOf("#");
       const name = hash < 0 ? ref : decodeFragment(ref.slice(hash + 1));
-      if (anchorName.test(name) && (hash >= 0 || this.dialects.get(base) !== draft2020))
+      if (anchorName.test(name) && (hash >= 0 || this.dialects.get(base) !== DRAFT_2020_12_URI))
         this.referencedNames.add(name);
     }
     for (const key of ["$anchor", "$dynamicAnchor"] as const) {
       const name = obj[key];
       if (name === undefined) continue;
       const grammar =
-        key === "$anchor" && this.dialects.get(base) === draft2019 ? legacyAnchorName : anchorName;
+        key === "$anchor" && this.dialects.get(base) === DRAFT_2019_09_URI
+          ? legacyAnchorName
+          : anchorName;
       if (typeof name !== "string" || !grammar.test(name))
         throw new UnsupportedJsonSchemaError(`Invalid ${key}`);
       this.register(absolute("#" + name, base), obj);
@@ -156,16 +150,17 @@ export class SchemaResources {
       if (obj.$recursiveAnchor && resourceRoot) this.bind(base, recursiveName, obj);
     }
     const scope = (child: unknown) => this.index(child, base);
-    for (const key of maps) {
+    for (const key of SCHEMA_MAP_KEYWORDS) {
       const map = obj[key];
       if (map && typeof map === "object" && !Array.isArray(map))
         obj[key] = Object.fromEntries(Object.entries(map).map(([k, v]) => [k, scope(v)]));
     }
-    for (const key of groups) {
+    for (const key of SCHEMA_LIST_KEYWORDS) {
       const list = obj[key];
       if (Array.isArray(list)) obj[key] = list.map(scope);
     }
-    for (const key of singles) if (Object.hasOwn(obj, key)) obj[key] = scope(obj[key]);
+    for (const key of SCHEMA_SINGLE_KEYWORDS)
+      if (Object.hasOwn(obj, key)) obj[key] = scope(obj[key]);
     if (Object.hasOwn(obj, "items"))
       obj.items = Array.isArray(obj.items) ? obj.items.map(scope) : scope(obj.items);
     return obj;
@@ -180,7 +175,7 @@ export class SchemaResources {
   }
 
   containsEvaluatesItems(obj: object): boolean {
-    return this.dialects.get(this.bases.get(obj)!) !== draft2019;
+    return this.dialects.get(this.bases.get(obj)!) !== DRAFT_2019_09_URI;
   }
 
   anchorsFor(obj: object): Bindings | undefined {
@@ -202,7 +197,7 @@ export class SchemaResources {
       key === "$dynamicRef" &&
       scope.has(ref) &&
       anchorName.test(ref) &&
-      this.dialects.get(owner) !== draft2020
+      this.dialects.get(owner) !== DRAFT_2020_12_URI
     )
       return scope.get(ref);
     const uri = absolute(ref, owner);

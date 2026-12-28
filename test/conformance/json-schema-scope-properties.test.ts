@@ -477,3 +477,110 @@ test("unused dynamic names preserve sharing on a diamond-shaped reference graph"
     expect(refIs(schema, "ok")).toBe(true);
   }
 });
+
+test("top-level sibling anyOf and unevaluatedProperties share one synchronous match cache and drop it on exit", async () => {
+  const branchCount = 20;
+  const siblingSchema = fromJsonSchema({
+    $defs: {
+      shared: {
+        type: "object",
+        properties: {
+          items: {
+            type: "array",
+            contains: { $ref: "#/$defs/leaf" },
+            minContains: 1,
+          },
+        },
+        required: ["items"],
+      },
+      leaf: {
+        type: "object",
+        properties: { ok: { type: "boolean" } },
+        required: ["ok"],
+        unevaluatedProperties: false,
+      },
+    },
+    anyOf: Array.from({ length: branchCount }, (_, i) => ({
+      $ref: "#/$defs/shared",
+      properties: { ["k" + i]: { type: "number" } },
+    })),
+    unevaluatedProperties: false,
+  });
+
+  const repeatedContainsSchema = fromJsonSchema({
+    type: "array",
+    contains: {
+      type: "object",
+      properties: { ok: { type: "boolean" } },
+      required: ["ok"],
+    },
+    minContains: branchCount,
+  });
+
+  const { mod, cleanup } = await compileAndLoadAot({
+    Sibling: siblingSchema,
+    Repeated: repeatedContainsSchema,
+  });
+  try {
+    for (const testSibling of [
+      (v: unknown) => refIs(siblingSchema, v),
+      mod.isSibling as (v: unknown) => boolean,
+    ]) {
+      let reads = 0;
+      let okVal: unknown = true;
+      let shouldThrow = false;
+      const leaf = Object.defineProperty({}, "ok", {
+        enumerable: true,
+        get() {
+          reads++;
+          if (shouldThrow) throw new Error("boom");
+          return okVal;
+        },
+      });
+      const input: Record<string, unknown> = { items: [leaf] };
+      for (let i = 0; i < branchCount; i++) input["k" + i] = i;
+
+      expect(testSibling(input)).toBe(true);
+      // Validation reads once + annotation replay across all 20 sibling branches reads once via shared cache.
+      // Without withMatchCache, each sibling tore down the cache and caused >= 21 reads.
+      expect(reads).toBeLessThanOrEqual(4);
+
+      // Mutating the leaf between calls must be observed immediately (I21).
+      okVal = "invalid";
+      expect(testSibling(input)).toBe(false);
+      okVal = true;
+      expect(testSibling(input)).toBe(true);
+
+      // Exceptions during evaluation must still clear the cache before returning.
+      shouldThrow = true;
+      expect(testSibling(input)).toBe(false);
+      shouldThrow = false;
+      expect(testSibling(input)).toBe(true);
+    }
+
+    for (const testRepeated of [
+      (v: unknown) => refIs(repeatedContainsSchema, v),
+      mod.isRepeated as (v: unknown) => boolean,
+    ]) {
+      let reads = 0;
+      let okVal: unknown = true;
+      const leaf = Object.defineProperty({}, "ok", {
+        enumerable: true,
+        get() {
+          reads++;
+          return okVal;
+        },
+      });
+      const repeated = Array.from({ length: branchCount }, () => leaf);
+      expect(testRepeated(repeated)).toBe(true);
+      expect(reads).toBeLessThanOrEqual(2);
+
+      okVal = 123;
+      expect(testRepeated(repeated)).toBe(false);
+      okVal = true;
+      expect(testRepeated(repeated)).toBe(true);
+    }
+  } finally {
+    await cleanup();
+  }
+});

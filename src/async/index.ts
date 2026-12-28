@@ -1,6 +1,6 @@
 import type { CompiledSchema, RefineOptions } from "../ir/nodes.ts";
-import { standardResult, type StandardProps } from "../runtime/index.ts";
-import { ValidationError, type Result } from "../ref/result.ts";
+import { standardResult, type StandardProps } from "../core/standard.ts";
+import { ValidationError, type Result } from "../core/result.ts";
 
 type Decoder<Out, In> = Pick<CompiledSchema<Out, In>, "decode" | "~standard">;
 type Awaitable<T> = T | PromiseLike<T>;

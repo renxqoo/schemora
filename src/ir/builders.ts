@@ -1,10 +1,22 @@
-import { unionDiscriminator } from "./walk.ts";
-import { isSchemaValue } from "./schema-value.ts";
+import { getBuiltinCodecPatternName } from "./builtin-codecs.ts";
+import { unionDiscriminator } from "./discriminator.ts";
+import type { BuiltinFormat } from "./format-patterns.ts";
+import { normalizeMimeList } from "./mime.ts";
+import { arrayNode, objectNode, objectProps } from "./object-ops.ts";
+import {
+  createSchemaProtoSet,
+  protoSetOf,
+  PURE_SCHEMA_PROTOS,
+  STRING_OUTPUT,
+  wrapObjectWithProtos,
+  wrapWithProtos,
+  type SchemaProtoSet,
+} from "./proto.ts";
 import { isolatePattern } from "./regex.ts";
-import { templatePart, templatePattern } from "./template.ts";
+import { isSchemaValue } from "./schema-value.ts";
+import { templatePart, templatePattern } from "./template-build.ts";
 import type {
   AnySchema,
-  ArrayNode,
   ArrayOptions,
   BigIntNode,
   BigIntOptions,
@@ -35,16 +47,14 @@ import type {
   NumberNode,
   NumberOptions,
   ObjectIn,
-  ObjectNode,
   ObjectOptions,
   ObjectOut,
-  ObjectPropDef,
   ObjectSchema,
   ObjectShape,
   RecordNode,
+  RecordOptions,
   RefineOptions,
   Schema,
-  SchemaMeta,
   SchemaTypes,
   SetNode,
   ShapeEncodable,
@@ -57,56 +67,6 @@ import type {
   UnionNode,
   XorNode,
 } from "./nodes.ts";
-
-const MIME_RULE_RE = /^(?:\*\/\*|[!#$%&'*+\-.^_`|~0-9a-z]+\/(?:\*|[!#$%&'*+\-.^_`|~0-9a-z]+))$/;
-
-function normalizeMimeList(mime: string | readonly string[]): readonly string[] {
-  const raw = typeof mime === "string" ? [mime] : mime;
-  const out: string[] = [];
-  const seen = new Set<string>();
-  for (let i = 0; i < raw.length; i++) {
-    const entry = raw[i]!;
-    const parts = entry.split(";");
-    const essence = parts[0]!.trim().toLowerCase();
-    if (!MIME_RULE_RE.test(essence)) {
-      throw new RangeError(`Invalid MIME type: ${JSON.stringify(entry)}`);
-    }
-    const params = parts
-      .slice(1)
-      .map((p) => p.trim().toLowerCase())
-      .filter((p) => p.length > 0);
-    if (essence.includes("*") && params.length > 0) {
-      throw new RangeError(
-        `Wildcard MIME type cannot include parameters: ${JSON.stringify(entry)}`,
-      );
-    }
-    const norm = params.length > 0 ? `${essence};${params.join(";")}` : essence;
-    if (!seen.has(norm)) {
-      seen.add(norm);
-      out.push(norm);
-    }
-  }
-  if (out.length === 0) throw new RangeError("MIME list must contain at least one type");
-  return Object.freeze(out);
-}
-
-function makeBlobNode(file: boolean, opts?: BlobOptions): BlobNode {
-  if (
-    (opts?.minSize !== undefined && Number.isNaN(opts.minSize)) ||
-    (opts?.maxSize !== undefined && Number.isNaN(opts.maxSize))
-  ) {
-    throw new RangeError("Invalid size bound");
-  }
-  const mime = opts?.mime !== undefined ? normalizeMimeList(opts.mime) : undefined;
-  return {
-    kind: "blob",
-    file,
-    ...(opts?.minSize !== undefined ? { minSize: opts.minSize } : {}),
-    ...(opts?.maxSize !== undefined ? { maxSize: opts.maxSize } : {}),
-    ...(mime !== undefined ? { mime } : {}),
-    ...(opts?.message !== undefined ? { message: opts.message } : {}),
-  };
-}
 
 export type { ObjectShape, RefineOptions };
 
@@ -150,319 +110,22 @@ type TupleEncodable<Items extends readonly AnySchema[]> = false extends {
 
 let autoStepSeq = 0;
 
-function mergeMeta(a?: SchemaMeta, b?: SchemaMeta): SchemaMeta | undefined {
-  if (a === undefined) return b === undefined ? undefined : Object.freeze({ ...b });
-  if (b === undefined) return a;
-  return Object.freeze({ ...a, ...b });
-}
-
-// Optionality describes presence on the wire. Never move a default outside
-// a transform or refinement. Decoding a missing field must run that chain.
-function liftObjectPropOptional(node: IRNode): Pick<ObjectPropDef, "schema" | "optional"> {
-  if (node.kind === "optional") {
-    const inner = liftObjectPropOptional(node.inner).schema;
-    const meta = mergeMeta(inner.meta, node.meta);
-    const schema =
-      meta !== undefined && meta !== inner.meta ? Object.freeze({ ...inner, meta }) : inner;
-    return { schema, optional: true };
+function makeBlobNode(file: boolean, opts?: BlobOptions): BlobNode {
+  if (
+    (opts?.minSize !== undefined && Number.isNaN(opts.minSize)) ||
+    (opts?.maxSize !== undefined && Number.isNaN(opts.maxSize))
+  ) {
+    throw new RangeError("Invalid size bound");
   }
-  if (node.kind === "readonly" || node.kind === "refine" || node.kind === "transform") {
-    const lifted = liftObjectPropOptional(node.inner);
-    return {
-      schema:
-        lifted.schema === node.inner ? node : Object.freeze({ ...node, inner: lifted.schema }),
-      optional: lifted.optional,
-    };
-  }
-  return { schema: node, optional: node.kind === "default" };
-}
-
-function withoutPropertyDefault(node: IRNode): IRNode {
-  if (node.kind === "default" || node.kind === "optional")
-    return withoutPropertyDefault(node.inner);
-  if (node.kind === "readonly" || node.kind === "refine" || node.kind === "transform") {
-    const inner = withoutPropertyDefault(node.inner);
-    if (inner !== node.inner) return Object.freeze({ ...node, inner });
-  }
-  return node;
-}
-
-function objectProps(shape: ObjectShape): ObjectPropDef[] {
-  return Object.keys(shape).map((key) =>
-    Object.freeze({ key, ...liftObjectPropOptional(shape[key]!.__ir) }),
-  );
-}
-
-function objectNode(props: ObjectPropDef[], opts?: ObjectOptions, base?: ObjectNode): ObjectNode {
+  const mime = opts?.mime !== undefined ? normalizeMimeList(opts.mime) : undefined;
   return {
-    kind: "object",
-    props: Object.freeze(props),
-    extraKeys: opts?.extraKeys ?? base?.extraKeys ?? "strip",
-    ...(opts?.extraKeys !== undefined || base?.explicitExtraKeys
-      ? { explicitExtraKeys: true }
-      : {}),
-    ...(opts?.minProps !== undefined ? { minProps: opts.minProps } : {}),
-    ...(opts?.maxProps !== undefined ? { maxProps: opts.maxProps } : {}),
+    kind: "blob",
+    file,
+    ...(opts?.minSize !== undefined ? { minSize: opts.minSize } : {}),
+    ...(opts?.maxSize !== undefined ? { maxSize: opts.maxSize } : {}),
+    ...(mime !== undefined ? { mime } : {}),
     ...(opts?.message !== undefined ? { message: opts.message } : {}),
   };
-}
-function requireObject(schema: AnySchema): ObjectNode {
-  if (schema.__ir.kind !== "object") throw new TypeError("Expected an object schema");
-  return schema.__ir;
-}
-function withKeys(schema: AnySchema, extraKeys: ObjectNode["extraKeys"]): AnySchema {
-  return wrapWithProto(
-    { ...requireObject(schema), extraKeys, explicitExtraKeys: true },
-    protoOf(schema),
-  );
-}
-function selectKeys(
-  schema: AnySchema,
-  keys: readonly string[],
-  keep: boolean,
-  opts?: ObjectOptions,
-): AnySchema {
-  const base = requireObject(schema);
-  const names = new Set(keys);
-  const props = base.props.filter((p) => names.has(p.key) === keep);
-  return wrapWithProto(objectNode(props, opts, base), protoOf(schema));
-}
-function extendObject(
-  schema: AnySchema,
-  extra: readonly ObjectPropDef[],
-  opts?: ObjectOptions,
-  policy?: ObjectNode,
-): AnySchema {
-  const base = requireObject(schema);
-  const props = new Map(base.props.map((p) => [p.key, p]));
-  for (const prop of extra) props.set(prop.key, prop);
-  return wrapWithProto(
-    objectNode([...props.values()], opts, policy?.explicitExtraKeys ? policy : base),
-    protoOf(schema),
-  );
-}
-function arrayNode(item: IRNode, opts?: ArrayOptions): ArrayNode {
-  const min = opts?.length ?? opts?.min,
-    max = opts?.length ?? opts?.max;
-  return {
-    kind: "array",
-    item,
-    ...(min !== undefined ? { min } : {}),
-    ...(max !== undefined ? { max } : {}),
-    unique: opts?.unique === true,
-    ...(opts?.message !== undefined ? { message: opts.message } : {}),
-  };
-}
-
-function protoOf(x: unknown): object {
-  return Object.getPrototypeOf(x) as object;
-}
-
-const STRING_OUTPUT = Object.freeze({ kind: "string" } as const);
-const PURE_METHODS: Record<string, unknown> = {
-  // ---- Fluent suffix modifiers ----
-  optional(this: AnySchema): AnySchema {
-    return wrapWithProto({ kind: "optional", inner: this.__ir }, protoOf(this));
-  },
-  nullable(this: AnySchema): AnySchema {
-    return wrapWithProto({ kind: "nullable", inner: this.__ir }, protoOf(this));
-  },
-  undefinable(this: AnySchema): AnySchema {
-    return wrapWithProto({ kind: "undefinable", inner: this.__ir }, protoOf(this));
-  },
-  nullish(this: AnySchema): AnySchema {
-    return wrapWithProto(
-      {
-        kind: "nullable",
-        inner: Object.freeze({ kind: "undefinable", inner: this.__ir }),
-      },
-      protoOf(this),
-    );
-  },
-  default(this: AnySchema, defaultValue: unknown): AnySchema {
-    return wrapWithProto(
-      {
-        kind: "default",
-        inner: this.__ir,
-        defaultValue,
-        isFactory: typeof defaultValue === "function",
-      },
-      protoOf(this),
-    );
-  },
-  catch(this: AnySchema, fallbackValue: unknown): AnySchema {
-    return wrapWithProto(
-      {
-        kind: "catch",
-        inner: this.__ir,
-        fallbackValue,
-        isFactory: typeof fallbackValue === "function",
-      },
-      protoOf(this),
-    );
-  },
-  readonly(this: AnySchema): AnySchema {
-    return wrapWithProto({ kind: "readonly", inner: this.__ir }, protoOf(this));
-  },
-  brand(this: AnySchema): AnySchema {
-    return wrapWithProto(this.__ir, protoOf(this));
-  },
-  array(this: AnySchema, opts?: ArrayOptions): AnySchema {
-    return wrapWithProto(arrayNode(this.__ir, opts), protoOf(this));
-  },
-
-  // ---- First-class AI & Review metadata ----
-  describe(this: AnySchema, description: string): AnySchema {
-    const nextMeta = mergeMeta(this.__ir.meta, { description });
-    return wrapWithProto(
-      { ...this.__ir, ...(nextMeta !== undefined ? { meta: nextMeta } : {}) },
-      protoOf(this),
-    );
-  },
-  meta(this: AnySchema, meta: SchemaMeta): AnySchema {
-    const nextMeta = mergeMeta(this.__ir.meta, meta);
-    return wrapWithProto(
-      { ...this.__ir, ...(nextMeta !== undefined ? { meta: nextMeta } : {}) },
-      protoOf(this),
-    );
-  },
-
-  // ---- Refinements, transforms & algebraic combinators ----
-  refine(
-    this: AnySchema,
-    fn: (v: unknown) => boolean,
-    optsOrMessage?: string | RefineOptions,
-  ): AnySchema {
-    const opts: RefineOptions =
-      typeof optsOrMessage === "string" ? { message: optsOrMessage } : (optsOrMessage ?? {});
-    const id = opts.id ?? (fn.name || "refine");
-    const chk: CheckFn = {
-      id,
-      fn,
-      ...(opts.message !== undefined ? { message: opts.message } : {}),
-      ...(opts.path !== undefined && opts.path.length > 0
-        ? { path: Object.freeze([...opts.path]) }
-        : {}),
-    };
-    return wrapWithProto({ kind: "refine", inner: this.__ir, check: chk }, protoOf(this));
-  },
-  transform(
-    this: AnySchema,
-    output: AnySchema,
-    fn: (v: unknown) => unknown,
-    name?: string,
-  ): AnySchema {
-    if (!isSchemaValue(output) || typeof fn !== "function")
-      throw new TypeError("transform requires an output schema and a converter");
-    const resolvedName = name ?? (fn.name || "transform");
-    return wrapWithProto(
-      { kind: "transform", name: resolvedName, inner: this.__ir, output: output.__ir, fn },
-      protoOf(this),
-    );
-  },
-  or(this: AnySchema, other: AnySchema): AnySchema {
-    return wrapWithProto(
-      { kind: "union", options: Object.freeze([this.__ir, other.__ir]) },
-      protoOf(this),
-    );
-  },
-  and(this: AnySchema, other: AnySchema): AnySchema {
-    return wrapWithProto(
-      { kind: "intersection", left: this.__ir, right: other.__ir },
-      protoOf(this),
-    );
-  },
-
-  // ---- String-only fluent transforms (compiler intrinsics: zero runtime deps!) ----
-  trim(this: AnySchema): AnySchema {
-    return wrapWithProto(
-      {
-        kind: "transform",
-        output: STRING_OUTPUT,
-        name: "trim",
-        builtin: "trim",
-        inner: this.__ir,
-        fn: (v: unknown) => (v as string).trim(),
-      },
-      protoOf(this),
-    );
-  },
-  toLowerCase(this: AnySchema): AnySchema {
-    return wrapWithProto(
-      {
-        kind: "transform",
-        output: STRING_OUTPUT,
-        name: "toLowerCase",
-        builtin: "toLowerCase",
-        inner: this.__ir,
-        fn: (v: unknown) => (v as string).toLowerCase(),
-      },
-      protoOf(this),
-    );
-  },
-  toUpperCase(this: AnySchema): AnySchema {
-    return wrapWithProto(
-      {
-        kind: "transform",
-        output: STRING_OUTPUT,
-        name: "toUpperCase",
-        builtin: "toUpperCase",
-        inner: this.__ir,
-        fn: (v: unknown) => (v as string).toUpperCase(),
-      },
-      protoOf(this),
-    );
-  },
-
-  // ---- Object-only fluent combinators ----
-  strict(this: AnySchema) {
-    return withKeys(this, "reject");
-  },
-  passthrough(this: AnySchema) {
-    return withKeys(this, "passthrough");
-  },
-  strip(this: AnySchema) {
-    return withKeys(this, "strip");
-  },
-  pick(this: AnySchema, keys: readonly string[], opts?: ObjectOptions) {
-    return selectKeys(this, keys, true, opts);
-  },
-  omit(this: AnySchema, keys: readonly string[], opts?: ObjectOptions) {
-    return selectKeys(this, keys, false, opts);
-  },
-  partial(this: AnySchema, opts?: ObjectOptions) {
-    const base = requireObject(this);
-    const props = base.props.map((p) =>
-      Object.freeze({ key: p.key, schema: withoutPropertyDefault(p.schema), optional: true }),
-    );
-    return wrapWithProto(objectNode(props, opts, base), protoOf(this));
-  },
-  extend(this: AnySchema, shape: ObjectShape, opts?: ObjectOptions) {
-    return extendObject(this, objectProps(shape), opts);
-  },
-  merge(this: AnySchema, other: AnySchema, opts?: ObjectOptions) {
-    const right = requireObject(other);
-    return extendObject(this, right.props, opts, right);
-  },
-};
-
-const PURE_SCHEMA_PROTO = Object.freeze(PURE_METHODS);
-function wrapWithProto<
-  Out,
-  In = Out,
-  Encodable extends boolean = true,
-  Optional extends boolean = false,
->(ir: IRNode, proto: object): Schema<Out, In, Encodable, Optional> {
-  const obj = Object.create(proto) as { __ir: IRNode };
-  obj.__ir = Object.freeze(ir);
-  return Object.freeze(obj) as unknown as Schema<Out, In, Encodable, Optional>;
-}
-
-function wrapObjectWithProto<Shape extends ObjectShape>(
-  ir: ObjectNode,
-  proto: object,
-): ObjectSchema<Shape> {
-  return wrapWithProto(ir, proto) as ObjectSchema<Shape>;
 }
 
 // Keep the public refine callback unary. Only schema applicators need the
@@ -477,13 +140,13 @@ export function refineWithDepth<Out, In, E extends boolean>(
     usesDepth: true,
     fn: (value, remaining) => predicate(value as Out, remaining!),
   };
-  return wrapWithProto({ kind: "refine", inner: schema.__ir, check }, protoOf(schema));
+  return wrapWithProtos({ kind: "refine", inner: schema.__ir, check }, protoSetOf(schema));
 }
 
 function createLazySchema<Out, In = Out, Encodable extends boolean = true>(
   id: string,
   getter: () => AnySchema,
-  proto: object = PURE_SCHEMA_PROTO,
+  protos: SchemaProtoSet = PURE_SCHEMA_PROTOS,
 ): Schema<Out, In, Encodable> {
   let cached: AnySchema | undefined;
   const node: LazyNode = {
@@ -494,7 +157,7 @@ function createLazySchema<Out, In = Out, Encodable extends boolean = true>(
       return cached;
     },
   };
-  return wrapWithProto<Out, In, Encodable>(node, proto);
+  return wrapWithProtos<Out, In, Encodable>(node, protos);
 }
 
 type BranchInput = AnySchema | ObjectShape;
@@ -530,11 +193,97 @@ export interface CodecSpec<Wire extends AnySchema, Domain extends AnySchema> {
   readonly stringifyWireDirect?: (domain: InferOut<Domain>) => string;
 }
 
-export function createSchemaBuilders(extend?: (parent: object) => object) {
-  const proto = extend?.(PURE_SCHEMA_PROTO) ?? PURE_SCHEMA_PROTO;
+/** Internal helper used exclusively by `src/codecs/core.ts` to build compiler-intrinsic codecs. */
+export function buildBuiltinCodec<Wire extends AnySchema, Domain extends AnySchema>(
+  spec: CodecSpec<Wire, Domain>,
+  builtin: BuiltinCodecId,
+): Schema<
+  InferOut<Domain>,
+  InferIn<Wire>,
+  false extends IsEncodable<Wire> | IsEncodable<Domain> ? false : true
+> {
+  const patternName = getBuiltinCodecPatternName(builtin);
+  // A built-in's options describe a single field. Apply its message
+  // to malformed wire values too. jsonString wraps a separate user schema.
+  const message = builtin !== "jsonString" ? spec.domain.__ir.message : undefined;
+  const wire = spec.wire.__ir;
+  const node: CodecNode = {
+    kind: "codec",
+    name: spec.name,
+    builtin,
+    ...(message !== undefined ? { message } : {}),
+    wire:
+      wire.kind === "string" && patternName !== undefined
+        ? Object.freeze({
+            ...wire,
+            patternName,
+            ...(message !== undefined ? { message } : {}),
+          })
+        : message === undefined
+          ? wire
+          : Object.freeze({ ...wire, message }),
+    domain: spec.domain.__ir,
+    decode: spec.decode as (w: unknown) => unknown,
+    encode: spec.encode as (d: unknown) => unknown,
+    ...(spec.stringifyWireDirect !== undefined
+      ? { stringifyWireDirect: spec.stringifyWireDirect as (d: unknown) => string }
+      : {}),
+  };
+  return wrapWithProtos(node, protoSetOf(spec.wire));
+}
+
+export function createSchemaBuilders(runtimeBase?: object) {
+  const protos = runtimeBase === undefined ? PURE_SCHEMA_PROTOS : createSchemaProtoSet(runtimeBase);
   const wrap = <Out, In = Out, Encodable extends boolean = true, Optional extends boolean = false>(
     ir: IRNode,
-  ): Schema<Out, In, Encodable, Optional> => wrapWithProto(ir, proto);
+  ): Schema<Out, In, Encodable, Optional> => wrapWithProtos(ir, protos);
+
+  function string(this: void, opts?: StringOptions): Schema<string> {
+    const min = opts?.length !== undefined ? opts.length : opts?.min;
+    const max = opts?.length !== undefined ? opts.length : opts?.max;
+    const pattern = opts?.pattern === undefined ? undefined : isolatePattern(opts.pattern);
+    const node: StringNode = {
+      kind: "string",
+      ...(min !== undefined ? { min } : {}),
+      ...(max !== undefined ? { max } : {}),
+      ...(pattern !== undefined ? { pattern } : {}),
+      ...(opts?.format !== undefined ? { format: opts.format } : {}),
+      ...(opts?.startsWith !== undefined ? { startsWith: opts.startsWith } : {}),
+      ...(opts?.endsWith !== undefined ? { endsWith: opts.endsWith } : {}),
+      ...(opts?.includes !== undefined ? { includes: opts.includes } : {}),
+      ...(opts?.message !== undefined ? { message: opts.message } : {}),
+    };
+    return wrap<string>(node);
+  }
+
+  function number(this: void, opts?: NumberOptions): Schema<number> {
+    for (const key of ["min", "max", "exclusiveMin", "exclusiveMax"] as const)
+      if (Number.isNaN(opts?.[key])) throw new RangeError("Invalid numeric bound: " + key);
+    const node: NumberNode = {
+      kind: "number",
+      ...(opts?.min !== undefined ? { min: opts.min } : {}),
+      ...(opts?.max !== undefined ? { max: opts.max } : {}),
+      ...(opts?.exclusiveMin !== undefined ? { exclusiveMin: opts.exclusiveMin } : {}),
+      ...(opts?.exclusiveMax !== undefined ? { exclusiveMax: opts.exclusiveMax } : {}),
+      int: opts?.int === true || opts?.safeInt === true,
+      safeInt: opts?.safeInt === true,
+      finite: opts?.finite !== false,
+      ...(opts?.multipleOf !== undefined ? { multipleOf: opts.multipleOf } : {}),
+      ...(opts?.message !== undefined ? { message: opts.message } : {}),
+    };
+    return wrap<number>(node);
+  }
+
+  const fmt = (format: BuiltinFormat) =>
+    function (this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
+      return string({ ...opts, format });
+    };
+
+  const numPreset = <K extends keyof NumberOptions>(preset: Required<Pick<NumberOptions, K>>) =>
+    function (this: void, opts?: Omit<NumberOptions, K>): Schema<number> {
+      return number({ ...opts, ...preset });
+    };
+
   function tuple<const Items extends readonly AnySchema[]>(
     items: Items,
   ): Schema<TupleOut<Items>, TupleIn<Items>, TupleEncodable<Items>>;
@@ -587,41 +336,8 @@ export function createSchemaBuilders(extend?: (parent: object) => object) {
   let jsonValueSchema: Schema<JsonValue> | undefined;
 
   const builders = {
-    string(this: void, opts?: StringOptions): Schema<string> {
-      const min = opts?.length !== undefined ? opts.length : opts?.min;
-      const max = opts?.length !== undefined ? opts.length : opts?.max;
-      const pattern = opts?.pattern === undefined ? undefined : isolatePattern(opts.pattern);
-      const node: StringNode = {
-        kind: "string",
-        ...(min !== undefined ? { min } : {}),
-        ...(max !== undefined ? { max } : {}),
-        ...(pattern !== undefined ? { pattern } : {}),
-        ...(opts?.format !== undefined ? { format: opts.format } : {}),
-        ...(opts?.startsWith !== undefined ? { startsWith: opts.startsWith } : {}),
-        ...(opts?.endsWith !== undefined ? { endsWith: opts.endsWith } : {}),
-        ...(opts?.includes !== undefined ? { includes: opts.includes } : {}),
-        ...(opts?.message !== undefined ? { message: opts.message } : {}),
-      };
-      return wrap<string>(node);
-    },
-
-    number(this: void, opts?: NumberOptions): Schema<number> {
-      for (const key of ["min", "max", "exclusiveMin", "exclusiveMax"] as const)
-        if (Number.isNaN(opts?.[key])) throw new RangeError("Invalid numeric bound: " + key);
-      const node: NumberNode = {
-        kind: "number",
-        ...(opts?.min !== undefined ? { min: opts.min } : {}),
-        ...(opts?.max !== undefined ? { max: opts.max } : {}),
-        ...(opts?.exclusiveMin !== undefined ? { exclusiveMin: opts.exclusiveMin } : {}),
-        ...(opts?.exclusiveMax !== undefined ? { exclusiveMax: opts.exclusiveMax } : {}),
-        int: opts?.int === true || opts?.safeInt === true,
-        safeInt: opts?.safeInt === true,
-        finite: opts?.finite !== false,
-        ...(opts?.multipleOf !== undefined ? { multipleOf: opts.multipleOf } : {}),
-        ...(opts?.message !== undefined ? { message: opts.message } : {}),
-      };
-      return wrap<number>(node);
-    },
+    string,
+    number,
 
     boolean(opts?: { readonly message?: string }): Schema<boolean> {
       return wrap<boolean>({
@@ -722,7 +438,7 @@ export function createSchemaBuilders(extend?: (parent: object) => object) {
     },
 
     object<Shape extends ObjectShape>(shape: Shape, opts?: ObjectOptions): ObjectSchema<Shape> {
-      return wrapObjectWithProto<Shape>(objectNode(objectProps(shape), opts), proto);
+      return wrapObjectWithProtos<Shape>(objectNode(objectProps(shape), opts), protos);
     },
 
     array<S extends AnySchema>(
@@ -737,7 +453,7 @@ export function createSchemaBuilders(extend?: (parent: object) => object) {
     record<K extends StringOutputSchema, V extends AnySchema>(
       key: K,
       value: V,
-      opts?: { readonly minProps?: number; readonly maxProps?: number; readonly message?: string },
+      opts?: RecordOptions,
     ): Schema<
       SparseRecord<InferOut<K>, InferOut<V>>,
       SparseRecord<InferIn<K>, InferIn<V>>,
@@ -875,40 +591,22 @@ export function createSchemaBuilders(extend?: (parent: object) => object) {
       const self: Schema<Out, In, Encodable> = createLazySchema<Out, In, Encodable>(
         resolvedId,
         () => builder(self),
-        proto,
+        protos,
       );
       return self;
     },
 
     codec<Wire extends AnySchema, Domain extends AnySchema>(
       spec: CodecSpec<Wire, Domain>,
-      builtin?: BuiltinCodecId,
     ): Schema<
       InferOut<Domain>,
       InferIn<Wire>,
       false extends IsEncodable<Wire> | IsEncodable<Domain> ? false : true
     > {
-      // A built-in's options describe a single field. Apply its message
-      // to malformed wire values too. jsonString wraps a separate user schema.
-      const message = builtin && builtin !== "jsonString" ? spec.domain.__ir.message : undefined;
-      const wire = spec.wire.__ir;
       const node: CodecNode = {
         kind: "codec",
         name: spec.name,
-        ...(builtin !== undefined ? { builtin } : {}),
-        ...(message !== undefined ? { message } : {}),
-        wire:
-          wire.kind === "string" &&
-          (builtin === "intString" || builtin === "bigintString" || builtin === "numberString")
-            ? Object.freeze({
-                ...wire,
-                patternName:
-                  builtin === "numberString" ? ("number" as const) : ("integer" as const),
-                ...(message !== undefined ? { message } : {}),
-              })
-            : message === undefined
-              ? wire
-              : Object.freeze({ ...wire, message }),
+        wire: spec.wire.__ir,
         domain: spec.domain.__ir,
         decode: spec.decode as (w: unknown) => unknown,
         encode: spec.encode as (d: unknown) => unknown,
@@ -933,8 +631,8 @@ export function createSchemaBuilders(extend?: (parent: object) => object) {
         jsonValueSchema = builders.recursive<JsonValue>(
           (self) =>
             builders.union([
-              builders.string(),
-              builders.number({ finite: true }),
+              string(),
+              number({ finite: true }),
               builders.boolean(),
               builders.null(),
               builders.array(self),
@@ -964,81 +662,33 @@ export function createSchemaBuilders(extend?: (parent: object) => object) {
     },
 
     // === Pure-IR Shorthands (full JSON Schema, static analysis & zero-dep AOT) ===
-    uuid(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "uuid" });
-    },
-    email(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "email" });
-    },
-    url(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "url" });
-    },
-    ipv4(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "ipv4" });
-    },
-    ipv6(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "ipv6" });
-    },
-    ulid(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "ulid" });
-    },
-    base64(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "base64" });
-    },
-    base64url(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "base64url" });
-    },
-    jwt(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "jwt" });
-    },
-    cuid2(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "cuid2" });
-    },
-    nanoid(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "nanoid" });
-    },
-    hexColor(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "hex-color" });
-    },
-    mac(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "mac" });
-    },
-    e164(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "e164" });
-    },
-    isoDate(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "iso-date" });
-    },
-    isoDateTime(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "iso-datetime" });
-    },
-    isoTime(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "iso-time" });
-    },
-    asciiId(this: void, opts?: Omit<StringOptions, "format">): Schema<string> {
-      return builders.string({ ...opts, format: "ascii-id" });
-    },
+    uuid: fmt("uuid"),
+    email: fmt("email"),
+    url: fmt("url"),
+    ipv4: fmt("ipv4"),
+    ipv6: fmt("ipv6"),
+    ulid: fmt("ulid"),
+    base64: fmt("base64"),
+    base64url: fmt("base64url"),
+    jwt: fmt("jwt"),
+    cuid2: fmt("cuid2"),
+    nanoid: fmt("nanoid"),
+    hexColor: fmt("hex-color"),
+    mac: fmt("mac"),
+    e164: fmt("e164"),
+    isoDate: fmt("iso-date"),
+    isoDateTime: fmt("iso-datetime"),
+    isoTime: fmt("iso-time"),
+    asciiId: fmt("ascii-id"),
     nonEmpty(this: void, opts?: Omit<StringOptions, "min">): Schema<string> {
-      return builders.string({ ...opts, min: 1 });
+      return string({ ...opts, min: 1 });
     },
-    int(this: void, opts?: Omit<NumberOptions, "int">): Schema<number> {
-      return builders.number({ ...opts, int: true });
-    },
-    safeInt(this: void, opts?: Omit<NumberOptions, "int" | "safeInt">): Schema<number> {
-      return builders.number({ ...opts, safeInt: true });
-    },
-    int32(this: void, opts?: Omit<NumberOptions, "int" | "min" | "max">): Schema<number> {
-      return builders.number({ ...opts, int: true, min: -2147483648, max: 2147483647 });
-    },
-    uint32(this: void, opts?: Omit<NumberOptions, "int" | "min" | "max">): Schema<number> {
-      return builders.number({ ...opts, int: true, min: 0, max: 4294967295 });
-    },
-    positiveInt(this: void, opts?: Omit<NumberOptions, "int" | "min">): Schema<number> {
-      return builders.number({ ...opts, int: true, min: 1 });
-    },
-    nonNegativeInt(this: void, opts?: Omit<NumberOptions, "int" | "min">): Schema<number> {
-      return builders.number({ ...opts, int: true, min: 0 });
-    },
+    int: numPreset<"int">({ int: true }),
+    safeInt: numPreset<"int" | "safeInt">({ int: true, safeInt: true }),
+    int32: numPreset<"int" | "min" | "max">({ int: true, min: -2147483648, max: 2147483647 }),
+    uint32: numPreset<"int" | "min" | "max">({ int: true, min: 0, max: 4294967295 }),
+    positiveInt: numPreset<"int" | "min">({ int: true, min: 1 }),
+    nonNegativeInt: numPreset<"int" | "min">({ int: true, min: 0 }),
   } as const;
 
   return builders;

@@ -1,5 +1,5 @@
-import type { Issue, IssueCode } from "../ref/result.ts";
-import { formatPath, formatIssueFallback } from "../ref/result.ts";
+import type { Issue, IssueCode } from "../core/result.ts";
+import { formatPath, formatIssueFallback } from "../core/result.ts";
 
 export { formatPath };
 

@@ -1,5 +1,5 @@
-import { findDiscriminator, objectBranch, type Discriminator } from "../../ir/walk.ts";
-import type { IRNode, UnionNode, ObjectNode } from "../../ir/nodes.ts";
+import type { IRNode, ObjectNode, UnionNode } from "../../ir/ast.ts";
+import { findDiscriminator, objectBranch, type Discriminator } from "../../ir/discriminator.ts";
 
 export type RootTypeTag =
   "null" | "undefined" | "boolean" | "number" | "bigint" | "string" | "array" | "object" | "any";

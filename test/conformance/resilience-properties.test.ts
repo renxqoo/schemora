@@ -10,6 +10,9 @@ import {
 } from "../../src/index.ts";
 import { asyncSchema } from "../../src/async/index.ts";
 import { mergeIntersect } from "../../src/ref/helpers.ts";
+import { compileFastStringify } from "../../src/ref/fast-plan.ts";
+import { DEFAULT_MAX_DEPTH, refDecode, refIs, refStringify } from "../../src/ref/index.ts";
+import { emitSchemaModule } from "../../src/compiler/codegen/emit.ts";
 import { compileAndLoadAot } from "./property-support.ts";
 
 type Run = (x: unknown) => Result<unknown>;
@@ -525,6 +528,499 @@ test("passthrough cannot retain hidden serialization hooks when converting an ob
         expect(run(row)).toEqual({ ok: true, value: text });
       for (const run of [Json.validateStringify, mod.validateStringifyJson as Run])
         expect(run(row)).toEqual({ ok: true, value: JSON.stringify(text) });
+    }
+  } finally {
+    await cleanup();
+  }
+});
+
+test("compileFastStringify hits codecs, nullable/undefinable, stringifyWireDirect, and generalized row arrays with Ref === AOT parity", async () => {
+  const FastStringifyCodecs = s.object({
+    intStr: s.codec.intString(),
+    numStr: s.codec.numberString(),
+    dt: s.codec.isoDateTime(),
+    day: s.codec.isoDate(),
+    big: s.codec.bigintString(),
+    flagStr: s.codec.stringBool(),
+    cInt: s.coerce.int(),
+    cNum: s.coerce.number(),
+    cBig: s.coerce.bigint(),
+    cBool: s.coerce.boolean(),
+    cDate: s.coerce.date(),
+    cStr: s.coerce.string(),
+    jObj: s.codec.jsonString(s.object({ k: s.codec.bigintString(), ok: s.boolean() })),
+    direct: s.codec({
+      name: "tagDirect",
+      wire: s.string(),
+      domain: s.string(),
+      decode: (x) => x,
+      encode: (x) => x,
+      stringifyWireDirect: (v) => JSON.stringify(`tag:${v}`),
+    }),
+    nums: s.array(s.int()),
+    maybe: s.string().nullable(),
+    undef: s.int().undefinable(),
+    ro: s.string().readonly(),
+    pos: s.int().refine((n) => n > 0, "positive"),
+  });
+
+  // Fast-plan MUST compile FastStringifyCodecs directly (not fall back to null).
+  expect(compileFastStringify(FastStringifyCodecs.__ir)).not.toBeNull();
+
+  // Generalized array-of-object projection across non-5 arities (1, 2, 3, 7) and __proto__ safety
+  const Rows1 = s.array(s.object({ a: s.int() }));
+  const Rows3 = s.array(s.object({ id: s.string(), n: s.int(), ok: s.boolean() }));
+  const Rows7 = s.array(
+    s.object({
+      f1: s.string(),
+      f2: s.int(),
+      f3: s.boolean(),
+      f4: s.enum(["a", "b"] as const),
+      f5: s.null(),
+      f6: s.number(),
+      f7: s.string(),
+    }),
+  );
+  const RowsProto = s.array(s.object({ ["__proto__"]: s.string(), n: s.int() }));
+
+  expect(compileFastStringify(Rows1.__ir)).not.toBeNull();
+  expect(compileFastStringify(Rows3.__ir)).not.toBeNull();
+  expect(compileFastStringify(Rows7.__ir)).not.toBeNull();
+  expect(compileFastStringify(RowsProto.__ir)).not.toBeNull();
+
+  // I3: default/catch wrapping escape-free format must NOT skip escaping
+  const EscapedDefault = s.object({ id: s.uuid().default('a"b') });
+  expect(compileFastStringify(EscapedDefault.__ir)).toBeNull();
+  expect(JSON.parse(EscapedDefault.stringify({ id: 'a"b' }))).toEqual({ id: 'a"b' });
+
+  const { mod, cleanup } = await compileAndLoadAot({
+    FastStringifyCodecs,
+    Rows1,
+    Rows3,
+    Rows7,
+    RowsProto,
+  });
+  try {
+    const sampleBase = {
+      intStr: 42,
+      numStr: 3.25,
+      dt: new Date("2026-06-15T12:34:56.789Z"),
+      day: new Date("2026-06-15T00:00:00.000Z"),
+      big: 9007199254740993n,
+      flagStr: true,
+      cInt: 7,
+      cNum: 1.5,
+      cBig: 123n,
+      cBool: false,
+      cDate: new Date("2026-01-02T03:04:05.000Z"),
+      cStr: 'hello"world',
+      jObj: { k: 99n, ok: true },
+      direct: "x",
+      nums: [1, 2, 3],
+      maybe: null,
+      undef: undefined,
+      ro: "fixed",
+      pos: 9,
+    };
+    for (const sample of [sampleBase, { ...sampleBase, maybe: "present", undef: 11 }]) {
+      const refStr = FastStringifyCodecs.stringify(sample);
+      const aotStr = (mod.stringifyFastStringifyCodecs as (v: unknown) => string)(sample);
+      expect(aotStr).toBe(refStr);
+      expect(FastStringifyCodecs.validateStringify(sample)).toEqual({ ok: true, value: refStr });
+      expect((mod.validateStringifyFastStringifyCodecs as Run)(sample)).toEqual({
+        ok: true,
+        value: refStr,
+      });
+    }
+
+    // Generalized row arrays: strip extra fields and ignore hidden toJSON hooks
+    const row3WithExtra = Object.defineProperty(
+      { id: "r1", n: 2, ok: true, extra: "leak" },
+      "toJSON",
+      { value: () => "wrong" },
+    );
+    const refRows3 = Rows3.stringify([row3WithExtra]);
+    expect(refRows3).toBe('[{"id":"r1","n":2,"ok":true}]');
+    expect((mod.stringifyRows3 as (v: unknown) => string)([row3WithExtra])).toBe(refRows3);
+
+    const row7 = { f1: "a", f2: 1, f3: false, f4: "b" as const, f5: null, f6: 2.5, f7: "z" };
+    expect((mod.stringifyRows7 as (v: unknown) => string)([row7])).toBe(Rows7.stringify([row7]));
+
+    const protoRow = Object.defineProperty({ n: 5 }, "__proto__", {
+      value: "safe",
+      enumerable: true,
+    }) as { ["__proto__"]: string; n: number };
+    const refProto = RowsProto.stringify([protoRow]);
+    expect(refProto).toBe('[{"__proto__":"safe","n":5}]');
+    expect((mod.stringifyRowsProto as (v: unknown) => string)([protoRow])).toBe(refProto);
+  } finally {
+    await cleanup();
+  }
+});
+
+test("fast-plan preserves optional-before-required callback order and respects RefOptions validation", () => {
+  const order: string[] = [];
+  const Ordered = s.object({
+    opt: s
+      .int()
+      .refine((n) => {
+        order.push("opt");
+        return n > 0;
+      })
+      .optional(),
+    req: s.int().refine((n) => {
+      order.push("req");
+      return n > 0;
+    }),
+  });
+
+  expect(refIs(Ordered, { opt: 1, req: 2 })).toBe(true);
+  expect(order).toEqual(["opt", "req"]);
+
+  order.length = 0;
+  expect(refIs(Ordered, { opt: 1, req: "bad" })).toBe(false);
+  expect(order).toEqual(["opt"]);
+
+  // Passing opts on non-recursive schemas still works and validates maxDepth
+  const Simple = s.object({ a: s.int() });
+  expect(refIs(Simple, { a: 1 }, {})).toBe(true);
+  expect(refIs(Simple, { a: 1 }, { maxDepth: DEFAULT_MAX_DEPTH })).toBe(true);
+  expect(refDecode(Simple, { a: 1 }, { maxDepth: 4 })).toEqual({ ok: true, value: { a: 1 } });
+  expect(refStringify(Simple, { a: 1 }, { maxDepth: 4 })).toBe('{"a":1}');
+  for (const bad of [0, -1, Number.NaN, 1.5]) {
+    expect(() => refIs(Simple, { a: 1 }, { maxDepth: bad })).toThrow(RangeError);
+    expect(() => refDecode(Simple, { a: 1 }, { maxDepth: bad })).toThrow(RangeError);
+  }
+});
+
+test("validateStringify reports domain diagnostics for transforms and codecs with Ref === AOT parity", async () => {
+  const Trimmed = s.object({ name: s.string().trim(), age: s.int() });
+  const CustomTr = s.object({
+    len: s.string().transform(s.int({ min: 1 }), (v) => v.length),
+    age: s.int(),
+  });
+  let encodeCalls = 0;
+  const GuardedCodec = s.codec({
+    name: "guarded",
+    wire: s.string(),
+    domain: s.int({ min: 0 }),
+    decode: (w) => Number(w),
+    encode: (d) => {
+      encodeCalls++;
+      return String(d);
+    },
+  });
+  const WithCodec = s.object({
+    id: s.codec.intString({ min: 1 }),
+    custom: GuardedCodec,
+    age: s.int(),
+  });
+
+  const { mod, cleanup } = await compileAndLoadAot({ Trimmed, CustomTr, WithCodec });
+  try {
+    // (a) Valid transform field + invalid sibling: only sibling error, never not_encodable
+    const badAge = { name: "ok", age: "bad" };
+    const refBadAge = Trimmed.validateStringify(badAge);
+    const aotBadAge = (mod.validateStringifyTrimmed as Run)(badAge);
+    expect(refBadAge).toEqual({
+      ok: false,
+      issues: [{ path: ["age"], code: "invalid_type", expected: "number", received: "string" }],
+    });
+    expect(aotBadAge).toEqual(refBadAge);
+
+    // (b) Invalid transform output value: reports invalid_type against node.output, not not_encodable
+    const badName = { name: 123, age: 5 };
+    const refBadName = Trimmed.validateStringify(badName);
+    const aotBadName = (mod.validateStringifyTrimmed as Run)(badName);
+    expect(refBadName).toEqual({
+      ok: false,
+      issues: [{ path: ["name"], code: "invalid_type", expected: "string", received: "number" }],
+    });
+    expect(aotBadName).toEqual(refBadName);
+
+    // Custom transform validates node.output constraints on domain failure
+    const badCustomTr = { len: 0, age: 5 };
+    const refCustomTr = CustomTr.validateStringify(badCustomTr);
+    const aotCustomTr = (mod.validateStringifyCustomTr as Run)(badCustomTr);
+    expect(refCustomTr).toEqual({
+      ok: false,
+      issues: [{ path: ["len"], code: "too_small", expected: ">= 1" }],
+    });
+    expect(aotCustomTr).toEqual(refCustomTr);
+
+    // (c) Codec + another failing field: validates node.domain without invoking codec.encode
+    for (const input of [
+      { id: 10, custom: 5, age: "bad" },
+      { id: 0, custom: -1, age: "bad" },
+      { id: "wrong", custom: 5, age: 1 },
+    ]) {
+      encodeCalls = 0;
+      const refRes = WithCodec.validateStringify(input);
+      expect(encodeCalls).toBe(0);
+      const aotRes = (mod.validateStringifyWithCodec as Run)(input);
+      expect(encodeCalls).toBe(0);
+      expect(refRes.ok).toBe(false);
+      expect(aotRes).toEqual(refRes);
+    }
+  } finally {
+    await cleanup();
+  }
+});
+
+test("xor cold failure replay breaks early after the second match in both Ref and AOT", async () => {
+  let thirdBranchRuns = 0;
+  const ThreeWay = s.xor([
+    s.int({ min: 0 }),
+    s.number({ max: 10 }),
+    s.number().refine((n) => {
+      thirdBranchRuns++;
+      return n > -100;
+    }, "third"),
+  ]);
+
+  const { mod, cleanup } = await compileAndLoadAot({ ThreeWay });
+  try {
+    for (const run of [
+      ThreeWay.decode,
+      mod.decodeThreeWay as Run,
+      ThreeWay.encode,
+      mod.encodeThreeWay as Run,
+      ThreeWay.validateStringify,
+      mod.validateStringifyThreeWay as Run,
+    ]) {
+      thirdBranchRuns = 0;
+      const res = run(5);
+      expect(res.ok).toBe(false);
+      if (!res.ok) {
+        expect(res.issues).toEqual([
+          {
+            path: [],
+            code: "invalid_union",
+            message: "Input matched multiple xor branches (expected exactly 1)",
+          },
+        ]);
+      }
+      expect(thirdBranchRuns).toBe(0);
+    }
+  } finally {
+    await cleanup();
+  }
+});
+
+test("parameter usage scanning ignores string literals and property names while preserving real refs", async () => {
+  const LitV = s.literal("v");
+  const litCode = emitSchemaModule(LitV, { name: "LitV", tsTypes: true }).code;
+  expect(litCode).toContain("function _LitV_str_root(_v: unknown): string");
+
+  const ParamNames = s.object({
+    v: s.string({ message: "v path issues" }),
+    path: s.int(),
+    issues: s.boolean(),
+  });
+  const DiscLayouts = s.union([
+    s.object({ kind: s.literal('a"b'), note: s.string().optional() }).passthrough(),
+    s.object({ opt: s.int().optional(), kind: s.literal(7), ok: s.boolean() }),
+    s.object({ kind: s.literal(true), tag: s.asciiId(), opt: s.string().optional() }),
+  ]);
+
+  const { mod, cleanup } = await compileAndLoadAot({ LitV, ParamNames, DiscLayouts });
+  try {
+    expect((mod.stringifyLitV as (v: unknown) => string)("v")).toBe('"v"');
+    const bad = { v: 1, path: "x", issues: "y" };
+    expect((mod.decodeParamNames as Run)(bad)).toEqual(ParamNames.decode(bad));
+    expect((mod.validateStringifyParamNames as Run)(bad)).toEqual(
+      ParamNames.validateStringify(bad),
+    );
+    for (const sample of [
+      { kind: 'a"b', extra: 1 },
+      { kind: 7, ok: false },
+      { opt: 2, kind: 7, ok: true },
+      { kind: true, tag: "ok_1", opt: "hi" },
+    ]) {
+      expect((mod.stringifyDiscLayouts as (v: unknown) => string)(sample)).toBe(
+        DiscLayouts.stringify(sample as never),
+      );
+      expect((mod.validateStringifyDiscLayouts as Run)(sample)).toEqual(
+        DiscLayouts.validateStringify(sample),
+      );
+    }
+  } finally {
+    await cleanup();
+  }
+});
+
+test("conditional schemas whose condition diverges between decode and is keep Ref === AOT parity on encode and cold diagnostics", async () => {
+  const CondBounds = s.when(
+    s.object({ a: s.int().optional() }, { extraKeys: "strip", minProps: 1 }),
+    {
+      then: s.object({ a: s.int().optional(), b: s.string() }),
+      else: s.object({ c: s.int() }),
+    },
+  );
+  const CondUnique = s.when(s.array(s.object({ a: s.int() }), { unique: true }), {
+    then: s.array(s.object({ a: s.int(), b: s.int() })),
+    else: s.never(),
+  });
+  const NestedBounds = s.object({ w: CondBounds, d: s.codec.intString() });
+  const NestedUnique = s.object({ w: CondUnique, d: s.codec.intString() });
+
+  const { mod, cleanup } = await compileAndLoadAot({
+    CondBounds,
+    CondUnique,
+    NestedBounds,
+    NestedUnique,
+  });
+  try {
+    const boundsInputs: unknown[] = [{ b: "hello" }, { b: 123 }, { c: 1 }, { a: 1, b: "ok" }];
+    for (const input of boundsInputs) {
+      expect((mod.isCondBounds as (v: unknown) => boolean)(input)).toBe(CondBounds.is(input));
+      expect((mod.decodeCondBounds as Run)(input)).toEqual(CondBounds.decode(input));
+      expect((mod.encodeCondBounds as Run)(input)).toEqual(CondBounds.encode(input as never));
+      expect((mod.validateStringifyCondBounds as Run)(input)).toEqual(
+        CondBounds.validateStringify(input),
+      );
+    }
+    expect(CondBounds.decode({ b: "hello" }).ok).toBe(false);
+    expect(CondBounds.encode({ b: "hello" })).toEqual({
+      ok: true,
+      value: { b: "hello" },
+    });
+    expect((mod.encodeCondBounds as Run)({ b: "hello" })).toEqual({
+      ok: true,
+      value: { b: "hello" },
+    });
+
+    const uniqueInputs: unknown[] = [
+      [
+        { a: 1, b: 1 },
+        { a: 1, b: 2 },
+      ],
+      [
+        { a: 1, b: "bad" },
+        { a: 1, b: 2 },
+      ],
+      [
+        { a: 1, b: 1 },
+        { a: 1, b: 1 },
+      ],
+    ];
+    for (const input of uniqueInputs) {
+      expect((mod.isCondUnique as (v: unknown) => boolean)(input)).toBe(CondUnique.is(input));
+      expect((mod.decodeCondUnique as Run)(input)).toEqual(CondUnique.decode(input));
+      expect((mod.encodeCondUnique as Run)(input)).toEqual(CondUnique.encode(input as never));
+      expect((mod.validateStringifyCondUnique as Run)(input)).toEqual(
+        CondUnique.validateStringify(input),
+      );
+    }
+    const uniquePair = [
+      { a: 1, b: 1 },
+      { a: 1, b: 2 },
+    ];
+    expect(CondUnique.decode(uniquePair).ok).toBe(false);
+    expect((mod.encodeCondUnique as Run)(uniquePair)).toEqual({ ok: true, value: uniquePair });
+
+    const nestedBoundsInputs: unknown[] = [
+      { w: { b: "hello" }, d: 42 },
+      { w: { b: "hello" }, d: "bad" },
+      { w: { b: 123 }, d: 42 },
+      { w: { b: 123 }, d: "bad" },
+      { w: { b: "hello" }, d: "42" },
+    ];
+    for (const input of nestedBoundsInputs) {
+      expect((mod.isNestedBounds as (v: unknown) => boolean)(input)).toBe(NestedBounds.is(input));
+      expect((mod.decodeNestedBounds as Run)(input)).toEqual(NestedBounds.decode(input));
+      expect((mod.encodeNestedBounds as Run)(input)).toEqual(NestedBounds.encode(input as never));
+      expect((mod.validateStringifyNestedBounds as Run)(input)).toEqual(
+        NestedBounds.validateStringify(input),
+      );
+    }
+    const encBadD = NestedBounds.encode({ w: { b: "hello" }, d: "bad" } as never);
+    expect(encBadD.ok).toBe(false);
+    if (!encBadD.ok) expect(encBadD.issues.map((i) => i.path)).toEqual([["d"]]);
+    expect((mod.encodeNestedBounds as Run)({ w: { b: "hello" }, d: "bad" })).toEqual(encBadD);
+
+    const nestedUniqueInputs: unknown[] = [
+      { w: uniquePair, d: 42 },
+      { w: uniquePair, d: "bad" },
+      {
+        w: [
+          { a: 1, b: "x" },
+          { a: 1, b: 2 },
+        ],
+        d: 42,
+      },
+    ];
+    for (const input of nestedUniqueInputs) {
+      expect((mod.isNestedUnique as (v: unknown) => boolean)(input)).toBe(NestedUnique.is(input));
+      expect((mod.decodeNestedUnique as Run)(input)).toEqual(NestedUnique.decode(input));
+      expect((mod.encodeNestedUnique as Run)(input)).toEqual(NestedUnique.encode(input as never));
+      expect((mod.validateStringifyNestedUnique as Run)(input)).toEqual(
+        NestedUnique.validateStringify(input),
+      );
+    }
+  } finally {
+    await cleanup();
+  }
+});
+
+test("unions mixing s.never() with discriminated object branches match Ref diagnostics in AOT", async () => {
+  const A = s.object({ kind: s.literal("a"), x: s.int() });
+  const B = s.object({ kind: s.literal("b"), y: s.string() });
+  const DiscWithNever = s.union([A, B, s.never()]);
+  const NeverFirst = s.union([s.never(), A, B]);
+  const PureDisc = s.union([A, B]);
+
+  const { mod, cleanup } = await compileAndLoadAot({ DiscWithNever, NeverFirst, PureDisc });
+  try {
+    const inputs: unknown[] = [
+      { kind: "a", x: 1 },
+      { kind: "b", y: "hi" },
+      { kind: "c", x: 1 },
+      { kind: "a", x: "bad" },
+      {},
+      { x: 1 },
+      42,
+      null,
+    ];
+    for (const [name, schema] of [
+      ["DiscWithNever", DiscWithNever],
+      ["NeverFirst", NeverFirst],
+      ["PureDisc", PureDisc],
+    ] as const) {
+      for (const input of inputs) {
+        expect((mod[`is${name}`] as (v: unknown) => boolean)(input)).toBe(schema.is(input));
+        expect((mod[`decode${name}`] as Run)(input)).toEqual(schema.decode(input));
+        expect((mod[`encode${name}`] as Run)(input)).toEqual(schema.encode(input as never));
+        expect((mod[`validateStringify${name}`] as Run)(input)).toEqual(
+          schema.validateStringify(input),
+        );
+      }
+    }
+    const mixedBad = DiscWithNever.decode({ kind: "c", x: 1 });
+    expect(mixedBad.ok).toBe(false);
+    if (!mixedBad.ok) expect(mixedBad.issues[0]?.code).toBe("invalid_literal");
+    const pureBad = PureDisc.decode({ kind: "c", x: 1 });
+    expect(pureBad.ok).toBe(false);
+    if (!pureBad.ok) expect(pureBad.issues[0]?.code).toBe("invalid_enum");
+  } finally {
+    await cleanup();
+  }
+});
+
+test("non-encodable schemas do not emit unshared coldEnc helpers for domain cold checks", async () => {
+  const NonEnc = s.object({ name: s.string().trim(), id: s.codec.intString() });
+  const code = emitSchemaModule(NonEnc, { name: "NonEnc", tsTypes: true }).code;
+  expect(code).not.toContain("coldEnc");
+
+  const { mod, cleanup } = await compileAndLoadAot({ NonEnc });
+  try {
+    for (const input of [
+      { name: "ok", id: 7 },
+      { name: "ok", id: "bad" },
+      { name: 123, id: 7 },
+      { name: 123, id: "bad" },
+    ]) {
+      expect((mod.validateStringifyNonEnc as Run)(input)).toEqual(NonEnc.validateStringify(input));
     }
   } finally {
     await cleanup();

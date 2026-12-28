@@ -330,6 +330,102 @@ describe("AI-First & Human-Reviewable DX Architecture (Unified API, Audit, Diff,
     expect(recDiff.changes.length).toBe(0);
   });
 
+  test("auditSchema() honors root .describe(...) placed on transparent outer wrappers", () => {
+    const base = s.object({ a: s.string().describe("Field a") }).strict();
+    const wrappedVariants = [
+      base.refine(() => true).describe("root"),
+      base.readonly().describe("root"),
+      base.brand("X").describe("root"),
+      base
+        .refine(() => true)
+        .readonly()
+        .describe("root"),
+      base.nullable().describe("root"),
+    ];
+    for (const schema of wrappedVariants) {
+      const report = auditSchema(schema, { llm: true, requireExplicitExtraKeys: true });
+      expect(report.warnings.filter((w) => w.code === "llm_missing_description")).toEqual([]);
+    }
+
+    const undescribed = base.refine(() => true);
+    const missingReport = auditSchema(undescribed, { llm: true });
+    expect(
+      missingReport.warnings.some(
+        (w) => w.code === "llm_missing_description" && w.path === "<root>",
+      ),
+    ).toBe(true);
+  });
+
+  test("auditSchema() preserves requireExplicitExtraKeys on codec.domain when llm is enabled", () => {
+    const customCodec = s.codec({
+      name: "jsonPair",
+      wire: s.string().describe("Encoded pair"),
+      domain: s.object({ x: s.int(), y: s.int() }),
+      decode: (raw) => JSON.parse(raw) as { x: number; y: number },
+      encode: (val) => JSON.stringify(val),
+    });
+    const root = s
+      .object({ pair: customCodec.describe("Pair field") })
+      .strict()
+      .describe("Root");
+
+    const withoutLlm = auditSchema(root, { requireExplicitExtraKeys: true });
+    const withLlm = auditSchema(root, { llm: true, requireExplicitExtraKeys: true });
+
+    expect(
+      withoutLlm.warnings.filter((w) => w.code === "implicit_strip").map((w) => w.path),
+    ).toEqual(["pair"]);
+    expect(withLlm.warnings.filter((w) => w.code === "implicit_strip").map((w) => w.path)).toEqual([
+      "pair",
+    ]);
+    expect(withLlm.warnings.filter((w) => w.code === "llm_missing_description")).toEqual([]);
+  });
+
+  test("diffSchemas() reports meta_changed for description and deprecated changes on .readonly() wrappers", () => {
+    const descDiff = diffSchemas(
+      s.string().readonly().describe("old"),
+      s.string().readonly().describe("new"),
+    );
+    expect(descDiff.compatible).toBe(true);
+    expect(descDiff.info.some((c) => c.code === "meta_changed" && c.path === "<root>")).toBe(true);
+
+    const depAdded = diffSchemas(
+      s.string().readonly(),
+      s.string().readonly().meta({ deprecated: true }),
+    );
+    expect(depAdded.compatible).toBe(true);
+    expect(
+      depAdded.info.some((c) => c.code === "meta_changed" && c.message === "Marked as deprecated"),
+    ).toBe(true);
+
+    const depRemoved = diffSchemas(
+      s.string().readonly().meta({ deprecated: true }),
+      s.string().readonly(),
+    );
+    expect(depRemoved.compatible).toBe(true);
+    expect(
+      depRemoved.info.some(
+        (c) => c.code === "meta_changed" && c.message === "Removed deprecated flag",
+      ),
+    ).toBe(true);
+
+    const innerVsOuterSame = diffSchemas(
+      s.string().describe("same"),
+      s.string().readonly().describe("same"),
+    );
+    expect(innerVsOuterSame.info.filter((c) => c.code === "meta_changed")).toEqual([]);
+
+    const nestedChain = diffSchemas(
+      s.string().meta({ deprecated: true }).readonly().describe("v1"),
+      s.string().readonly().describe("v1"),
+    );
+    expect(
+      nestedChain.info.some(
+        (c) => c.code === "meta_changed" && c.message === "Removed deprecated flag",
+      ),
+    ).toBe(true);
+  });
+
   test("in-file zero-split AOT transform compiles fluent schemas with .parse, inline message & llm-strict JSON Schema", async () => {
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "schemora-aifirst-"));
     try {

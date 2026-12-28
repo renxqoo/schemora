@@ -24,12 +24,4 @@ export function scopedPattern(re: RegExp, source = patternSource(re)): string {
   return flags ? `(?${flags}:${source})` : source;
 }
 
-export function isJsonSafeString(str: string): boolean {
-  for (let i = 0; i < str.length; i++) {
-    const c = str.charCodeAt(i);
-    if (c < 0x20 || c === 0x22 || c === 0x5c || (c >= 0xd800 && c <= 0xdfff)) {
-      return false;
-    }
-  }
-  return true;
-}
+export { isJsonSafeString } from "../runtime/helpers.ts";

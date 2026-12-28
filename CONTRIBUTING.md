@@ -4,7 +4,7 @@ Thank you for your interest in contributing to Schemora!
 
 ## Development Prerequisites
 
-- **Runtime (consumer & integration targets)**: Node.js `>= 20` and Bun `>= 1.2`.
+- **Runtime (consumer & integration targets)**: Node.js `>= 22.18` and Bun `>= 1.2`.
 - **Contributor toolchain**: Full lint, format, and `--aot` check scripts (`bun check`, `bun lint`, `bun fmt`, `bun test --aot`) currently use Bun `1.5.0-canary` and TypeScript `7.x`. Standard `bun test`, `bun run build`, `bun run check:tsc`, and `bun run test:integration` work on both Bun and Node.
 
 ```sh

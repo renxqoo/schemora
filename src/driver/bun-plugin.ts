@@ -1,9 +1,11 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import type { BunPlugin } from "bun";
-import { runBuild } from "./job.ts";
-import { loaderForPath, type BundlerAotPluginOptions } from "./shared.ts";
-import { mayContainCompileCall } from "./transform-source.ts";
+import { ANY_FILTER, createBundlerAotHooks } from "./plugin-core.ts";
+import {
+  AOT_NAMESPACE,
+  AOT_SUFFIX_FILTER,
+  SOURCE_FILE_FILTER,
+  type BundlerAotPluginOptions,
+} from "./types.ts";
 
 export type BunAotPluginOptions = BundlerAotPluginOptions;
 
@@ -17,50 +19,28 @@ export type BunAotPluginOptions = BundlerAotPluginOptions;
  * 2. In-file `s.compile(...)` calls.
  */
 export function schemoraBunPlugin(opts: BunAotPluginOptions = {}): BunPlugin {
-  return {
-    name: "schemora-aot",
-    setup(build) {
-      build.onResolve({ filter: /\?aot$/ }, (args) => {
-        const cleanSpecifier = args.path.slice(0, -4);
-        const resolved = path.resolve(args.resolveDir, cleanSpecifier);
-        return {
-          path: resolved,
-          namespace: "schemora-aot",
-        };
-      });
+  const hooks = createBundlerAotHooks(opts, "bun");
 
-      build.onLoad({ filter: /.*/, namespace: "schemora-aot" }, async (args) => {
-        const { code } = await runBuild({
-          kind: "module",
-          file: args.path,
-          options: {
-            targetEngine: "bun",
-            ...opts,
-            schemaModuleImport: args.path,
-            ts: false,
-          },
-        });
+  return {
+    name: AOT_NAMESPACE,
+    setup(build) {
+      build.onResolve({ filter: AOT_SUFFIX_FILTER }, (args) => hooks.resolveAot(args));
+
+      build.onLoad({ filter: ANY_FILTER, namespace: AOT_NAMESPACE }, async (args) => {
+        const res = await hooks.loadAot(args);
         return {
-          contents: code,
-          loader: "js",
+          contents: res.contents,
+          loader: res.loader,
         };
       });
 
       if (opts.transformInFile !== false) {
-        build.onLoad({ filter: /\.(?:[cm]?[jt]sx?)$/ }, async (args) => {
-          if (args.path.includes("node_modules")) return undefined;
-          const source = await fs.readFile(args.path, "utf8");
-          if (!mayContainCompileCall(source)) return undefined;
-          const res = await runBuild({
-            kind: "transform",
-            source,
-            file: args.path,
-            options: { targetEngine: "bun", ...opts },
-          });
+        build.onLoad({ filter: SOURCE_FILE_FILTER, namespace: "file" }, async (args) => {
+          const res = await hooks.loadInFile(args);
           if (res === null) return undefined;
           return {
-            contents: res.code,
-            loader: loaderForPath(args.path),
+            contents: res.contents,
+            loader: res.loader,
           };
         });
       }

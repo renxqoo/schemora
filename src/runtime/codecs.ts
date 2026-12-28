@@ -82,3 +82,13 @@ export function isCoerceStringWire(v: unknown): v is string | number | boolean |
     typeof v === "bigint"
   );
 }
+
+export function isJsonStringWire(v: unknown): v is string {
+  if (typeof v !== "string") return false;
+  try {
+    JSON.parse(v);
+    return true;
+  } catch {
+    return false;
+  }
+}

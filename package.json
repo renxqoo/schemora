@@ -28,7 +28,7 @@
   "type": "module",
   "sideEffects": false,
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.18.0"
   },
   "publishConfig": {
     "access": "public"
@@ -102,7 +102,7 @@
     "test:aot": "bun test --aot --aot-allow-code-from-disk",
     "check": "bun check --no-script",
     "check:tsc": "tsc --noEmit",
-    "check:aot": "bun check --no-script --aot src/*.ts src/*/*.ts src/compiler/*/*.ts",
+    "check:aot": "bun check --no-script --aot src/*.ts src/*/*.ts src/*/*/*.ts",
     "lint": "bun lint --no-script src scripts test/conformance test/fixtures bench",
     "lint:fix": "bun lint --no-script --fix src scripts test/conformance test/fixtures bench",
     "fmt": "bun fmt --no-script src scripts test/conformance test/fixtures bench",

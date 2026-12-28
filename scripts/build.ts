@@ -98,13 +98,37 @@ async function main(): Promise<void> {
   // A split entry may be a one-line re-export. Follow its actual emitted
   // imports before claiming a browser-safe or interpreter-free package.
   const scanner = new Bun.Transpiler({ loader: "js" });
-  for (const entry of ["index.js", "schema/index.js", "runtime/index.js"]) {
+  const browserSafeEntries = [
+    "index.js",
+    "schema/index.js",
+    "runtime/index.js",
+    "errors/index.js",
+    "async/index.js",
+    "standard/index.js",
+    "json-schema/index.js",
+    "ref/index.js",
+    "audit/index.js",
+    "compiler/index.js",
+  ];
+  const interpreterFreeEntries = new Set([
+    "schema/index.js",
+    "runtime/index.js",
+    "errors/index.js",
+    "async/index.js",
+  ]);
+  for (const entry of browserSafeEntries) {
     const pending = new Set([path.join(DIST_DIR, entry)]);
     for (const file of pending) {
       const content = await fs.readFile(file, "utf8");
       const label = path.relative(DIST_DIR, file);
-      if (entry === "schema/index.js" && /\b(?:refDecode|refIs|refIsNode)\b/.test(content)) {
+      if (interpreterFreeEntries.has(entry) && /\b(?:refDecode|refIs|refIsNode)\b/.test(content)) {
         violations.push(`interpreter leaked into ${entry} via ${label}`);
+      }
+      if (
+        entry === "schema/index.js" &&
+        /\b(?:validateIsoDateTime|validateIpv6|checkMultipleOf|matchTemplate)\b/.test(content)
+      ) {
+        violations.push(`validator leaked into ${entry} via ${label}`);
       }
       for (const { path: spec } of scanner.scanImports(content)) {
         if (spec.startsWith("node:")) violations.push(`${spec} imported by ${entry} via ${label}`);

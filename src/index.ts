@@ -36,7 +36,7 @@ export {
   type Result,
   type ErrResult,
   type OkResult,
-} from "./ref/result.ts";
+} from "./core/result.ts";
 export * from "./errors/index.ts";
 export * from "./json-schema/index.ts";
 export type * from "./standard/index.ts";

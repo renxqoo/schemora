@@ -1,4 +1,4 @@
-import type { AnySchema } from "./nodes.ts";
+import type { AnySchema } from "./schema-types.ts";
 
 export function isSchemaValue(val: unknown): val is AnySchema {
   return (

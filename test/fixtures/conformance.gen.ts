@@ -455,9 +455,9 @@ function _BidirectionalOrder_cold_16(
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 items" });
     _ok69 = false;
   }
-  for (let _i76 = 0; _i76 < v.length; _i76++) {
-    path.push(_i76);
-    if (!_BidirectionalOrder_cold_17(v[_i76], path, issues)) _ok69 = false;
+  for (let _i75 = 0; _i75 < v.length; _i75++) {
+    path.push(_i75);
+    if (!_BidirectionalOrder_cold_17(v[_i75], path, issues)) _ok69 = false;
     path.pop();
   }
   if (!_ok69) return false;
@@ -470,8 +470,8 @@ function _BidirectionalOrder_coldEnc_19(
   issues: _Issue[],
 ): boolean {
   if (!_BidirectionalOrder_cold_4(v, path, issues)) return false;
-  const _ce113: unknown = (v as Date).toISOString();
-  if (!_BidirectionalOrder_cold_5(_ce113, path, issues)) return false;
+  const _ce111: unknown = (v as Date).toISOString();
+  if (!_BidirectionalOrder_cold_5(_ce111, path, issues)) return false;
   return true;
 }
 
@@ -481,9 +481,9 @@ function _BidirectionalOrder_coldEnc_20(
   issues: _Issue[],
 ): boolean {
   if (!_BidirectionalOrder_cold_7(v, path, issues)) return false;
-  let _ce114: unknown;
+  let _ce112: unknown;
   try {
-    _ce114 = _BidirectionalOrder_deps[1]!.call(undefined, v);
+    _ce112 = _BidirectionalOrder_deps[1]!.call(undefined, v);
   } catch (e) {
     issues.push({
       path: [...path],
@@ -492,7 +492,7 @@ function _BidirectionalOrder_coldEnc_20(
     });
     return false;
   }
-  if (!_BidirectionalOrder_cold_8(_ce114, path, issues)) return false;
+  if (!_BidirectionalOrder_cold_8(_ce112, path, issues)) return false;
   return true;
 }
 
@@ -502,8 +502,8 @@ function _BidirectionalOrder_coldEnc_21(
   issues: _Issue[],
 ): boolean {
   if (!_BidirectionalOrder_cold_10(v, path, issues)) return false;
-  const _ce115: unknown = (v as bigint).toString();
-  if (!_BidirectionalOrder_cold_11(_ce115, path, issues)) return false;
+  const _ce113: unknown = (v as bigint).toString();
+  if (!_BidirectionalOrder_cold_11(_ce113, path, issues)) return false;
   return true;
 }
 
@@ -513,8 +513,8 @@ function _BidirectionalOrder_coldEnc_22(
   issues: _Issue[],
 ): boolean {
   if (!_BidirectionalOrder_cold_13(v, path, issues)) return false;
-  const _ce116: unknown = "" + (v as number);
-  if (!_BidirectionalOrder_cold_14(_ce116, path, issues)) return false;
+  const _ce114: unknown = "" + (v as number);
+  if (!_BidirectionalOrder_cold_14(_ce114, path, issues)) return false;
   return true;
 }
 
@@ -532,37 +532,37 @@ function _BidirectionalOrder_coldEnc_24(
     });
     return false;
   }
-  const _o119 = v as _Obj;
-  let _ok120 = true;
-  const _fv121 = _o119.sku;
-  const _pl122 = Object.getPrototypeOf(_o119) === Object.prototype;
-  if (!(_pl122 && typeof _fv121 === "string" && _BidirectionalOrder_fmt_ascii_id.test(_fv121))) {
-    if (_pl122 ? "sku" in _o119 : Object.hasOwn(_o119, "sku")) {
+  const _o117 = v as _Obj;
+  let _ok118 = true;
+  const _fv119 = _o117.sku;
+  const _pl120 = Object.getPrototypeOf(_o117) === Object.prototype;
+  if (!(_pl120 && typeof _fv119 === "string" && _BidirectionalOrder_fmt_ascii_id.test(_fv119))) {
+    if (_pl120 ? "sku" in _o117 : Object.hasOwn(_o117, "sku")) {
       path.push("sku");
-      if (!_BidirectionalOrder_cold_18(_fv121, path, issues)) _ok120 = false;
+      if (!_BidirectionalOrder_cold_18(_fv119, path, issues)) _ok118 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "sku"], code: "missing_key", expected: "sku" });
-      _ok120 = false;
+      _ok118 = false;
     }
   }
-  if (Object.hasOwn(_o119, "unitPrice")) {
+  if (Object.hasOwn(_o117, "unitPrice")) {
     path.push("unitPrice");
-    if (!_BidirectionalOrder_coldEnc_20(_o119.unitPrice, path, issues)) _ok120 = false;
+    if (!_BidirectionalOrder_coldEnc_20(_o117.unitPrice, path, issues)) _ok118 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "unitPrice"], code: "missing_key", expected: "unitPrice" });
-    _ok120 = false;
+    _ok118 = false;
   }
-  if (Object.hasOwn(_o119, "addedAt")) {
+  if (Object.hasOwn(_o117, "addedAt")) {
     path.push("addedAt");
-    if (!_BidirectionalOrder_coldEnc_19(_o119.addedAt, path, issues)) _ok120 = false;
+    if (!_BidirectionalOrder_coldEnc_19(_o117.addedAt, path, issues)) _ok118 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "addedAt"], code: "missing_key", expected: "addedAt" });
-    _ok120 = false;
+    _ok118 = false;
   }
-  if (!_ok120) return false;
+  if (!_ok118) return false;
   return true;
 }
 
@@ -580,22 +580,125 @@ function _BidirectionalOrder_coldEnc_23(
     });
     return false;
   }
-  let _ok118 = true;
+  let _ok116 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 items" });
-    _ok118 = false;
+    _ok116 = false;
   }
-  for (let _i124 = 0; _i124 < v.length; _i124++) {
-    path.push(_i124);
-    if (!_BidirectionalOrder_coldEnc_24(v[_i124], path, issues)) _ok118 = false;
+  for (let _i121 = 0; _i121 < v.length; _i121++) {
+    path.push(_i121);
+    if (!_BidirectionalOrder_coldEnc_24(v[_i121], path, issues)) _ok116 = false;
     path.pop();
   }
-  if (!_ok118) return false;
+  if (!_ok116) return false;
   return true;
 }
 
 function _BidirectionalOrder_is_25(v: unknown): boolean {
   if (typeof v !== "number" || !Number.isInteger(v) || v < 0) return false;
+  return true;
+}
+
+function _BidirectionalOrder_coldDom_26(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (typeof v !== "number" || Number.isNaN(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "number",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  let _ok144 = true;
+  if (!Number.isFinite(v)) {
+    issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
+    _ok144 = false;
+  }
+  if (v < 0) {
+    issues.push({ path: [...path], code: "too_small", expected: ">= 0" });
+    _ok144 = false;
+  }
+  if (!_ok144) return false;
+  return true;
+}
+
+function _BidirectionalOrder_coldDom_28(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "object",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  const _o147 = v as _Obj;
+  let _ok148 = true;
+  const _fv149 = _o147.sku;
+  const _pl150 = Object.getPrototypeOf(_o147) === Object.prototype;
+  if (!(_pl150 && typeof _fv149 === "string" && _BidirectionalOrder_fmt_ascii_id.test(_fv149))) {
+    if (_pl150 ? "sku" in _o147 : Object.hasOwn(_o147, "sku")) {
+      path.push("sku");
+      if (!_BidirectionalOrder_cold_18(_fv149, path, issues)) _ok148 = false;
+      path.pop();
+    } else {
+      issues.push({ path: [...path, "sku"], code: "missing_key", expected: "sku" });
+      _ok148 = false;
+    }
+  }
+  if (Object.hasOwn(_o147, "unitPrice")) {
+    path.push("unitPrice");
+    if (!_BidirectionalOrder_coldDom_26(_o147.unitPrice, path, issues)) _ok148 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "unitPrice"], code: "missing_key", expected: "unitPrice" });
+    _ok148 = false;
+  }
+  if (Object.hasOwn(_o147, "addedAt")) {
+    path.push("addedAt");
+    if (!_BidirectionalOrder_coldEnc_19(_o147.addedAt, path, issues)) _ok148 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "addedAt"], code: "missing_key", expected: "addedAt" });
+    _ok148 = false;
+  }
+  if (!_ok148) return false;
+  return true;
+}
+
+function _BidirectionalOrder_coldDom_27(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (!Array.isArray(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "array",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  let _ok146 = true;
+  if (v.length < 1) {
+    issues.push({ path: [...path], code: "too_small", expected: ">= 1 items" });
+    _ok146 = false;
+  }
+  for (let _i151 = 0; _i151 < v.length; _i151++) {
+    path.push(_i151);
+    if (!_BidirectionalOrder_coldDom_28(v[_i151], path, issues)) _ok146 = false;
+    path.pop();
+  }
+  if (!_ok146) return false;
   return true;
 }
 
@@ -857,104 +960,104 @@ export function parseBidirectionalOrder(
 
 function _BidirectionalOrder_enc_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o78 = v as _Obj;
-  const _r79 = _o78.orderId;
-  const _pl80 = Object.getPrototypeOf(_o78) === Object.prototype;
-  if (!_pl80 && !_BidirectionalOrder_own_0(_o78)) return _FAIL;
-  if (Array.isArray(_o78)) return _FAIL;
-  if (typeof _r79 !== "string" || !_BidirectionalOrder_fmt_uuid.test(_r79)) return _FAIL;
-  const _r81 = _o78.createdAt;
-  if (!(_r81 instanceof Date)) return _FAIL;
-  const _ms82 = _r81.getTime();
-  if (Number.isNaN(_ms82) || _ms82 < -62167219200000 || _ms82 > 253402300799999) return _FAIL;
-  const _ce83: unknown = _r81.toISOString();
+  const _o76 = v as _Obj;
+  const _r77 = _o76.orderId;
+  const _pl78 = Object.getPrototypeOf(_o76) === Object.prototype;
+  if (!_pl78 && !_BidirectionalOrder_own_0(_o76)) return _FAIL;
+  if (Array.isArray(_o76)) return _FAIL;
+  if (typeof _r77 !== "string" || !_BidirectionalOrder_fmt_uuid.test(_r77)) return _FAIL;
+  const _r79 = _o76.createdAt;
+  if (!(_r79 instanceof Date)) return _FAIL;
+  const _ms80 = _r79.getTime();
+  if (Number.isNaN(_ms80) || _ms80 < -62167219200000 || _ms80 > 253402300799999) return _FAIL;
+  const _ce81: unknown = _r79.toISOString();
   if (
-    typeof _ce83 !== "string" ||
-    !_BidirectionalOrder_fmt_iso_datetime.test(_ce83) ||
-    !_validateIsoDateTime(_ce83)
+    typeof _ce81 !== "string" ||
+    !_BidirectionalOrder_fmt_iso_datetime.test(_ce81) ||
+    !_validateIsoDateTime(_ce81)
   )
     return _FAIL;
-  const _r84 = _o78.total;
-  if (typeof _r84 !== "number" || !Number.isFinite(_r84) || _r84 < 0) return _FAIL;
-  let _ce85: unknown;
+  const _r82 = _o76.total;
+  if (typeof _r82 !== "number" || !Number.isFinite(_r82) || _r82 < 0) return _FAIL;
+  let _ce83: unknown;
   try {
-    _ce85 = _BidirectionalOrder_deps[1]!.call(undefined, _r84);
+    _ce83 = _BidirectionalOrder_deps[1]!.call(undefined, _r82);
   } catch {
     return _FAIL;
   }
-  if (typeof _ce85 !== "number" || !Number.isInteger(_ce85) || _ce85 < 0) return _FAIL;
-  const _r86 = _o78.ledgerId;
-  if (typeof _r86 !== "bigint") return _FAIL;
-  const _ce87: unknown = _r86.toString();
-  if (typeof _ce87 !== "string" || !_BidirectionalOrder_re0.test(_ce87)) return _FAIL;
-  const _r88 = _o78.exchangeRate;
-  if (typeof _r88 !== "number" || !Number.isFinite(_r88)) return _FAIL;
-  const _ce89: unknown = "" + _r88;
-  if (typeof _ce89 !== "string" || !_BidirectionalOrder_re1.test(_ce89)) return _FAIL;
-  let _h91 = false;
-  let _opt92: unknown;
-  const _r93 = _pl80 ? _o78.note : undefined;
-  if (_r93 !== undefined || (_pl80 ? "note" in _o78 : Object.hasOwn(_o78, "note"))) {
-    const _r94 = _pl80 ? _r93 : _o78.note;
-    if (typeof _r94 !== "string" || _r94.length > 100) return _FAIL;
-    _opt92 = _r94;
-    _h91 = true;
+  if (typeof _ce83 !== "number" || !Number.isInteger(_ce83) || _ce83 < 0) return _FAIL;
+  const _r84 = _o76.ledgerId;
+  if (typeof _r84 !== "bigint") return _FAIL;
+  const _ce85: unknown = _r84.toString();
+  if (typeof _ce85 !== "string" || !_BidirectionalOrder_re0.test(_ce85)) return _FAIL;
+  const _r86 = _o76.exchangeRate;
+  if (typeof _r86 !== "number" || !Number.isFinite(_r86)) return _FAIL;
+  const _ce87: unknown = "" + _r86;
+  if (typeof _ce87 !== "string" || !_BidirectionalOrder_re1.test(_ce87)) return _FAIL;
+  let _h89 = false;
+  let _opt90: unknown;
+  const _r91 = _pl78 ? _o76.note : undefined;
+  if (_r91 !== undefined || (_pl78 ? "note" in _o76 : Object.hasOwn(_o76, "note"))) {
+    const _r92 = _pl78 ? _r91 : _o76.note;
+    if (typeof _r92 !== "string" || _r92.length > 100) return _FAIL;
+    _opt90 = _r92;
+    _h89 = true;
   }
-  const _r95 = _o78.items;
-  if (!Array.isArray(_r95) || _r95.length < 1) return _FAIL;
-  const _len97 = _r95.length;
-  const _arr96 = new Array<unknown>(_len97);
-  for (let _i98 = 0; _i98 < _len97; _i98++) {
-    const _it99: unknown = _r95[_i98];
-    if (typeof _it99 !== "object" || _it99 === null) return _FAIL;
-    const _o100 = _it99 as _Obj;
-    const _r101 = _o100.sku;
-    if (Object.getPrototypeOf(_o100) !== Object.prototype && !_BidirectionalOrder_own_1(_o100))
+  const _r93 = _o76.items;
+  if (!Array.isArray(_r93) || _r93.length < 1) return _FAIL;
+  const _len95 = _r93.length;
+  const _arr94 = new Array<unknown>(_len95);
+  for (let _i96 = 0; _i96 < _len95; _i96++) {
+    const _it97: unknown = _r93[_i96];
+    if (typeof _it97 !== "object" || _it97 === null) return _FAIL;
+    const _o98 = _it97 as _Obj;
+    const _r99 = _o98.sku;
+    if (Object.getPrototypeOf(_o98) !== Object.prototype && !_BidirectionalOrder_own_1(_o98))
       return _FAIL;
-    if (Array.isArray(_o100)) return _FAIL;
-    if (typeof _r101 !== "string" || !_BidirectionalOrder_fmt_ascii_id.test(_r101)) return _FAIL;
-    const _r102 = _o100.unitPrice;
-    if (typeof _r102 !== "number" || !Number.isFinite(_r102) || _r102 < 0) return _FAIL;
-    let _ce103: unknown;
+    if (Array.isArray(_o98)) return _FAIL;
+    if (typeof _r99 !== "string" || !_BidirectionalOrder_fmt_ascii_id.test(_r99)) return _FAIL;
+    const _r100 = _o98.unitPrice;
+    if (typeof _r100 !== "number" || !Number.isFinite(_r100) || _r100 < 0) return _FAIL;
+    let _ce101: unknown;
     try {
-      _ce103 = _BidirectionalOrder_deps[1]!.call(undefined, _r102);
+      _ce101 = _BidirectionalOrder_deps[1]!.call(undefined, _r100);
     } catch {
       return _FAIL;
     }
-    if (typeof _ce103 !== "number" || !Number.isInteger(_ce103) || _ce103 < 0) return _FAIL;
-    const _r104 = _o100.addedAt;
-    if (!(_r104 instanceof Date)) return _FAIL;
-    const _ms105 = _r104.getTime();
-    if (Number.isNaN(_ms105) || _ms105 < -62167219200000 || _ms105 > 253402300799999) return _FAIL;
-    const _ce106: unknown = _r104.toISOString();
+    if (typeof _ce101 !== "number" || !Number.isInteger(_ce101) || _ce101 < 0) return _FAIL;
+    const _r102 = _o98.addedAt;
+    if (!(_r102 instanceof Date)) return _FAIL;
+    const _ms103 = _r102.getTime();
+    if (Number.isNaN(_ms103) || _ms103 < -62167219200000 || _ms103 > 253402300799999) return _FAIL;
+    const _ce104: unknown = _r102.toISOString();
     if (
-      typeof _ce106 !== "string" ||
-      !_BidirectionalOrder_fmt_iso_datetime.test(_ce106) ||
-      !_validateIsoDateTime(_ce106)
+      typeof _ce104 !== "string" ||
+      !_BidirectionalOrder_fmt_iso_datetime.test(_ce104) ||
+      !_validateIsoDateTime(_ce104)
     )
       return _FAIL;
-    const _out107: Record<string, unknown> = { sku: _r101, unitPrice: _ce103, addedAt: _ce106 };
-    _arr96[_i98] = _out107;
+    const _out105: Record<string, unknown> = { sku: _r99, unitPrice: _ce101, addedAt: _ce104 };
+    _arr94[_i96] = _out105;
   }
-  const _out108: Record<string, unknown> = _h91
+  const _out106: Record<string, unknown> = _h89
     ? {
-        orderId: _r79,
-        createdAt: _ce83,
-        total: _ce85,
-        ledgerId: _ce87,
-        exchangeRate: _ce89,
-        note: _opt92,
-        items: _arr96,
+        orderId: _r77,
+        createdAt: _ce81,
+        total: _ce83,
+        ledgerId: _ce85,
+        exchangeRate: _ce87,
+        note: _opt90,
+        items: _arr94,
       }
     : {
-        orderId: _r79,
-        createdAt: _ce83,
-        total: _ce85,
-        ledgerId: _ce87,
-        exchangeRate: _ce89,
-        items: _arr96,
+        orderId: _r77,
+        createdAt: _ce81,
+        total: _ce83,
+        ledgerId: _ce85,
+        exchangeRate: _ce87,
+        items: _arr94,
       };
-  return _out108;
+  return _out106;
 }
 
 function _BidirectionalOrder_coldEnc_root(
@@ -971,72 +1074,72 @@ function _BidirectionalOrder_coldEnc_root(
     });
     return false;
   }
-  const _o109 = v as _Obj;
-  let _ok110 = true;
-  const _fv111 = _o109.orderId;
-  const _pl112 = Object.getPrototypeOf(_o109) === Object.prototype;
-  if (!(_pl112 && typeof _fv111 === "string" && _BidirectionalOrder_fmt_uuid.test(_fv111))) {
-    if (_pl112 ? "orderId" in _o109 : Object.hasOwn(_o109, "orderId")) {
+  const _o107 = v as _Obj;
+  let _ok108 = true;
+  const _fv109 = _o107.orderId;
+  const _pl110 = Object.getPrototypeOf(_o107) === Object.prototype;
+  if (!(_pl110 && typeof _fv109 === "string" && _BidirectionalOrder_fmt_uuid.test(_fv109))) {
+    if (_pl110 ? "orderId" in _o107 : Object.hasOwn(_o107, "orderId")) {
       path.push("orderId");
-      if (!_BidirectionalOrder_cold_2(_fv111, path, issues)) _ok110 = false;
+      if (!_BidirectionalOrder_cold_2(_fv109, path, issues)) _ok108 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "orderId"], code: "missing_key", expected: "orderId" });
-      _ok110 = false;
+      _ok108 = false;
     }
   }
-  if (Object.hasOwn(_o109, "createdAt")) {
+  if (Object.hasOwn(_o107, "createdAt")) {
     path.push("createdAt");
-    if (!_BidirectionalOrder_coldEnc_19(_o109.createdAt, path, issues)) _ok110 = false;
+    if (!_BidirectionalOrder_coldEnc_19(_o107.createdAt, path, issues)) _ok108 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "createdAt"], code: "missing_key", expected: "createdAt" });
-    _ok110 = false;
+    _ok108 = false;
   }
-  if (Object.hasOwn(_o109, "total")) {
+  if (Object.hasOwn(_o107, "total")) {
     path.push("total");
-    if (!_BidirectionalOrder_coldEnc_20(_o109.total, path, issues)) _ok110 = false;
+    if (!_BidirectionalOrder_coldEnc_20(_o107.total, path, issues)) _ok108 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "total"], code: "missing_key", expected: "total" });
-    _ok110 = false;
+    _ok108 = false;
   }
-  if (Object.hasOwn(_o109, "ledgerId")) {
+  if (Object.hasOwn(_o107, "ledgerId")) {
     path.push("ledgerId");
-    if (!_BidirectionalOrder_coldEnc_21(_o109.ledgerId, path, issues)) _ok110 = false;
+    if (!_BidirectionalOrder_coldEnc_21(_o107.ledgerId, path, issues)) _ok108 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "ledgerId"], code: "missing_key", expected: "ledgerId" });
-    _ok110 = false;
+    _ok108 = false;
   }
-  if (Object.hasOwn(_o109, "exchangeRate")) {
+  if (Object.hasOwn(_o107, "exchangeRate")) {
     path.push("exchangeRate");
-    if (!_BidirectionalOrder_coldEnc_22(_o109.exchangeRate, path, issues)) _ok110 = false;
+    if (!_BidirectionalOrder_coldEnc_22(_o107.exchangeRate, path, issues)) _ok108 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "exchangeRate"], code: "missing_key", expected: "exchangeRate" });
-    _ok110 = false;
+    _ok108 = false;
   }
-  const _fv117 = _o109.note;
+  const _fv115 = _o107.note;
   if (!(
-    _pl112 &&
-    (_fv117 === undefined ? !("note" in _o109) : typeof _fv117 === "string" && _fv117.length <= 100)
+    _pl110 &&
+    (_fv115 === undefined ? !("note" in _o107) : typeof _fv115 === "string" && _fv115.length <= 100)
   )) {
-    if (_pl112 ? "note" in _o109 : Object.hasOwn(_o109, "note")) {
+    if (_pl110 ? "note" in _o107 : Object.hasOwn(_o107, "note")) {
       path.push("note");
-      if (!_BidirectionalOrder_cold_15(_fv117, path, issues)) _ok110 = false;
+      if (!_BidirectionalOrder_cold_15(_fv115, path, issues)) _ok108 = false;
       path.pop();
     }
   }
-  if (Object.hasOwn(_o109, "items")) {
+  if (Object.hasOwn(_o107, "items")) {
     path.push("items");
-    if (!_BidirectionalOrder_coldEnc_23(_o109.items, path, issues)) _ok110 = false;
+    if (!_BidirectionalOrder_coldEnc_23(_o107.items, path, issues)) _ok108 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "items"], code: "missing_key", expected: "items" });
-    _ok110 = false;
+    _ok108 = false;
   }
-  if (!_ok110) return false;
+  if (!_ok108) return false;
   return true;
 }
 
@@ -1054,70 +1157,70 @@ export function encodeBidirectionalOrder(
 }
 
 function _BidirectionalOrder_str_root(v: unknown): string {
-  const _so126 = v as _Obj;
-  const _sp128 = _so126.createdAt;
-  const _sp129 = _so126.total;
-  const _cw130 = _BidirectionalOrder_deps[1]!.call(undefined, _sp129);
-  if (!_BidirectionalOrder_is_25(_cw130))
+  const _so122 = v as _Obj;
+  const _sp124 = _so122.createdAt;
+  const _sp125 = _so122.total;
+  const _cw126 = _BidirectionalOrder_deps[1]!.call(undefined, _sp125);
+  if (!_BidirectionalOrder_is_25(_cw126))
     throw new TypeError("Invalid wire value for codec CentsToDollars");
-  const _sp131 = _so126.ledgerId;
-  const _sp132 = _so126.exchangeRate;
-  let _s127 =
+  const _sp127 = _so122.ledgerId;
+  const _sp128 = _so122.exchangeRate;
+  let _s123 =
     '{"orderId":"' +
-    (_so126.orderId as string) +
+    (_so122.orderId as string) +
     '","createdAt":' +
     '"' +
-    (_sp128 as Date).toISOString() +
+    (_sp124 as Date).toISOString() +
     '"' +
     ',"total":' +
-    ("" + (_cw130 as number)) +
+    ("" + (_cw126 as number)) +
     ',"ledgerId":' +
     '"' +
-    (_sp131 as bigint).toString() +
+    (_sp127 as bigint).toString() +
     '"' +
     ',"exchangeRate":' +
     '"' +
-    (_sp132 as number) +
+    (_sp128 as number) +
     '"';
-  const _sp133 = _so126.note;
+  const _sp129 = _so122.note;
   if (
-    _sp133 !== undefined &&
-    (Object.getPrototypeOf(_so126) === Object.prototype || Object.hasOwn(_so126, "note"))
+    _sp129 !== undefined &&
+    (Object.getPrototypeOf(_so122) === Object.prototype || Object.hasOwn(_so122, "note"))
   ) {
-    _s127 += ',"note":' + _escStr(_sp133 as string);
+    _s123 += ',"note":' + _escStr(_sp129 as string);
   }
-  const _sp134 = _so126.items;
+  const _sp130 = _so122.items;
   if (
-    _sp134 !== undefined &&
-    (Object.getPrototypeOf(_so126) === Object.prototype || Object.hasOwn(_so126, "items"))
+    _sp130 !== undefined &&
+    (Object.getPrototypeOf(_so122) === Object.prototype || Object.hasOwn(_so122, "items"))
   ) {
-    const _sa135 = _sp134 as readonly unknown[];
-    const _len136 = _sa135.length;
-    let _s137 = "[";
-    for (let _i138 = 0; _i138 < _len136; _i138++) {
-      const _it139 = _sa135[_i138];
-      const _so140 = _it139 as _Obj;
-      const _sp141 = _so140.unitPrice;
-      const _cw142 = _BidirectionalOrder_deps[1]!.call(undefined, _sp141);
-      if (!_BidirectionalOrder_is_25(_cw142))
+    const _sa131 = _sp130 as readonly unknown[];
+    const _len132 = _sa131.length;
+    let _s133 = "[";
+    for (let _i134 = 0; _i134 < _len132; _i134++) {
+      const _it135 = _sa131[_i134];
+      const _so136 = _it135 as _Obj;
+      const _sp137 = _so136.unitPrice;
+      const _cw138 = _BidirectionalOrder_deps[1]!.call(undefined, _sp137);
+      if (!_BidirectionalOrder_is_25(_cw138))
         throw new TypeError("Invalid wire value for codec CentsToDollars");
-      const _sp143 = _so140.addedAt;
-      _s137 +=
-        (_i138 ? "," : "") +
+      const _sp139 = _so136.addedAt;
+      _s133 +=
+        (_i134 ? "," : "") +
         '{"sku":"' +
-        (_so140.sku as string) +
+        (_so136.sku as string) +
         '","unitPrice":' +
-        ("" + (_cw142 as number)) +
+        ("" + (_cw138 as number)) +
         ',"addedAt":' +
         '"' +
-        (_sp143 as Date).toISOString() +
+        (_sp139 as Date).toISOString() +
         '"' +
         "}";
     }
-    _s137 += "]";
-    _s127 += ',"items":' + _s137;
+    _s133 += "]";
+    _s123 += ',"items":' + _s133;
   }
-  return _s127 + "}";
+  return _s123 + "}";
 }
 
 export function stringifyBidirectionalOrder(
@@ -1126,10 +1229,93 @@ export function stringifyBidirectionalOrder(
   return _BidirectionalOrder_str_root(v);
 }
 
+function _BidirectionalOrder_coldDom_root(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "object",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  const _o140 = v as _Obj;
+  let _ok141 = true;
+  const _fv142 = _o140.orderId;
+  const _pl143 = Object.getPrototypeOf(_o140) === Object.prototype;
+  if (!(_pl143 && typeof _fv142 === "string" && _BidirectionalOrder_fmt_uuid.test(_fv142))) {
+    if (_pl143 ? "orderId" in _o140 : Object.hasOwn(_o140, "orderId")) {
+      path.push("orderId");
+      if (!_BidirectionalOrder_cold_2(_fv142, path, issues)) _ok141 = false;
+      path.pop();
+    } else {
+      issues.push({ path: [...path, "orderId"], code: "missing_key", expected: "orderId" });
+      _ok141 = false;
+    }
+  }
+  if (Object.hasOwn(_o140, "createdAt")) {
+    path.push("createdAt");
+    if (!_BidirectionalOrder_coldEnc_19(_o140.createdAt, path, issues)) _ok141 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "createdAt"], code: "missing_key", expected: "createdAt" });
+    _ok141 = false;
+  }
+  if (Object.hasOwn(_o140, "total")) {
+    path.push("total");
+    if (!_BidirectionalOrder_coldDom_26(_o140.total, path, issues)) _ok141 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "total"], code: "missing_key", expected: "total" });
+    _ok141 = false;
+  }
+  if (Object.hasOwn(_o140, "ledgerId")) {
+    path.push("ledgerId");
+    if (!_BidirectionalOrder_coldEnc_21(_o140.ledgerId, path, issues)) _ok141 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "ledgerId"], code: "missing_key", expected: "ledgerId" });
+    _ok141 = false;
+  }
+  if (Object.hasOwn(_o140, "exchangeRate")) {
+    path.push("exchangeRate");
+    if (!_BidirectionalOrder_coldEnc_22(_o140.exchangeRate, path, issues)) _ok141 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "exchangeRate"], code: "missing_key", expected: "exchangeRate" });
+    _ok141 = false;
+  }
+  const _fv145 = _o140.note;
+  if (!(
+    _pl143 &&
+    (_fv145 === undefined ? !("note" in _o140) : typeof _fv145 === "string" && _fv145.length <= 100)
+  )) {
+    if (_pl143 ? "note" in _o140 : Object.hasOwn(_o140, "note")) {
+      path.push("note");
+      if (!_BidirectionalOrder_cold_15(_fv145, path, issues)) _ok141 = false;
+      path.pop();
+    }
+  }
+  if (Object.hasOwn(_o140, "items")) {
+    path.push("items");
+    if (!_BidirectionalOrder_coldDom_27(_o140.items, path, issues)) _ok141 = false;
+    path.pop();
+  } else {
+    issues.push({ path: [...path, "items"], code: "missing_key", expected: "items" });
+    _ok141 = false;
+  }
+  if (!_ok141) return false;
+  return true;
+}
+
 export function validateStringifyBidirectionalOrder(v: unknown): _Result<string> {
   if (_BidirectionalOrder_is_root(v)) return _checkedJson(() => _BidirectionalOrder_str_root(v));
   const issues: _Issue[] = [];
-  _BidirectionalOrder_coldEnc_root(v, [], issues);
+  _BidirectionalOrder_coldDom_root(v, [], issues);
   if (issues.length === 0)
     issues.push({
       path: [],
@@ -1577,7 +1763,7 @@ function _FormatsAndNumeric_cold_root(
   let _ok26 = true;
   const _ps27: readonly (readonly [
     string,
-    (v: unknown, p: (string | number)[], i: _Issue[]) => boolean,
+    (val: unknown, p: (string | number)[], i: _Issue[]) => boolean,
     boolean,
     string?,
   ])[] = [
@@ -1641,31 +1827,31 @@ export function encodeFormatsAndNumeric(
 }
 
 function _FormatsAndNumeric_str_root(v: unknown): string {
-  const _so40 = v as _Obj;
-  const _sp41 = _so40.email;
-  const _sp42 = _so40.url;
-  const _sp43 = _so40.nothing;
+  const _so39 = v as _Obj;
+  const _sp40 = _so39.email;
+  const _sp41 = _so39.url;
+  const _sp42 = _so39.nothing;
   return (
     '{"email":' +
-    _escStr(_sp41 as string) +
+    _escStr(_sp40 as string) +
     ',"uuid":"' +
-    (_so40.uuid as string) +
+    (_so39.uuid as string) +
     '","isoDate":"' +
-    (_so40.isoDate as string) +
+    (_so39.isoDate as string) +
     '","isoDateTime":"' +
-    (_so40.isoDateTime as string) +
+    (_so39.isoDateTime as string) +
     '","url":' +
-    _escStr(_sp42 as string) +
+    _escStr(_sp41 as string) +
     ',"asciiId":"' +
-    (_so40.asciiId as string) +
+    (_so39.asciiId as string) +
     '","exclusive":' +
-    (_so40.exclusive as number) +
+    (_so39.exclusive as number) +
     ',"stepped":' +
-    (_so40.stepped as number) +
+    (_so39.stepped as number) +
     ',"safeInt":' +
-    (_so40.safeInt as number) +
+    (_so39.safeInt as number) +
     ',"flag":' +
-    (_so40.flag ? "true" : "false") +
+    (_so39.flag ? "true" : "false") +
     ',"nothing":' +
     "null" +
     "}"
@@ -1810,11 +1996,11 @@ function _ImplicitUnion_cold_6(v: unknown, path: (string | number)[], issues: _I
     }
   }
   const _ks30 = Object.keys(_o25);
-  const _set32 = new Set<string>(["email"]);
-  for (let _i = 0; _i < _ks30.length; _i++) {
-    const _k31 = _ks30[_i]!;
-    if (!_set32.has(_k31)) {
-      issues.push({ path: [...path, _k31], code: "unrecognized_key" });
+  const _set33 = new Set<string>(["email"]);
+  for (let _i31 = 0; _i31 < _ks30.length; _i31++) {
+    const _k32 = _ks30[_i31]!;
+    if (!_set33.has(_k32)) {
+      issues.push({ path: [...path, _k32], code: "unrecognized_key" });
       _ok26 = false;
     }
   }
@@ -1832,12 +2018,12 @@ function _ImplicitUnion_cold_9(v: unknown, path: (string | number)[], issues: _I
     });
     return false;
   }
-  let _ok40 = true;
+  let _ok41 = true;
   if (!_ImplicitUnion_re0.test(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "/^\\+\\d{7,15}$/" });
-    _ok40 = false;
+    _ok41 = false;
   }
-  if (!_ok40) return false;
+  if (!_ok41) return false;
   return true;
 }
 
@@ -1851,42 +2037,42 @@ function _ImplicitUnion_cold_8(v: unknown, path: (string | number)[], issues: _I
     });
     return false;
   }
-  const _o36 = v as _Obj;
-  let _ok37 = true;
-  const _fv38 = _o36.phone;
-  const _pl39 = Object.getPrototypeOf(_o36) === Object.prototype;
-  if (!(_pl39 && typeof _fv38 === "string" && _ImplicitUnion_re0.test(_fv38))) {
-    if (_pl39 ? "phone" in _o36 : Object.hasOwn(_o36, "phone")) {
+  const _o37 = v as _Obj;
+  let _ok38 = true;
+  const _fv39 = _o37.phone;
+  const _pl40 = Object.getPrototypeOf(_o37) === Object.prototype;
+  if (!(_pl40 && typeof _fv39 === "string" && _ImplicitUnion_re0.test(_fv39))) {
+    if (_pl40 ? "phone" in _o37 : Object.hasOwn(_o37, "phone")) {
       path.push("phone");
-      if (!_ImplicitUnion_cold_9(_fv38, path, issues)) _ok37 = false;
+      if (!_ImplicitUnion_cold_9(_fv39, path, issues)) _ok38 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "phone"], code: "missing_key", expected: "phone" });
-      _ok37 = false;
+      _ok38 = false;
     }
   }
-  const _ks41 = Object.keys(_o36);
-  const _set43 = new Set<string>(["phone"]);
-  for (let _i = 0; _i < _ks41.length; _i++) {
-    const _k42 = _ks41[_i]!;
-    if (!_set43.has(_k42)) {
-      issues.push({ path: [...path, _k42], code: "unrecognized_key" });
-      _ok37 = false;
+  const _ks42 = Object.keys(_o37);
+  const _set45 = new Set<string>(["phone"]);
+  for (let _i43 = 0; _i43 < _ks42.length; _i43++) {
+    const _k44 = _ks42[_i43]!;
+    if (!_set45.has(_k44)) {
+      issues.push({ path: [...path, _k44], code: "unrecognized_key" });
+      _ok38 = false;
     }
   }
-  if (!_ok37) return false;
+  if (!_ok38) return false;
   return true;
 }
 
 function _ImplicitUnion_str_10(v: unknown): string {
-  const _so48 = v as _Obj;
-  const _sp49 = _so48.email;
-  return '{"email":' + _escStr(_sp49 as string) + "}";
+  const _so50 = v as _Obj;
+  const _sp51 = _so50.email;
+  return '{"email":' + _escStr(_sp51 as string) + "}";
 }
 
 function _ImplicitUnion_str_11(v: unknown): string {
-  const _so50 = v as _Obj;
-  return '{"phone":"' + (_so50.phone as string) + '"}';
+  const _so52 = v as _Obj;
+  return '{"phone":"' + (_so52.phone as string) + '"}';
 }
 
 function _ImplicitUnion_is_root(v: unknown): boolean {
@@ -1918,35 +2104,35 @@ function _ImplicitUnion_cold_root(
   let _best23: _Issue[] | undefined;
   let _bd24 = -1;
   {
-    const _bi33: _Issue[] = [];
-    if (_ImplicitUnion_cold_6(v, path, _bi33)) return true;
-    let _md34 = 0;
-    for (let _j35 = 0; _j35 < _bi33.length; _j35++) {
-      if (_bi33[_j35]!.path.length > _md34) _md34 = _bi33[_j35]!.path.length;
+    const _bi34: _Issue[] = [];
+    if (_ImplicitUnion_cold_6(v, path, _bi34)) return true;
+    let _md35 = 0;
+    for (let _j36 = 0; _j36 < _bi34.length; _j36++) {
+      if (_bi34[_j36]!.path.length > _md35) _md35 = _bi34[_j36]!.path.length;
     }
     if (
       _best23 === undefined ||
-      _md34 > _bd24 ||
-      (_md34 === _bd24 && _bi33.length < _best23.length)
+      _md35 > _bd24 ||
+      (_md35 === _bd24 && _bi34.length < _best23.length)
     ) {
-      _best23 = _bi33;
-      _bd24 = _md34;
+      _best23 = _bi34;
+      _bd24 = _md35;
     }
   }
   {
-    const _bi44: _Issue[] = [];
-    if (_ImplicitUnion_cold_8(v, path, _bi44)) return true;
-    let _md45 = 0;
-    for (let _j46 = 0; _j46 < _bi44.length; _j46++) {
-      if (_bi44[_j46]!.path.length > _md45) _md45 = _bi44[_j46]!.path.length;
+    const _bi46: _Issue[] = [];
+    if (_ImplicitUnion_cold_8(v, path, _bi46)) return true;
+    let _md47 = 0;
+    for (let _j48 = 0; _j48 < _bi46.length; _j48++) {
+      if (_bi46[_j48]!.path.length > _md47) _md47 = _bi46[_j48]!.path.length;
     }
     if (
       _best23 === undefined ||
-      _md45 > _bd24 ||
-      (_md45 === _bd24 && _bi44.length < _best23.length)
+      _md47 > _bd24 ||
+      (_md47 === _bd24 && _bi46.length < _best23.length)
     ) {
-      _best23 = _bi44;
-      _bd24 = _md45;
+      _best23 = _bi46;
+      _bd24 = _md47;
     }
   }
   if (_best23 !== undefined && _best23.length > 0 && _bd24 > path.length) {
@@ -1983,15 +2169,15 @@ export function encodeImplicitUnion(
 }
 
 function _ImplicitUnion_str_root(v: unknown): string {
-  let _su47: string;
+  let _su49: string;
   if (_ImplicitUnion_is_0(v)) {
-    _su47 = _ImplicitUnion_str_10(v);
+    _su49 = _ImplicitUnion_str_10(v);
   } else if (_ImplicitUnion_is_2(v)) {
-    _su47 = _ImplicitUnion_str_11(v);
+    _su49 = _ImplicitUnion_str_11(v);
   } else {
     throw new RangeError("No union branch matches within the stringify depth limit");
   }
-  return _su47;
+  return _su49;
 }
 
 export function stringifyImplicitUnion(v: InferOut<typeof _Schemas.ImplicitUnionSchema>): string {
@@ -2162,16 +2348,16 @@ function _KeyTypeUnion_cold_12(v: unknown, path: (string | number)[], issues: _I
     });
     return false;
   }
-  let _ok40 = true;
+  let _ok39 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok40 = false;
+    _ok39 = false;
   }
   if (!Number.isInteger(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
-    _ok40 = false;
+    _ok39 = false;
   }
-  if (!_ok40) return false;
+  if (!_ok39) return false;
   return true;
 }
 
@@ -2185,32 +2371,32 @@ function _KeyTypeUnion_cold_11(v: unknown, path: (string | number)[], issues: _I
     });
     return false;
   }
-  const _o36 = v as _Obj;
-  let _ok37 = true;
-  const _fv38 = _o36.value;
-  const _pl39 = Object.getPrototypeOf(_o36) === Object.prototype;
-  if (!(_pl39 && typeof _fv38 === "number" && Number.isInteger(_fv38))) {
-    if (_pl39 ? "value" in _o36 : Object.hasOwn(_o36, "value")) {
+  const _o35 = v as _Obj;
+  let _ok36 = true;
+  const _fv37 = _o35.value;
+  const _pl38 = Object.getPrototypeOf(_o35) === Object.prototype;
+  if (!(_pl38 && typeof _fv37 === "number" && Number.isInteger(_fv37))) {
+    if (_pl38 ? "value" in _o35 : Object.hasOwn(_o35, "value")) {
       path.push("value");
-      if (!_KeyTypeUnion_cold_12(_fv38, path, issues)) _ok37 = false;
+      if (!_KeyTypeUnion_cold_12(_fv37, path, issues)) _ok36 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "value"], code: "missing_key", expected: "value" });
-      _ok37 = false;
+      _ok36 = false;
     }
   }
-  const _fv41 = _o36.unit;
-  if (!(_pl39 && typeof _fv41 === "string")) {
-    if (_pl39 ? "unit" in _o36 : Object.hasOwn(_o36, "unit")) {
+  const _fv40 = _o35.unit;
+  if (!(_pl38 && typeof _fv40 === "string")) {
+    if (_pl38 ? "unit" in _o35 : Object.hasOwn(_o35, "unit")) {
       path.push("unit");
-      if (!_KeyTypeUnion_cold_10(_fv41, path, issues)) _ok37 = false;
+      if (!_KeyTypeUnion_cold_10(_fv40, path, issues)) _ok36 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "unit"], code: "missing_key", expected: "unit" });
-      _ok37 = false;
+      _ok36 = false;
     }
   }
-  if (!_ok37) return false;
+  if (!_ok36) return false;
   return true;
 }
 
@@ -2237,40 +2423,40 @@ function _KeyTypeUnion_cold_13(v: unknown, path: (string | number)[], issues: _I
     });
     return false;
   }
-  const _o46 = v as _Obj;
-  let _ok47 = true;
-  const _fv48 = _o46.value;
-  const _pl49 = Object.getPrototypeOf(_o46) === Object.prototype;
-  if (!(_pl49 && typeof _fv48 === "boolean")) {
-    if (_pl49 ? "value" in _o46 : Object.hasOwn(_o46, "value")) {
+  const _o44 = v as _Obj;
+  let _ok45 = true;
+  const _fv46 = _o44.value;
+  const _pl47 = Object.getPrototypeOf(_o44) === Object.prototype;
+  if (!(_pl47 && typeof _fv46 === "boolean")) {
+    if (_pl47 ? "value" in _o44 : Object.hasOwn(_o44, "value")) {
       path.push("value");
-      if (!_KeyTypeUnion_cold_14(_fv48, path, issues)) _ok47 = false;
+      if (!_KeyTypeUnion_cold_14(_fv46, path, issues)) _ok45 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "value"], code: "missing_key", expected: "value" });
-      _ok47 = false;
+      _ok45 = false;
     }
   }
-  if (!_ok47) return false;
+  if (!_ok45) return false;
   return true;
 }
 
 function _KeyTypeUnion_str_15(v: unknown): string {
-  const _so55 = v as _Obj;
-  const _sp56 = _so55.value;
-  const _sp57 = _so55.label;
-  return '{"value":' + _escStr(_sp56 as string) + ',"label":' + _escStr(_sp57 as string) + "}";
+  const _so52 = v as _Obj;
+  const _sp53 = _so52.value;
+  const _sp54 = _so52.label;
+  return '{"value":' + _escStr(_sp53 as string) + ',"label":' + _escStr(_sp54 as string) + "}";
 }
 
 function _KeyTypeUnion_str_16(v: unknown): string {
-  const _so58 = v as _Obj;
-  const _sp59 = _so58.unit;
-  return '{"value":' + (_so58.value as number) + ',"unit":' + _escStr(_sp59 as string) + "}";
+  const _so55 = v as _Obj;
+  const _sp56 = _so55.unit;
+  return '{"value":' + (_so55.value as number) + ',"unit":' + _escStr(_sp56 as string) + "}";
 }
 
 function _KeyTypeUnion_str_17(v: unknown): string {
-  const _so60 = v as _Obj;
-  return '{"value":' + (_so60.value ? "true" : "false") + "}";
+  const _so57 = v as _Obj;
+  return '{"value":' + (_so57.value ? "true" : "false") + "}";
 }
 
 function _KeyTypeUnion_is_root(v: unknown): boolean {
@@ -2327,51 +2513,51 @@ function _KeyTypeUnion_cold_root(v: unknown, path: (string | number)[], issues: 
   let _best25: _Issue[] | undefined;
   let _bd26 = -1;
   {
-    const _bi33: _Issue[] = [];
-    if (_KeyTypeUnion_cold_9(v, path, _bi33)) return true;
-    let _md34 = 0;
-    for (let _j35 = 0; _j35 < _bi33.length; _j35++) {
-      if (_bi33[_j35]!.path.length > _md34) _md34 = _bi33[_j35]!.path.length;
+    const _bi32: _Issue[] = [];
+    if (_KeyTypeUnion_cold_9(v, path, _bi32)) return true;
+    let _md33 = 0;
+    for (let _j34 = 0; _j34 < _bi32.length; _j34++) {
+      if (_bi32[_j34]!.path.length > _md33) _md33 = _bi32[_j34]!.path.length;
     }
     if (
       _best25 === undefined ||
-      _md34 > _bd26 ||
-      (_md34 === _bd26 && _bi33.length < _best25.length)
+      _md33 > _bd26 ||
+      (_md33 === _bd26 && _bi32.length < _best25.length)
     ) {
-      _best25 = _bi33;
-      _bd26 = _md34;
+      _best25 = _bi32;
+      _bd26 = _md33;
     }
   }
   {
-    const _bi43: _Issue[] = [];
-    if (_KeyTypeUnion_cold_11(v, path, _bi43)) return true;
-    let _md44 = 0;
-    for (let _j45 = 0; _j45 < _bi43.length; _j45++) {
-      if (_bi43[_j45]!.path.length > _md44) _md44 = _bi43[_j45]!.path.length;
+    const _bi41: _Issue[] = [];
+    if (_KeyTypeUnion_cold_11(v, path, _bi41)) return true;
+    let _md42 = 0;
+    for (let _j43 = 0; _j43 < _bi41.length; _j43++) {
+      if (_bi41[_j43]!.path.length > _md42) _md42 = _bi41[_j43]!.path.length;
     }
     if (
       _best25 === undefined ||
-      _md44 > _bd26 ||
-      (_md44 === _bd26 && _bi43.length < _best25.length)
+      _md42 > _bd26 ||
+      (_md42 === _bd26 && _bi41.length < _best25.length)
     ) {
-      _best25 = _bi43;
-      _bd26 = _md44;
+      _best25 = _bi41;
+      _bd26 = _md42;
     }
   }
   {
-    const _bi51: _Issue[] = [];
-    if (_KeyTypeUnion_cold_13(v, path, _bi51)) return true;
-    let _md52 = 0;
-    for (let _j53 = 0; _j53 < _bi51.length; _j53++) {
-      if (_bi51[_j53]!.path.length > _md52) _md52 = _bi51[_j53]!.path.length;
+    const _bi48: _Issue[] = [];
+    if (_KeyTypeUnion_cold_13(v, path, _bi48)) return true;
+    let _md49 = 0;
+    for (let _j50 = 0; _j50 < _bi48.length; _j50++) {
+      if (_bi48[_j50]!.path.length > _md49) _md49 = _bi48[_j50]!.path.length;
     }
     if (
       _best25 === undefined ||
-      _md52 > _bd26 ||
-      (_md52 === _bd26 && _bi51.length < _best25.length)
+      _md49 > _bd26 ||
+      (_md49 === _bd26 && _bi48.length < _best25.length)
     ) {
-      _best25 = _bi51;
-      _bd26 = _md52;
+      _best25 = _bi48;
+      _bd26 = _md49;
     }
   }
   if (_best25 !== undefined && _best25.length > 0 && _bd26 > path.length) {
@@ -2408,17 +2594,17 @@ export function encodeKeyTypeUnion(
 }
 
 function _KeyTypeUnion_str_root(v: unknown): string {
-  let _su54: string;
+  let _su51: string;
   if (_KeyTypeUnion_is_0(v)) {
-    _su54 = _KeyTypeUnion_str_15(v);
+    _su51 = _KeyTypeUnion_str_15(v);
   } else if (_KeyTypeUnion_is_2(v)) {
-    _su54 = _KeyTypeUnion_str_16(v);
+    _su51 = _KeyTypeUnion_str_16(v);
   } else if (_KeyTypeUnion_is_4(v)) {
-    _su54 = _KeyTypeUnion_str_17(v);
+    _su51 = _KeyTypeUnion_str_17(v);
   } else {
     throw new RangeError("No union branch matches within the stringify depth limit");
   }
-  return _su54;
+  return _su51;
 }
 
 export function stringifyKeyTypeUnion(v: InferOut<typeof _Schemas.KeyTypeUnionSchema>): string {
@@ -2475,11 +2661,11 @@ function _MultiTypeUnion_own_6(o: _Obj): boolean {
 
 function _MultiTypeUnion_is_5(v: unknown): boolean {
   if (typeof v !== "object" || v === null) return false;
-  const _o5 = v as _Obj;
-  const _p6 = _o5.tag;
-  if (typeof _p6 !== "string") return false;
-  if (Object.getPrototypeOf(_o5) !== Object.prototype && !_MultiTypeUnion_own_6(_o5)) return false;
-  if (Array.isArray(_o5)) return false;
+  const _o4 = v as _Obj;
+  const _p5 = _o4.tag;
+  if (typeof _p5 !== "string") return false;
+  if (Object.getPrototypeOf(_o4) !== Object.prototype && !_MultiTypeUnion_own_6(_o4)) return false;
+  if (Array.isArray(_o4)) return false;
   return true;
 }
 
@@ -2490,15 +2676,15 @@ function _MultiTypeUnion_dec_7(v: unknown): unknown {
 
 function _MultiTypeUnion_dec_8(v: unknown): unknown {
   if (!Array.isArray(v)) return _FAIL;
-  const _len9 = v.length;
-  const _arr8 = new Array<unknown>(_len9);
-  for (let _i10 = 0; _i10 < _len9; _i10++) {
-    const _it11: unknown = v[_i10];
-    if (typeof _it11 !== "number" || !Number.isFinite(_it11)) return _FAIL;
-    _arr8[_i10] = _it11;
+  const _len8 = v.length;
+  const _arr7 = new Array<unknown>(_len8);
+  for (let _i9 = 0; _i9 < _len8; _i9++) {
+    const _it10: unknown = v[_i9];
+    if (typeof _it10 !== "number" || !Number.isFinite(_it10)) return _FAIL;
+    _arr7[_i9] = _it10;
   }
-  const _shared12 = _shareUnchanged(v, _arr8);
-  return _shared12;
+  const _shared11 = _shareUnchanged(v, _arr7);
+  return _shared11;
 }
 
 function _MultiTypeUnion_dec_9(v: unknown): unknown {
@@ -2518,14 +2704,14 @@ function _MultiTypeUnion_dec_11(v: unknown): unknown {
 
 function _MultiTypeUnion_dec_12(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o14 = v as _Obj;
-  const _r15 = _o14.tag;
-  if (typeof _r15 !== "string") return _FAIL;
-  if (Object.getPrototypeOf(_o14) !== Object.prototype && !_MultiTypeUnion_own_6(_o14))
+  const _o12 = v as _Obj;
+  const _r13 = _o12.tag;
+  if (typeof _r13 !== "string") return _FAIL;
+  if (Object.getPrototypeOf(_o12) !== Object.prototype && !_MultiTypeUnion_own_6(_o12))
     return _FAIL;
-  if (Array.isArray(_o14)) return _FAIL;
-  const _out16: Record<string, unknown> = { tag: _r15 };
-  return _out16;
+  if (Array.isArray(_o12)) return _FAIL;
+  const _out14: Record<string, unknown> = { tag: _r13 };
+  return _out14;
 }
 
 function _MultiTypeUnion_cold_13(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
@@ -2538,12 +2724,12 @@ function _MultiTypeUnion_cold_13(v: unknown, path: (string | number)[], issues: 
     });
     return false;
   }
-  let _ok19 = true;
+  let _ok17 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 characters" });
-    _ok19 = false;
+    _ok17 = false;
   }
-  if (!_ok19) return false;
+  if (!_ok17) return false;
   return true;
 }
 
@@ -2557,16 +2743,16 @@ function _MultiTypeUnion_cold_14(v: unknown, path: (string | number)[], issues: 
     });
     return false;
   }
-  let _ok23 = true;
+  let _ok21 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok23 = false;
+    _ok21 = false;
   }
   if (!Number.isInteger(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
-    _ok23 = false;
+    _ok21 = false;
   }
-  if (!_ok23) return false;
+  if (!_ok21) return false;
   return true;
 }
 
@@ -2606,12 +2792,12 @@ function _MultiTypeUnion_cold_18(v: unknown, path: (string | number)[], issues: 
     });
     return false;
   }
-  let _ok34 = true;
+  let _ok32 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok34 = false;
+    _ok32 = false;
   }
-  if (!_ok34) return false;
+  if (!_ok32) return false;
   return true;
 }
 
@@ -2625,15 +2811,15 @@ function _MultiTypeUnion_cold_17(v: unknown, path: (string | number)[], issues: 
     });
     return false;
   }
-  let _ok33 = true;
-  for (let _i35 = 0; _i35 < v.length; _i35++) {
-    const _it36: unknown = v[_i35];
-    if (typeof _it36 === "number" && Number.isFinite(_it36)) continue;
-    path.push(_i35);
-    if (!_MultiTypeUnion_cold_18(_it36, path, issues)) _ok33 = false;
+  let _ok31 = true;
+  for (let _i33 = 0; _i33 < v.length; _i33++) {
+    const _it34: unknown = v[_i33];
+    if (typeof _it34 === "number" && Number.isFinite(_it34)) continue;
+    path.push(_i33);
+    if (!_MultiTypeUnion_cold_18(_it34, path, issues)) _ok31 = false;
     path.pop();
   }
-  if (!_ok33) return false;
+  if (!_ok31) return false;
   return true;
 }
 
@@ -2660,21 +2846,21 @@ function _MultiTypeUnion_cold_19(v: unknown, path: (string | number)[], issues: 
     });
     return false;
   }
-  const _o40 = v as _Obj;
-  let _ok41 = true;
-  const _fv42 = _o40.tag;
-  const _pl43 = Object.getPrototypeOf(_o40) === Object.prototype;
-  if (!(_pl43 && typeof _fv42 === "string")) {
-    if (_pl43 ? "tag" in _o40 : Object.hasOwn(_o40, "tag")) {
+  const _o38 = v as _Obj;
+  let _ok39 = true;
+  const _fv40 = _o38.tag;
+  const _pl41 = Object.getPrototypeOf(_o38) === Object.prototype;
+  if (!(_pl41 && typeof _fv40 === "string")) {
+    if (_pl41 ? "tag" in _o38 : Object.hasOwn(_o38, "tag")) {
       path.push("tag");
-      if (!_MultiTypeUnion_cold_20(_fv42, path, issues)) _ok41 = false;
+      if (!_MultiTypeUnion_cold_20(_fv40, path, issues)) _ok39 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "tag"], code: "missing_key", expected: "tag" });
-      _ok41 = false;
+      _ok39 = false;
     }
   }
-  if (!_ok41) return false;
+  if (!_ok39) return false;
   return true;
 }
 
@@ -2695,21 +2881,21 @@ function _MultiTypeUnion_str_24(_v: unknown): string {
 }
 
 function _MultiTypeUnion_str_25(v: unknown): string {
-  const _sa49 = v as readonly unknown[];
-  const _len50 = _sa49.length;
-  let _s51 = "[";
-  for (let _i52 = 0; _i52 < _len50; _i52++) {
-    const _it53 = _sa49[_i52];
-    _s51 += (_i52 ? "," : "") + ("" + (_it53 as number));
+  const _sa46 = v as readonly unknown[];
+  const _len47 = _sa46.length;
+  let _s48 = "[";
+  for (let _i49 = 0; _i49 < _len47; _i49++) {
+    const _it50 = _sa46[_i49];
+    _s48 += (_i49 ? "," : "") + ("" + (_it50 as number));
   }
-  _s51 += "]";
-  return _s51;
+  _s48 += "]";
+  return _s48;
 }
 
 function _MultiTypeUnion_str_26(v: unknown): string {
-  const _so54 = v as _Obj;
-  const _sp55 = _so54.tag;
-  return '{"tag":' + _escStr(_sp55 as string) + "}";
+  const _so51 = v as _Obj;
+  const _sp52 = _so51.tag;
+  return '{"tag":' + _escStr(_sp52 as string) + "}";
 }
 
 function _MultiTypeUnion_is_root(v: unknown): boolean {
@@ -2730,7 +2916,6 @@ function _MultiTypeUnion_is_root(v: unknown): boolean {
         _uok0 = _MultiTypeUnion_is_4(v);
         break;
       case "object": {
-        const _uo4 = v as _Obj;
         _uok0 = _MultiTypeUnion_is_5(v);
         break;
       }
@@ -2745,31 +2930,30 @@ export function isMultiTypeUnion(v: unknown): v is InferOut<typeof _Schemas.Mult
 }
 
 function _MultiTypeUnion_dec_root(v: unknown): unknown {
-  let _ur7: unknown = _FAIL;
+  let _ur6: unknown = _FAIL;
   if (v === null) {
-    _ur7 = _MultiTypeUnion_dec_7(v);
+    _ur6 = _MultiTypeUnion_dec_7(v);
   } else if (Array.isArray(v)) {
-    _ur7 = _MultiTypeUnion_dec_8(v);
+    _ur6 = _MultiTypeUnion_dec_8(v);
   } else {
     switch (typeof v) {
       case "string":
-        _ur7 = _MultiTypeUnion_dec_9(v);
+        _ur6 = _MultiTypeUnion_dec_9(v);
         break;
       case "number":
-        _ur7 = _MultiTypeUnion_dec_10(v);
+        _ur6 = _MultiTypeUnion_dec_10(v);
         break;
       case "boolean":
-        _ur7 = _MultiTypeUnion_dec_11(v);
+        _ur6 = _MultiTypeUnion_dec_11(v);
         break;
       case "object": {
-        const _uo13 = v as _Obj;
-        _ur7 = _MultiTypeUnion_dec_12(v);
+        _ur6 = _MultiTypeUnion_dec_12(v);
         break;
       }
     }
   }
-  if (_ur7 === _FAIL) return _FAIL;
-  return _ur7;
+  if (_ur6 === _FAIL) return _FAIL;
+  return _ur6;
 }
 
 function _MultiTypeUnion_cold_root(
@@ -2777,106 +2961,106 @@ function _MultiTypeUnion_cold_root(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _best17: _Issue[] | undefined;
-  let _bd18 = -1;
+  let _best15: _Issue[] | undefined;
+  let _bd16 = -1;
   {
-    const _bi20: _Issue[] = [];
-    if (_MultiTypeUnion_cold_13(v, path, _bi20)) return true;
-    let _md21 = 0;
-    for (let _j22 = 0; _j22 < _bi20.length; _j22++) {
-      if (_bi20[_j22]!.path.length > _md21) _md21 = _bi20[_j22]!.path.length;
+    const _bi18: _Issue[] = [];
+    if (_MultiTypeUnion_cold_13(v, path, _bi18)) return true;
+    let _md19 = 0;
+    for (let _j20 = 0; _j20 < _bi18.length; _j20++) {
+      if (_bi18[_j20]!.path.length > _md19) _md19 = _bi18[_j20]!.path.length;
     }
     if (
-      _best17 === undefined ||
-      _md21 > _bd18 ||
-      (_md21 === _bd18 && _bi20.length < _best17.length)
+      _best15 === undefined ||
+      _md19 > _bd16 ||
+      (_md19 === _bd16 && _bi18.length < _best15.length)
     ) {
-      _best17 = _bi20;
-      _bd18 = _md21;
+      _best15 = _bi18;
+      _bd16 = _md19;
     }
   }
   {
-    const _bi24: _Issue[] = [];
-    if (_MultiTypeUnion_cold_14(v, path, _bi24)) return true;
-    let _md25 = 0;
-    for (let _j26 = 0; _j26 < _bi24.length; _j26++) {
-      if (_bi24[_j26]!.path.length > _md25) _md25 = _bi24[_j26]!.path.length;
+    const _bi22: _Issue[] = [];
+    if (_MultiTypeUnion_cold_14(v, path, _bi22)) return true;
+    let _md23 = 0;
+    for (let _j24 = 0; _j24 < _bi22.length; _j24++) {
+      if (_bi22[_j24]!.path.length > _md23) _md23 = _bi22[_j24]!.path.length;
     }
     if (
-      _best17 === undefined ||
-      _md25 > _bd18 ||
-      (_md25 === _bd18 && _bi24.length < _best17.length)
+      _best15 === undefined ||
+      _md23 > _bd16 ||
+      (_md23 === _bd16 && _bi22.length < _best15.length)
     ) {
-      _best17 = _bi24;
-      _bd18 = _md25;
+      _best15 = _bi22;
+      _bd16 = _md23;
     }
   }
   {
-    const _bi27: _Issue[] = [];
-    if (_MultiTypeUnion_cold_15(v, path, _bi27)) return true;
-    let _md28 = 0;
-    for (let _j29 = 0; _j29 < _bi27.length; _j29++) {
-      if (_bi27[_j29]!.path.length > _md28) _md28 = _bi27[_j29]!.path.length;
+    const _bi25: _Issue[] = [];
+    if (_MultiTypeUnion_cold_15(v, path, _bi25)) return true;
+    let _md26 = 0;
+    for (let _j27 = 0; _j27 < _bi25.length; _j27++) {
+      if (_bi25[_j27]!.path.length > _md26) _md26 = _bi25[_j27]!.path.length;
     }
     if (
-      _best17 === undefined ||
-      _md28 > _bd18 ||
-      (_md28 === _bd18 && _bi27.length < _best17.length)
+      _best15 === undefined ||
+      _md26 > _bd16 ||
+      (_md26 === _bd16 && _bi25.length < _best15.length)
     ) {
-      _best17 = _bi27;
-      _bd18 = _md28;
+      _best15 = _bi25;
+      _bd16 = _md26;
     }
   }
   {
-    const _bi30: _Issue[] = [];
-    if (_MultiTypeUnion_cold_16(v, path, _bi30)) return true;
-    let _md31 = 0;
-    for (let _j32 = 0; _j32 < _bi30.length; _j32++) {
-      if (_bi30[_j32]!.path.length > _md31) _md31 = _bi30[_j32]!.path.length;
+    const _bi28: _Issue[] = [];
+    if (_MultiTypeUnion_cold_16(v, path, _bi28)) return true;
+    let _md29 = 0;
+    for (let _j30 = 0; _j30 < _bi28.length; _j30++) {
+      if (_bi28[_j30]!.path.length > _md29) _md29 = _bi28[_j30]!.path.length;
     }
     if (
-      _best17 === undefined ||
-      _md31 > _bd18 ||
-      (_md31 === _bd18 && _bi30.length < _best17.length)
+      _best15 === undefined ||
+      _md29 > _bd16 ||
+      (_md29 === _bd16 && _bi28.length < _best15.length)
     ) {
-      _best17 = _bi30;
-      _bd18 = _md31;
+      _best15 = _bi28;
+      _bd16 = _md29;
     }
   }
   {
-    const _bi37: _Issue[] = [];
-    if (_MultiTypeUnion_cold_17(v, path, _bi37)) return true;
-    let _md38 = 0;
-    for (let _j39 = 0; _j39 < _bi37.length; _j39++) {
-      if (_bi37[_j39]!.path.length > _md38) _md38 = _bi37[_j39]!.path.length;
+    const _bi35: _Issue[] = [];
+    if (_MultiTypeUnion_cold_17(v, path, _bi35)) return true;
+    let _md36 = 0;
+    for (let _j37 = 0; _j37 < _bi35.length; _j37++) {
+      if (_bi35[_j37]!.path.length > _md36) _md36 = _bi35[_j37]!.path.length;
     }
     if (
-      _best17 === undefined ||
-      _md38 > _bd18 ||
-      (_md38 === _bd18 && _bi37.length < _best17.length)
+      _best15 === undefined ||
+      _md36 > _bd16 ||
+      (_md36 === _bd16 && _bi35.length < _best15.length)
     ) {
-      _best17 = _bi37;
-      _bd18 = _md38;
+      _best15 = _bi35;
+      _bd16 = _md36;
     }
   }
   {
-    const _bi45: _Issue[] = [];
-    if (_MultiTypeUnion_cold_19(v, path, _bi45)) return true;
-    let _md46 = 0;
-    for (let _j47 = 0; _j47 < _bi45.length; _j47++) {
-      if (_bi45[_j47]!.path.length > _md46) _md46 = _bi45[_j47]!.path.length;
+    const _bi42: _Issue[] = [];
+    if (_MultiTypeUnion_cold_19(v, path, _bi42)) return true;
+    let _md43 = 0;
+    for (let _j44 = 0; _j44 < _bi42.length; _j44++) {
+      if (_bi42[_j44]!.path.length > _md43) _md43 = _bi42[_j44]!.path.length;
     }
     if (
-      _best17 === undefined ||
-      _md46 > _bd18 ||
-      (_md46 === _bd18 && _bi45.length < _best17.length)
+      _best15 === undefined ||
+      _md43 > _bd16 ||
+      (_md43 === _bd16 && _bi42.length < _best15.length)
     ) {
-      _best17 = _bi45;
-      _bd18 = _md46;
+      _best15 = _bi42;
+      _bd16 = _md43;
     }
   }
-  if (_best17 !== undefined && _best17.length > 0 && _bd18 > path.length) {
-    for (const issue of _best17) issues.push(issue);
+  if (_best15 !== undefined && _best15.length > 0 && _bd16 > path.length) {
+    for (const issue of _best15) issues.push(issue);
   } else {
     issues.push({ path: [...path], code: "invalid_union" });
   }
@@ -2909,23 +3093,23 @@ export function encodeMultiTypeUnion(
 }
 
 function _MultiTypeUnion_str_root(v: unknown): string {
-  let _su48: string;
+  let _su45: string;
   if (_MultiTypeUnion_is_2(v)) {
-    _su48 = _MultiTypeUnion_str_21(v);
+    _su45 = _MultiTypeUnion_str_21(v);
   } else if (_MultiTypeUnion_is_3(v)) {
-    _su48 = _MultiTypeUnion_str_22(v);
+    _su45 = _MultiTypeUnion_str_22(v);
   } else if (_MultiTypeUnion_is_4(v)) {
-    _su48 = _MultiTypeUnion_str_23(v);
+    _su45 = _MultiTypeUnion_str_23(v);
   } else if (_MultiTypeUnion_is_0(v)) {
-    _su48 = _MultiTypeUnion_str_24(v);
+    _su45 = _MultiTypeUnion_str_24(v);
   } else if (_MultiTypeUnion_is_1(v)) {
-    _su48 = _MultiTypeUnion_str_25(v);
+    _su45 = _MultiTypeUnion_str_25(v);
   } else if (_MultiTypeUnion_is_5(v)) {
-    _su48 = _MultiTypeUnion_str_26(v);
+    _su45 = _MultiTypeUnion_str_26(v);
   } else {
     throw new RangeError("No union branch matches within the stringify depth limit");
   }
-  return _su48;
+  return _su45;
 }
 
 export function stringifyMultiTypeUnion(v: InferOut<typeof _Schemas.MultiTypeUnionSchema>): string {
@@ -3244,54 +3428,54 @@ function _NestedPayload_cold_13(v: unknown, path: (string | number)[], issues: _
     });
     return false;
   }
-  const _o94 = v as _Obj;
-  let _ok95 = true;
-  const _fv96 = _o94.sku;
-  const _pl97 = Object.getPrototypeOf(_o94) === Object.prototype;
-  if (!(_pl97 && typeof _fv96 === "string" && _fv96.length >= 1)) {
-    if (_pl97 ? "sku" in _o94 : Object.hasOwn(_o94, "sku")) {
+  const _o92 = v as _Obj;
+  let _ok93 = true;
+  const _fv94 = _o92.sku;
+  const _pl95 = Object.getPrototypeOf(_o92) === Object.prototype;
+  if (!(_pl95 && typeof _fv94 === "string" && _fv94.length >= 1)) {
+    if (_pl95 ? "sku" in _o92 : Object.hasOwn(_o92, "sku")) {
       path.push("sku");
-      if (!_NestedPayload_cold_4(_fv96, path, issues)) _ok95 = false;
+      if (!_NestedPayload_cold_4(_fv94, path, issues)) _ok93 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "sku"], code: "missing_key", expected: "sku" });
-      _ok95 = false;
+      _ok93 = false;
     }
   }
-  const _fv98 = _o94.qty;
-  if (!(_pl97 && typeof _fv98 === "number" && Number.isInteger(_fv98) && _fv98 >= 1)) {
-    if (_pl97 ? "qty" in _o94 : Object.hasOwn(_o94, "qty")) {
+  const _fv96 = _o92.qty;
+  if (!(_pl95 && typeof _fv96 === "number" && Number.isInteger(_fv96) && _fv96 >= 1)) {
+    if (_pl95 ? "qty" in _o92 : Object.hasOwn(_o92, "qty")) {
       path.push("qty");
-      if (!_NestedPayload_cold_7(_fv98, path, issues)) _ok95 = false;
+      if (!_NestedPayload_cold_7(_fv96, path, issues)) _ok93 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "qty"], code: "missing_key", expected: "qty" });
-      _ok95 = false;
+      _ok93 = false;
     }
   }
-  const _fv99 = _o94.price;
-  if (!(_pl97 && typeof _fv99 === "number" && Number.isInteger(_fv99) && _fv99 >= 0)) {
-    if (_pl97 ? "price" in _o94 : Object.hasOwn(_o94, "price")) {
+  const _fv97 = _o92.price;
+  if (!(_pl95 && typeof _fv97 === "number" && Number.isInteger(_fv97) && _fv97 >= 0)) {
+    if (_pl95 ? "price" in _o92 : Object.hasOwn(_o92, "price")) {
       path.push("price");
-      if (!_NestedPayload_cold_5(_fv99, path, issues)) _ok95 = false;
+      if (!_NestedPayload_cold_5(_fv97, path, issues)) _ok93 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "price"], code: "missing_key", expected: "price" });
-      _ok95 = false;
+      _ok93 = false;
     }
   }
-  const _fv100 = _o94.discount;
-  if (!(_pl97 && typeof _fv100 === "number" && Number.isInteger(_fv100) && _fv100 >= 0)) {
-    if (_pl97 ? "discount" in _o94 : Object.hasOwn(_o94, "discount")) {
+  const _fv98 = _o92.discount;
+  if (!(_pl95 && typeof _fv98 === "number" && Number.isInteger(_fv98) && _fv98 >= 0)) {
+    if (_pl95 ? "discount" in _o92 : Object.hasOwn(_o92, "discount")) {
       path.push("discount");
-      if (!_NestedPayload_cold_5(_fv100, path, issues)) _ok95 = false;
+      if (!_NestedPayload_cold_5(_fv98, path, issues)) _ok93 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "discount"], code: "missing_key", expected: "discount" });
-      _ok95 = false;
+      _ok93 = false;
     }
   }
-  if (!_ok95) return false;
+  if (!_ok93) return false;
   return true;
 }
 
@@ -3305,21 +3489,21 @@ function _NestedPayload_cold_12(v: unknown, path: (string | number)[], issues: _
     });
     return false;
   }
-  let _ok93 = true;
+  let _ok91 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 items" });
-    _ok93 = false;
+    _ok91 = false;
   }
   if (v.length > 100) {
     issues.push({ path: [...path], code: "too_big", expected: "<= 100 items" });
-    _ok93 = false;
+    _ok91 = false;
   }
-  for (let _i102 = 0; _i102 < v.length; _i102++) {
-    path.push(_i102);
-    if (!_NestedPayload_cold_13(v[_i102], path, issues)) _ok93 = false;
+  for (let _i99 = 0; _i99 < v.length; _i99++) {
+    path.push(_i99);
+    if (!_NestedPayload_cold_13(v[_i99], path, issues)) _ok91 = false;
     path.pop();
   }
-  if (!_ok93) return false;
+  if (!_ok91) return false;
   return true;
 }
 
@@ -3561,179 +3745,179 @@ export function encodeNestedPayload(
 }
 
 function _NestedPayload_str_root(v: unknown): string {
-  const _so104 = v as _Obj;
-  let _s105 = "{";
-  let _sep106 = "";
-  if (Object.hasOwn(_so104, "requestId")) {
-    const _sp107 = _so104.requestId;
-    if (_sp107 !== undefined) {
-      _s105 += _sep106 + '"requestId":' + _escStr(_sp107 as string);
-      _sep106 = ",";
+  const _so100 = v as _Obj;
+  let _s101 = "{";
+  let _sep102 = "";
+  if (Object.hasOwn(_so100, "requestId")) {
+    const _sp103 = _so100.requestId;
+    if (_sp103 !== undefined) {
+      _s101 += _sep102 + '"requestId":' + _escStr(_sp103 as string);
+      _sep102 = ",";
     }
   }
-  if (Object.hasOwn(_so104, "timestamp")) {
-    const _sp108 = _so104.timestamp;
-    if (_sp108 !== undefined) {
-      _s105 += _sep106 + '"timestamp":' + ("" + (_sp108 as number));
-      _sep106 = ",";
+  if (Object.hasOwn(_so100, "timestamp")) {
+    const _sp104 = _so100.timestamp;
+    if (_sp104 !== undefined) {
+      _s101 += _sep102 + '"timestamp":' + ("" + (_sp104 as number));
+      _sep102 = ",";
     }
   }
-  if (Object.hasOwn(_so104, "user")) {
-    const _sp109 = _so104.user;
-    if (_sp109 !== undefined) {
-      const _so110 = _sp109 as _Obj;
-      let _s111 = "{";
-      let _sep112 = "";
-      if (Object.hasOwn(_so110, "id")) {
-        const _sp113 = _so110.id;
-        if (_sp113 !== undefined) {
-          _s111 += _sep112 + '"id":' + ("" + (_sp113 as number));
-          _sep112 = ",";
+  if (Object.hasOwn(_so100, "user")) {
+    const _sp105 = _so100.user;
+    if (_sp105 !== undefined) {
+      const _so106 = _sp105 as _Obj;
+      let _s107 = "{";
+      let _sep108 = "";
+      if (Object.hasOwn(_so106, "id")) {
+        const _sp109 = _so106.id;
+        if (_sp109 !== undefined) {
+          _s107 += _sep108 + '"id":' + ("" + (_sp109 as number));
+          _sep108 = ",";
         }
       }
-      if (Object.hasOwn(_so110, "name")) {
-        const _sp114 = _so110.name;
-        if (_sp114 !== undefined) {
-          _s111 += _sep112 + '"name":' + _escStr(_sp114 as string);
-          _sep112 = ",";
+      if (Object.hasOwn(_so106, "name")) {
+        const _sp110 = _so106.name;
+        if (_sp110 !== undefined) {
+          _s107 += _sep108 + '"name":' + _escStr(_sp110 as string);
+          _sep108 = ",";
         }
       }
-      if (Object.hasOwn(_so110, "active")) {
-        const _sp115 = _so110.active;
-        if (_sp115 !== undefined) {
-          _s111 += _sep112 + '"active":' + (_sp115 ? "true" : "false");
-          _sep112 = ",";
+      if (Object.hasOwn(_so106, "active")) {
+        const _sp111 = _so106.active;
+        if (_sp111 !== undefined) {
+          _s107 += _sep108 + '"active":' + (_sp111 ? "true" : "false");
+          _sep108 = ",";
         }
       }
-      if (Object.hasOwn(_so110, "address")) {
-        const _sp116 = _so110.address;
-        if (_sp116 !== undefined) {
-          const _so117 = _sp116 as _Obj;
-          let _s118 = "{";
-          let _sep119 = "";
-          if (Object.hasOwn(_so117, "country")) {
-            const _sp120 = _so117.country;
-            if (_sp120 !== undefined) {
-              _s118 += _sep119 + '"country":' + _escStr(_sp120 as string);
-              _sep119 = ",";
+      if (Object.hasOwn(_so106, "address")) {
+        const _sp112 = _so106.address;
+        if (_sp112 !== undefined) {
+          const _so113 = _sp112 as _Obj;
+          let _s114 = "{";
+          let _sep115 = "";
+          if (Object.hasOwn(_so113, "country")) {
+            const _sp116 = _so113.country;
+            if (_sp116 !== undefined) {
+              _s114 += _sep115 + '"country":' + _escStr(_sp116 as string);
+              _sep115 = ",";
             }
           }
-          if (Object.hasOwn(_so117, "city")) {
-            const _sp121 = _so117.city;
-            if (_sp121 !== undefined) {
-              _s118 += _sep119 + '"city":' + _escStr(_sp121 as string);
-              _sep119 = ",";
+          if (Object.hasOwn(_so113, "city")) {
+            const _sp117 = _so113.city;
+            if (_sp117 !== undefined) {
+              _s114 += _sep115 + '"city":' + _escStr(_sp117 as string);
+              _sep115 = ",";
             }
           }
-          if (Object.hasOwn(_so117, "zip")) {
-            const _sp122 = _so117.zip;
-            if (_sp122 !== undefined) {
-              _s118 += _sep119 + '"zip":' + _escStr(_sp122 as string);
-              _sep119 = ",";
+          if (Object.hasOwn(_so113, "zip")) {
+            const _sp118 = _so113.zip;
+            if (_sp118 !== undefined) {
+              _s114 += _sep115 + '"zip":' + _escStr(_sp118 as string);
+              _sep115 = ",";
             }
           }
-          if (Object.hasOwn(_so117, "street")) {
-            const _sp123 = _so117.street;
-            if (_sp123 !== undefined) {
-              _s118 += _sep119 + '"street":' + _escStr(_sp123 as string);
-              _sep119 = ",";
+          if (Object.hasOwn(_so113, "street")) {
+            const _sp119 = _so113.street;
+            if (_sp119 !== undefined) {
+              _s114 += _sep115 + '"street":' + _escStr(_sp119 as string);
+              _sep115 = ",";
             }
           }
-          const _kset124 = new Set<string>(["country", "city", "zip", "street"]);
-          const _ks125 = Object.keys(_so117);
-          for (let _i = 0; _i < _ks125.length; _i++) {
-            const _k126 = _ks125[_i]!;
-            if (_kset124.has(_k126)) continue;
-            const _kv127 = _so117[_k126];
-            if (_kv127 === undefined) continue;
-            _s118 += _sep119 + _escStr(_k126) + ":" + (JSON.stringify(_kv127) ?? "null");
-            _sep119 = ",";
+          const _kset120 = new Set<string>(["country", "city", "zip", "street"]);
+          const _ks121 = Object.keys(_so113);
+          for (let _i122 = 0; _i122 < _ks121.length; _i122++) {
+            const _k123 = _ks121[_i122]!;
+            if (_kset120.has(_k123)) continue;
+            const _kv124 = _so113[_k123];
+            if (_kv124 === undefined) continue;
+            _s114 += _sep115 + _escStr(_k123) + ":" + (JSON.stringify(_kv124) ?? "null");
+            _sep115 = ",";
           }
-          _s111 += _sep112 + '"address":' + _s118 + "}";
-          _sep112 = ",";
+          _s107 += _sep108 + '"address":' + _s114 + "}";
+          _sep108 = ",";
         }
       }
-      const _kset128 = new Set<string>(["id", "name", "active", "address"]);
-      const _ks129 = Object.keys(_so110);
-      for (let _i = 0; _i < _ks129.length; _i++) {
-        const _k130 = _ks129[_i]!;
-        if (_kset128.has(_k130)) continue;
-        const _kv131 = _so110[_k130];
-        if (_kv131 === undefined) continue;
-        _s111 += _sep112 + _escStr(_k130) + ":" + (JSON.stringify(_kv131) ?? "null");
-        _sep112 = ",";
+      const _kset125 = new Set<string>(["id", "name", "active", "address"]);
+      const _ks126 = Object.keys(_so106);
+      for (let _i127 = 0; _i127 < _ks126.length; _i127++) {
+        const _k128 = _ks126[_i127]!;
+        if (_kset125.has(_k128)) continue;
+        const _kv129 = _so106[_k128];
+        if (_kv129 === undefined) continue;
+        _s107 += _sep108 + _escStr(_k128) + ":" + (JSON.stringify(_kv129) ?? "null");
+        _sep108 = ",";
       }
-      _s105 += _sep106 + '"user":' + _s111 + "}";
-      _sep106 = ",";
+      _s101 += _sep102 + '"user":' + _s107 + "}";
+      _sep102 = ",";
     }
   }
-  if (Object.hasOwn(_so104, "items")) {
-    const _sp132 = _so104.items;
-    if (_sp132 !== undefined) {
-      const _sa133 = _sp132 as readonly unknown[];
-      const _len134 = _sa133.length;
-      let _s135 = "[";
-      for (let _i136 = 0; _i136 < _len134; _i136++) {
-        const _it137 = _sa133[_i136];
-        const _so138 = _it137 as _Obj;
-        let _s139 = "{";
-        let _sep140 = "";
-        if (Object.hasOwn(_so138, "sku")) {
-          const _sp141 = _so138.sku;
+  if (Object.hasOwn(_so100, "items")) {
+    const _sp130 = _so100.items;
+    if (_sp130 !== undefined) {
+      const _sa131 = _sp130 as readonly unknown[];
+      const _len132 = _sa131.length;
+      let _s133 = "[";
+      for (let _i134 = 0; _i134 < _len132; _i134++) {
+        const _it135 = _sa131[_i134];
+        const _so136 = _it135 as _Obj;
+        let _s137 = "{";
+        let _sep138 = "";
+        if (Object.hasOwn(_so136, "sku")) {
+          const _sp139 = _so136.sku;
+          if (_sp139 !== undefined) {
+            _s137 += _sep138 + '"sku":' + _escStr(_sp139 as string);
+            _sep138 = ",";
+          }
+        }
+        if (Object.hasOwn(_so136, "qty")) {
+          const _sp140 = _so136.qty;
+          if (_sp140 !== undefined) {
+            _s137 += _sep138 + '"qty":' + ("" + (_sp140 as number));
+            _sep138 = ",";
+          }
+        }
+        if (Object.hasOwn(_so136, "price")) {
+          const _sp141 = _so136.price;
           if (_sp141 !== undefined) {
-            _s139 += _sep140 + '"sku":' + _escStr(_sp141 as string);
-            _sep140 = ",";
+            _s137 += _sep138 + '"price":' + ("" + (_sp141 as number));
+            _sep138 = ",";
           }
         }
-        if (Object.hasOwn(_so138, "qty")) {
-          const _sp142 = _so138.qty;
+        if (Object.hasOwn(_so136, "discount")) {
+          const _sp142 = _so136.discount;
           if (_sp142 !== undefined) {
-            _s139 += _sep140 + '"qty":' + ("" + (_sp142 as number));
-            _sep140 = ",";
+            _s137 += _sep138 + '"discount":' + ("" + (_sp142 as number));
+            _sep138 = ",";
           }
         }
-        if (Object.hasOwn(_so138, "price")) {
-          const _sp143 = _so138.price;
-          if (_sp143 !== undefined) {
-            _s139 += _sep140 + '"price":' + ("" + (_sp143 as number));
-            _sep140 = ",";
-          }
+        const _kset143 = new Set<string>(["sku", "qty", "price", "discount"]);
+        const _ks144 = Object.keys(_so136);
+        for (let _i145 = 0; _i145 < _ks144.length; _i145++) {
+          const _k146 = _ks144[_i145]!;
+          if (_kset143.has(_k146)) continue;
+          const _kv147 = _so136[_k146];
+          if (_kv147 === undefined) continue;
+          _s137 += _sep138 + _escStr(_k146) + ":" + (JSON.stringify(_kv147) ?? "null");
+          _sep138 = ",";
         }
-        if (Object.hasOwn(_so138, "discount")) {
-          const _sp144 = _so138.discount;
-          if (_sp144 !== undefined) {
-            _s139 += _sep140 + '"discount":' + ("" + (_sp144 as number));
-            _sep140 = ",";
-          }
-        }
-        const _kset145 = new Set<string>(["sku", "qty", "price", "discount"]);
-        const _ks146 = Object.keys(_so138);
-        for (let _i = 0; _i < _ks146.length; _i++) {
-          const _k147 = _ks146[_i]!;
-          if (_kset145.has(_k147)) continue;
-          const _kv148 = _so138[_k147];
-          if (_kv148 === undefined) continue;
-          _s139 += _sep140 + _escStr(_k147) + ":" + (JSON.stringify(_kv148) ?? "null");
-          _sep140 = ",";
-        }
-        _s135 += (_i136 ? "," : "") + _s139 + "}";
+        _s133 += (_i134 ? "," : "") + _s137 + "}";
       }
-      _s135 += "]";
-      _s105 += _sep106 + '"items":' + _s135;
-      _sep106 = ",";
+      _s133 += "]";
+      _s101 += _sep102 + '"items":' + _s133;
+      _sep102 = ",";
     }
   }
-  const _kset149 = new Set<string>(["requestId", "timestamp", "user", "items"]);
-  const _ks150 = Object.keys(_so104);
-  for (let _i = 0; _i < _ks150.length; _i++) {
-    const _k151 = _ks150[_i]!;
-    if (_kset149.has(_k151)) continue;
-    const _kv152 = _so104[_k151];
+  const _kset148 = new Set<string>(["requestId", "timestamp", "user", "items"]);
+  const _ks149 = Object.keys(_so100);
+  for (let _i150 = 0; _i150 < _ks149.length; _i150++) {
+    const _k151 = _ks149[_i150]!;
+    if (_kset148.has(_k151)) continue;
+    const _kv152 = _so100[_k151];
     if (_kv152 === undefined) continue;
-    _s105 += _sep106 + _escStr(_k151) + ":" + (JSON.stringify(_kv152) ?? "null");
-    _sep106 = ",";
+    _s101 += _sep102 + _escStr(_k151) + ":" + (JSON.stringify(_kv152) ?? "null");
+    _sep102 = ",";
   }
-  return _s105 + "}";
+  return _s101 + "}";
 }
 
 export function stringifyNestedPayload(v: InferOut<typeof _Schemas.NestedPayloadSchema>): string {
@@ -3965,20 +4149,20 @@ function _OptionalsAndDefaults_coldEnc_10(
     });
     return false;
   }
-  let _ok70 = true;
+  let _ok69 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok70 = false;
+    _ok69 = false;
   }
   if (!Number.isInteger(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
-    _ok70 = false;
+    _ok69 = false;
   }
   if (v < 0) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0" });
-    _ok70 = false;
+    _ok69 = false;
   }
-  if (!_ok70) return false;
+  if (!_ok69) return false;
   return true;
 }
 
@@ -4001,15 +4185,15 @@ function _OptionalsAndDefaults_coldEnc_12(
     });
     return false;
   }
-  let _ok72 = true;
-  for (let _i73 = 0; _i73 < v.length; _i73++) {
-    const _it74: unknown = v[_i73];
-    if (typeof _it74 === "string") continue;
-    path.push(_i73);
-    if (!_OptionalsAndDefaults_cold_9(_it74, path, issues)) _ok72 = false;
+  let _ok71 = true;
+  for (let _i72 = 0; _i72 < v.length; _i72++) {
+    const _it73: unknown = v[_i72];
+    if (typeof _it73 === "string") continue;
+    path.push(_i72);
+    if (!_OptionalsAndDefaults_cold_9(_it73, path, issues)) _ok71 = false;
     path.pop();
   }
-  if (!_ok72) return false;
+  if (!_ok71) return false;
   return true;
 }
 
@@ -4236,59 +4420,59 @@ export function parseOptionalsAndDefaults(
 
 function _OptionalsAndDefaults_enc_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o46 = v as _Obj;
-  const _r47 = _o46.req;
-  if (typeof _r47 !== "string" || _r47.length < 1) return _FAIL;
-  const _r48 = _o46.nullable;
-  if (_r48 !== null) {
-    if (typeof _r48 !== "string") return _FAIL;
+  const _o45 = v as _Obj;
+  const _r46 = _o45.req;
+  if (typeof _r46 !== "string" || _r46.length < 1) return _FAIL;
+  const _r47 = _o45.nullable;
+  if (_r47 !== null) {
+    if (typeof _r47 !== "string") return _FAIL;
   }
-  const _r49 = _o46.withStaticDefault;
-  if (typeof _r49 !== "number" || !Number.isInteger(_r49) || _r49 < 0) return _FAIL;
-  const _pl50 = Object.getPrototypeOf(_o46) === Object.prototype;
-  if (!_pl50 && !_OptionalsAndDefaults_own_0(_o46)) return _FAIL;
-  if (Array.isArray(_o46)) return _FAIL;
-  let _h52 = false;
-  let _opt53: unknown;
-  const _r54 = _pl50 ? _o46.exactOpt : undefined;
-  if (_r54 !== undefined || (_pl50 ? "exactOpt" in _o46 : Object.hasOwn(_o46, "exactOpt"))) {
-    const _r55 = _pl50 ? _r54 : _o46.exactOpt;
-    if (typeof _r55 !== "number" || !Number.isInteger(_r55)) return _FAIL;
-    _opt53 = _r55;
-    _h52 = true;
+  const _r48 = _o45.withStaticDefault;
+  if (typeof _r48 !== "number" || !Number.isInteger(_r48) || _r48 < 0) return _FAIL;
+  const _pl49 = Object.getPrototypeOf(_o45) === Object.prototype;
+  if (!_pl49 && !_OptionalsAndDefaults_own_0(_o45)) return _FAIL;
+  if (Array.isArray(_o45)) return _FAIL;
+  let _h51 = false;
+  let _opt52: unknown;
+  const _r53 = _pl49 ? _o45.exactOpt : undefined;
+  if (_r53 !== undefined || (_pl49 ? "exactOpt" in _o45 : Object.hasOwn(_o45, "exactOpt"))) {
+    const _r54 = _pl49 ? _r53 : _o45.exactOpt;
+    if (typeof _r54 !== "number" || !Number.isInteger(_r54)) return _FAIL;
+    _opt52 = _r54;
+    _h51 = true;
   }
-  if (!(_pl50 ? "undefinable" in _o46 : Object.hasOwn(_o46, "undefinable"))) return _FAIL;
-  const _r56 = _o46.undefinable;
-  if (_r56 !== undefined) {
-    if (typeof _r56 !== "boolean") return _FAIL;
+  if (!(_pl49 ? "undefinable" in _o45 : Object.hasOwn(_o45, "undefinable"))) return _FAIL;
+  const _r55 = _o45.undefinable;
+  if (_r55 !== undefined) {
+    if (typeof _r55 !== "boolean") return _FAIL;
   }
-  const _r57 = _o46.withFactoryDefault;
-  if (!Array.isArray(_r57)) return _FAIL;
-  const _len59 = _r57.length;
-  const _arr58 = new Array<unknown>(_len59);
-  for (let _i60 = 0; _i60 < _len59; _i60++) {
-    const _it61: unknown = _r57[_i60];
-    if (typeof _it61 !== "string") return _FAIL;
-    _arr58[_i60] = _it61;
+  const _r56 = _o45.withFactoryDefault;
+  if (!Array.isArray(_r56)) return _FAIL;
+  const _len58 = _r56.length;
+  const _arr57 = new Array<unknown>(_len58);
+  for (let _i59 = 0; _i59 < _len58; _i59++) {
+    const _it60: unknown = _r56[_i59];
+    if (typeof _it60 !== "string") return _FAIL;
+    _arr57[_i59] = _it60;
   }
-  const _shared62 = _shareUnchanged(_r57, _arr58);
-  const _out63: Record<string, unknown> = _h52
+  const _shared61 = _shareUnchanged(_r56, _arr57);
+  const _out62: Record<string, unknown> = _h51
     ? {
-        req: _r47,
-        exactOpt: _opt53,
-        nullable: _r48,
-        undefinable: _r56,
-        withStaticDefault: _r49,
-        withFactoryDefault: _shared62,
+        req: _r46,
+        exactOpt: _opt52,
+        nullable: _r47,
+        undefinable: _r55,
+        withStaticDefault: _r48,
+        withFactoryDefault: _shared61,
       }
     : {
-        req: _r47,
-        nullable: _r48,
-        undefinable: _r56,
-        withStaticDefault: _r49,
-        withFactoryDefault: _shared62,
+        req: _r46,
+        nullable: _r47,
+        undefinable: _r55,
+        withStaticDefault: _r48,
+        withFactoryDefault: _shared61,
       };
-  return _out63;
+  return _out62;
 }
 
 function _OptionalsAndDefaults_coldEnc_root(
@@ -4305,57 +4489,57 @@ function _OptionalsAndDefaults_coldEnc_root(
     });
     return false;
   }
-  const _o64 = v as _Obj;
-  let _ok65 = true;
-  const _fv66 = _o64.req;
-  const _pl67 = Object.getPrototypeOf(_o64) === Object.prototype;
-  if (!(_pl67 && typeof _fv66 === "string" && _fv66.length >= 1)) {
-    if (_pl67 ? "req" in _o64 : Object.hasOwn(_o64, "req")) {
+  const _o63 = v as _Obj;
+  let _ok64 = true;
+  const _fv65 = _o63.req;
+  const _pl66 = Object.getPrototypeOf(_o63) === Object.prototype;
+  if (!(_pl66 && typeof _fv65 === "string" && _fv65.length >= 1)) {
+    if (_pl66 ? "req" in _o63 : Object.hasOwn(_o63, "req")) {
       path.push("req");
-      if (!_OptionalsAndDefaults_cold_2(_fv66, path, issues)) _ok65 = false;
+      if (!_OptionalsAndDefaults_cold_2(_fv65, path, issues)) _ok64 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "req"], code: "missing_key", expected: "req" });
-      _ok65 = false;
+      _ok64 = false;
     }
   }
-  const _fv68 = _o64.exactOpt;
+  const _fv67 = _o63.exactOpt;
   if (!(
-    _pl67 &&
-    (_fv68 === undefined
-      ? !("exactOpt" in _o64)
-      : typeof _fv68 === "number" && Number.isInteger(_fv68))
+    _pl66 &&
+    (_fv67 === undefined
+      ? !("exactOpt" in _o63)
+      : typeof _fv67 === "number" && Number.isInteger(_fv67))
   )) {
-    if (_pl67 ? "exactOpt" in _o64 : Object.hasOwn(_o64, "exactOpt")) {
+    if (_pl66 ? "exactOpt" in _o63 : Object.hasOwn(_o63, "exactOpt")) {
       path.push("exactOpt");
-      if (!_OptionalsAndDefaults_cold_3(_fv68, path, issues)) _ok65 = false;
+      if (!_OptionalsAndDefaults_cold_3(_fv67, path, issues)) _ok64 = false;
       path.pop();
     }
   }
-  const _fv69 = _o64.nullable;
-  if (!(_pl67 && _OptionalsAndDefaults_is_5(_fv69))) {
-    if (_pl67 ? "nullable" in _o64 : Object.hasOwn(_o64, "nullable")) {
+  const _fv68 = _o63.nullable;
+  if (!(_pl66 && _OptionalsAndDefaults_is_5(_fv68))) {
+    if (_pl66 ? "nullable" in _o63 : Object.hasOwn(_o63, "nullable")) {
       path.push("nullable");
-      if (!_OptionalsAndDefaults_cold_4(_fv69, path, issues)) _ok65 = false;
+      if (!_OptionalsAndDefaults_cold_4(_fv68, path, issues)) _ok64 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "nullable"], code: "missing_key", expected: "nullable" });
-      _ok65 = false;
+      _ok64 = false;
     }
   }
-  if (Object.hasOwn(_o64, "undefinable")) {
+  if (Object.hasOwn(_o63, "undefinable")) {
     path.push("undefinable");
-    if (!_OptionalsAndDefaults_cold_6(_o64.undefinable, path, issues)) _ok65 = false;
+    if (!_OptionalsAndDefaults_cold_6(_o63.undefinable, path, issues)) _ok64 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "undefinable"], code: "missing_key", expected: "undefinable" });
-    _ok65 = false;
+    _ok64 = false;
   }
-  const _fv71 = _o64.withStaticDefault;
-  if (!(_pl67 && _OptionalsAndDefaults_is_11(_fv71))) {
-    if (_pl67 ? "withStaticDefault" in _o64 : Object.hasOwn(_o64, "withStaticDefault")) {
+  const _fv70 = _o63.withStaticDefault;
+  if (!(_pl66 && _OptionalsAndDefaults_is_11(_fv70))) {
+    if (_pl66 ? "withStaticDefault" in _o63 : Object.hasOwn(_o63, "withStaticDefault")) {
       path.push("withStaticDefault");
-      if (!_OptionalsAndDefaults_coldEnc_10(_fv71, path, issues)) _ok65 = false;
+      if (!_OptionalsAndDefaults_coldEnc_10(_fv70, path, issues)) _ok64 = false;
       path.pop();
     } else {
       issues.push({
@@ -4363,12 +4547,12 @@ function _OptionalsAndDefaults_coldEnc_root(
         code: "missing_key",
         expected: "withStaticDefault",
       });
-      _ok65 = false;
+      _ok64 = false;
     }
   }
-  if (Object.hasOwn(_o64, "withFactoryDefault")) {
+  if (Object.hasOwn(_o63, "withFactoryDefault")) {
     path.push("withFactoryDefault");
-    if (!_OptionalsAndDefaults_coldEnc_12(_o64.withFactoryDefault, path, issues)) _ok65 = false;
+    if (!_OptionalsAndDefaults_coldEnc_12(_o63.withFactoryDefault, path, issues)) _ok64 = false;
     path.pop();
   } else {
     issues.push({
@@ -4376,9 +4560,9 @@ function _OptionalsAndDefaults_coldEnc_root(
       code: "missing_key",
       expected: "withFactoryDefault",
     });
-    _ok65 = false;
+    _ok64 = false;
   }
-  if (!_ok65) return false;
+  if (!_ok64) return false;
   return true;
 }
 
@@ -4396,61 +4580,61 @@ export function encodeOptionalsAndDefaults(
 }
 
 function _OptionalsAndDefaults_str_root(v: unknown): string {
-  const _so76 = v as _Obj;
-  const _sp78 = _so76.req;
-  let _s77 = '{"req":' + _escStr(_sp78 as string);
-  const _sp79 = _so76.exactOpt;
+  const _so74 = v as _Obj;
+  const _sp76 = _so74.req;
+  let _s75 = '{"req":' + _escStr(_sp76 as string);
+  const _sp77 = _so74.exactOpt;
   if (
-    _sp79 !== undefined &&
-    (Object.getPrototypeOf(_so76) === Object.prototype || Object.hasOwn(_so76, "exactOpt"))
+    _sp77 !== undefined &&
+    (Object.getPrototypeOf(_so74) === Object.prototype || Object.hasOwn(_so74, "exactOpt"))
   ) {
-    _s77 += ',"exactOpt":' + ("" + (_sp79 as number));
+    _s75 += ',"exactOpt":' + ("" + (_sp77 as number));
   }
-  const _sp80 = _so76.nullable;
+  const _sp78 = _so74.nullable;
   if (
-    _sp80 !== undefined &&
-    (Object.getPrototypeOf(_so76) === Object.prototype || Object.hasOwn(_so76, "nullable"))
+    _sp78 !== undefined &&
+    (Object.getPrototypeOf(_so74) === Object.prototype || Object.hasOwn(_so74, "nullable"))
   ) {
-    let _sn81 = "null";
-    if (_sp80 !== null) {
-      _sn81 = _escStr(_sp80 as string);
+    let _sn79 = "null";
+    if (_sp78 !== null) {
+      _sn79 = _escStr(_sp78 as string);
     }
-    _s77 += ',"nullable":' + _sn81;
+    _s75 += ',"nullable":' + _sn79;
   }
-  if (Object.hasOwn(_so76, "undefinable")) {
-    const _sp82 = _so76.undefinable;
-    if (_sp82 !== undefined) {
-      let _su83 = "null";
-      if (_sp82 !== undefined) {
-        _su83 = _sp82 ? "true" : "false";
+  if (Object.hasOwn(_so74, "undefinable")) {
+    const _sp80 = _so74.undefinable;
+    if (_sp80 !== undefined) {
+      let _su81 = "null";
+      if (_sp80 !== undefined) {
+        _su81 = _sp80 ? "true" : "false";
       }
-      _s77 += ',"undefinable":' + _su83;
+      _s75 += ',"undefinable":' + _su81;
     }
   }
-  const _sp84 = _so76.withStaticDefault;
+  const _sp82 = _so74.withStaticDefault;
   if (
-    _sp84 !== undefined &&
-    (Object.getPrototypeOf(_so76) === Object.prototype || Object.hasOwn(_so76, "withStaticDefault"))
+    _sp82 !== undefined &&
+    (Object.getPrototypeOf(_so74) === Object.prototype || Object.hasOwn(_so74, "withStaticDefault"))
   ) {
-    _s77 += ',"withStaticDefault":' + ("" + (_sp84 as number));
+    _s75 += ',"withStaticDefault":' + ("" + (_sp82 as number));
   }
-  const _sp85 = _so76.withFactoryDefault;
+  const _sp83 = _so74.withFactoryDefault;
   if (
-    _sp85 !== undefined &&
-    (Object.getPrototypeOf(_so76) === Object.prototype ||
-      Object.hasOwn(_so76, "withFactoryDefault"))
+    _sp83 !== undefined &&
+    (Object.getPrototypeOf(_so74) === Object.prototype ||
+      Object.hasOwn(_so74, "withFactoryDefault"))
   ) {
-    const _sa86 = _sp85 as readonly unknown[];
-    const _len87 = _sa86.length;
-    let _s88 = "[";
-    for (let _i89 = 0; _i89 < _len87; _i89++) {
-      const _it90 = _sa86[_i89];
-      _s88 += (_i89 ? "," : "") + _escStr(_it90 as string);
+    const _sa84 = _sp83 as readonly unknown[];
+    const _len85 = _sa84.length;
+    let _s86 = "[";
+    for (let _i87 = 0; _i87 < _len85; _i87++) {
+      const _it88 = _sa84[_i87];
+      _s86 += (_i87 ? "," : "") + _escStr(_it88 as string);
     }
-    _s88 += "]";
-    _s77 += ',"withFactoryDefault":' + _s88;
+    _s86 += "]";
+    _s75 += ',"withFactoryDefault":' + _s86;
   }
-  return _s77 + "}";
+  return _s75 + "}";
 }
 
 export function stringifyOptionalsAndDefaults(
@@ -4713,22 +4897,22 @@ export function encodeOrder(
 }
 
 function _Order_str_root(v: unknown): string {
-  const _so29 = v as _Obj;
-  let _s30 =
+  const _so28 = v as _Obj;
+  let _s29 =
     '{"id":"' +
-    (_so29.id as string) +
+    (_so28.id as string) +
     '","status":"' +
-    (_so29.status as string) +
+    (_so28.status as string) +
     '","amount":' +
-    (_so29.amount as number);
-  const _sp31 = _so29.note;
+    (_so28.amount as number);
+  const _sp30 = _so28.note;
   if (
-    _sp31 !== undefined &&
-    (Object.getPrototypeOf(_so29) === Object.prototype || Object.hasOwn(_so29, "note"))
+    _sp30 !== undefined &&
+    (Object.getPrototypeOf(_so28) === Object.prototype || Object.hasOwn(_so28, "note"))
   ) {
-    _s30 += ',"note":' + _escStr(_sp31 as string);
+    _s29 += ',"note":' + _escStr(_sp30 as string);
   }
-  return _s30 + "}";
+  return _s29 + "}";
 }
 
 export function stringifyOrder(v: InferOut<typeof _Schemas.OrderSchema>): string {
@@ -4920,34 +5104,34 @@ export function encodePassthroughOrder(
 }
 
 function _PassthroughOrder_str_root(v: unknown): string {
-  const _so19 = v as _Obj;
-  let _s20 = "{";
-  let _sep21 = "";
-  if (Object.hasOwn(_so19, "id")) {
-    const _sp22 = _so19.id;
+  const _so18 = v as _Obj;
+  let _s19 = "{";
+  let _sep20 = "";
+  if (Object.hasOwn(_so18, "id")) {
+    const _sp21 = _so18.id;
+    if (_sp21 !== undefined) {
+      _s19 += _sep20 + '"id":' + _escStr(_sp21 as string);
+      _sep20 = ",";
+    }
+  }
+  if (Object.hasOwn(_so18, "amount")) {
+    const _sp22 = _so18.amount;
     if (_sp22 !== undefined) {
-      _s20 += _sep21 + '"id":' + _escStr(_sp22 as string);
-      _sep21 = ",";
+      _s19 += _sep20 + '"amount":' + ("" + (_sp22 as number));
+      _sep20 = ",";
     }
   }
-  if (Object.hasOwn(_so19, "amount")) {
-    const _sp23 = _so19.amount;
-    if (_sp23 !== undefined) {
-      _s20 += _sep21 + '"amount":' + ("" + (_sp23 as number));
-      _sep21 = ",";
-    }
-  }
-  const _kset24 = new Set<string>(["id", "amount"]);
-  const _ks25 = Object.keys(_so19);
-  for (let _i = 0; _i < _ks25.length; _i++) {
-    const _k26 = _ks25[_i]!;
-    if (_kset24.has(_k26)) continue;
-    const _kv27 = _so19[_k26];
+  const _kset23 = new Set<string>(["id", "amount"]);
+  const _ks24 = Object.keys(_so18);
+  for (let _i25 = 0; _i25 < _ks24.length; _i25++) {
+    const _k26 = _ks24[_i25]!;
+    if (_kset23.has(_k26)) continue;
+    const _kv27 = _so18[_k26];
     if (_kv27 === undefined) continue;
-    _s20 += _sep21 + _escStr(_k26) + ":" + (JSON.stringify(_kv27) ?? "null");
-    _sep21 = ",";
+    _s19 += _sep20 + _escStr(_k26) + ":" + (JSON.stringify(_kv27) ?? "null");
+    _sep20 = ",";
   }
-  return _s20 + "}";
+  return _s19 + "}";
 }
 
 export function stringifyPassthroughOrder(
@@ -5113,24 +5297,27 @@ export function stringifyPipelineTransform(
   return _PipelineTransform_str_root(v);
 }
 
-function _PipelineTransform_coldEnc_root(
-  _v: unknown,
+function _PipelineTransform_coldDom_root(
+  v: unknown,
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  issues.push({
-    path: [...path],
-    code: "not_encodable",
-    message: "One-way transform 'toUpper' cannot be encoded",
-  });
-  return false;
+  if (typeof v !== "string") {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "string",
+      received: _describeType(v),
+    });
+    return false;
+  }
   return true;
 }
 
 export function validateStringifyPipelineTransform(v: unknown): _Result<string> {
   if (_PipelineTransform_is_root(v)) return _checkedJson(() => _PipelineTransform_str_root(v));
   const issues: _Issue[] = [];
-  _PipelineTransform_coldEnc_root(v, [], issues);
+  _PipelineTransform_coldDom_root(v, [], issues);
   if (issues.length === 0)
     issues.push({
       path: [],
@@ -5154,12 +5341,12 @@ function _Record_cold_0(v: unknown, path: (string | number)[], issues: _Issue[])
     });
     return false;
   }
-  let _ok15 = true;
+  let _ok16 = true;
   if (!_Record_re0.test(v)) {
     issues.push({ path: [...path], code: "invalid_string", expected: "/^[a-z_][a-z0-9_]*$/" });
-    _ok15 = false;
+    _ok16 = false;
   }
-  if (!_ok15) return false;
+  if (!_ok16) return false;
   return true;
 }
 
@@ -5173,20 +5360,20 @@ function _Record_cold_1(v: unknown, path: (string | number)[], issues: _Issue[])
     });
     return false;
   }
-  let _ok16 = true;
+  let _ok17 = true;
   if (!Number.isFinite(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "finite" });
-    _ok16 = false;
+    _ok17 = false;
   }
   if (!Number.isInteger(v)) {
     issues.push({ path: [...path], code: "invalid_number", expected: "integer" });
-    _ok16 = false;
+    _ok17 = false;
   }
   if (v < 0) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0" });
-    _ok16 = false;
+    _ok17 = false;
   }
-  if (!_ok16) return false;
+  if (!_ok17) return false;
   return true;
 }
 
@@ -5235,11 +5422,11 @@ function _Record_cold_root(v: unknown, path: (string | number)[], issues: _Issue
   const _rec11 = v as _Obj;
   let _ok12 = true;
   const _ks13 = Object.keys(_rec11);
-  for (let _i = 0; _i < _ks13.length; _i++) {
-    const _k14 = _ks13[_i]!;
-    path.push(_k14);
-    if (!_Record_cold_0(_k14, path, issues)) _ok12 = false;
-    if (!_Record_cold_1(_rec11[_k14], path, issues)) _ok12 = false;
+  for (let _i14 = 0; _i14 < _ks13.length; _i14++) {
+    const _k15 = _ks13[_i14]!;
+    path.push(_k15);
+    if (!_Record_cold_0(_k15, path, issues)) _ok12 = false;
+    if (!_Record_cold_1(_rec11[_k15], path, issues)) _ok12 = false;
     path.pop();
   }
   if (!_ok12) return false;
@@ -5269,18 +5456,18 @@ export function encodeRecord(
 }
 
 function _Record_str_root(v: unknown): string {
-  const _sr17 = v as _Obj;
-  let _s18 = "{";
-  let _sep19 = "";
-  const _ks20 = Object.keys(_sr17);
-  for (let _i21 = 0; _i21 < _ks20.length; _i21++) {
-    const _k22 = _ks20[_i21]!;
-    const _kv23 = _sr17[_k22];
-    if (_kv23 === undefined) continue;
-    _s18 += _sep19 + '"' + _k22 + '"' + ":" + ("" + (_kv23 as number));
-    _sep19 = ",";
+  const _sr18 = v as _Obj;
+  let _s19 = "{";
+  let _sep20 = "";
+  const _ks21 = Object.keys(_sr18);
+  for (let _i22 = 0; _i22 < _ks21.length; _i22++) {
+    const _k23 = _ks21[_i22]!;
+    const _kv24 = _sr18[_k23];
+    if (_kv24 === undefined) continue;
+    _s19 += _sep20 + '"' + _k23 + '"' + ":" + ("" + (_kv24 as number));
+    _sep20 = ",";
   }
-  return _s18 + "}";
+  return _s19 + "}";
 }
 
 export function stringifyRecord(v: InferOut<typeof _Schemas.RecordSchema>): string {
@@ -5527,11 +5714,11 @@ function _StrictOrder_cold_root(v: unknown, path: (string | number)[], issues: _
     }
   }
   const _ks33 = Object.keys(_o23);
-  const _set35 = new Set<string>(["id", "status", "amount", "note"]);
-  for (let _i = 0; _i < _ks33.length; _i++) {
-    const _k34 = _ks33[_i]!;
-    if (!_set35.has(_k34)) {
-      issues.push({ path: [...path, _k34], code: "unrecognized_key" });
+  const _set36 = new Set<string>(["id", "status", "amount", "note"]);
+  for (let _i34 = 0; _i34 < _ks33.length; _i34++) {
+    const _k35 = _ks33[_i34]!;
+    if (!_set36.has(_k35)) {
+      issues.push({ path: [...path, _k35], code: "unrecognized_key" });
       _ok24 = false;
     }
   }
@@ -5564,22 +5751,22 @@ export function encodeStrictOrder(
 }
 
 function _StrictOrder_str_root(v: unknown): string {
-  const _so36 = v as _Obj;
-  let _s37 =
+  const _so37 = v as _Obj;
+  let _s38 =
     '{"id":"' +
-    (_so36.id as string) +
+    (_so37.id as string) +
     '","status":"' +
-    (_so36.status as string) +
+    (_so37.status as string) +
     '","amount":' +
-    (_so36.amount as number);
-  const _sp38 = _so36.note;
+    (_so37.amount as number);
+  const _sp39 = _so37.note;
   if (
-    _sp38 !== undefined &&
-    (Object.getPrototypeOf(_so36) === Object.prototype || Object.hasOwn(_so36, "note"))
+    _sp39 !== undefined &&
+    (Object.getPrototypeOf(_so37) === Object.prototype || Object.hasOwn(_so37, "note"))
   ) {
-    _s37 += ',"note":' + _escStr(_sp38 as string);
+    _s38 += ',"note":' + _escStr(_sp39 as string);
   }
-  return _s37 + "}";
+  return _s38 + "}";
 }
 
 export function stringifyStrictOrder(v: InferOut<typeof _Schemas.StrictOrderSchema>): string {
@@ -5921,9 +6108,9 @@ function _StringifyCleanArray_cold_root(
     return false;
   }
   let _ok20 = true;
-  for (let _i33 = 0; _i33 < v.length; _i33++) {
-    path.push(_i33);
-    if (!_StringifyCleanArray_cold_1(v[_i33], path, issues)) _ok20 = false;
+  for (let _i32 = 0; _i32 < v.length; _i32++) {
+    path.push(_i32);
+    if (!_StringifyCleanArray_cold_1(v[_i32], path, issues)) _ok20 = false;
     path.pop();
   }
   if (!_ok20) return false;
@@ -5958,28 +6145,28 @@ export function encodeStringifyCleanArray(
 }
 
 function _StringifyCleanArray_str_root(v: unknown): string {
-  const _sa34 = v as readonly unknown[];
-  const _len35 = _sa34.length;
-  let _s36 = "[";
-  for (let _i37 = 0; _i37 < _len35; _i37++) {
-    const _it38 = _sa34[_i37];
-    const _so39 = _it38 as _Obj;
-    _s36 +=
-      (_i37 ? "," : "") +
+  const _sa33 = v as readonly unknown[];
+  const _len34 = _sa33.length;
+  let _s35 = "[";
+  for (let _i36 = 0; _i36 < _len34; _i36++) {
+    const _it37 = _sa33[_i36];
+    const _so38 = _it37 as _Obj;
+    _s35 +=
+      (_i36 ? "," : "") +
       '{"id":"' +
-      (_so39.id as string) +
+      (_so38.id as string) +
       '","status":"' +
-      (_so39.status as string) +
+      (_so38.status as string) +
       '","amount":' +
-      (_so39.amount as number) +
+      (_so38.amount as number) +
       ',"active":' +
-      (_so39.active ? "true" : "false") +
+      (_so38.active ? "true" : "false") +
       ',"createdAt":"' +
-      (_so39.createdAt as string) +
+      (_so38.createdAt as string) +
       '"}';
   }
-  _s36 += "]";
-  return _s36;
+  _s35 += "]";
+  return _s35;
 }
 
 export function stringifyStringifyCleanArray(
@@ -6298,18 +6485,18 @@ export function encodeStringifyClean(
 }
 
 function _StringifyClean_str_root(v: unknown): string {
-  const _so25 = v as _Obj;
+  const _so24 = v as _Obj;
   return (
     '{"id":"' +
-    (_so25.id as string) +
+    (_so24.id as string) +
     '","status":"' +
-    (_so25.status as string) +
+    (_so24.status as string) +
     '","amount":' +
-    (_so25.amount as number) +
+    (_so24.amount as number) +
     ',"active":' +
-    (_so25.active ? "true" : "false") +
+    (_so24.active ? "true" : "false") +
     ',"createdAt":"' +
-    (_so25.createdAt as string) +
+    (_so24.createdAt as string) +
     '"}'
   );
 }
@@ -6531,24 +6718,24 @@ export function encodeStringifyMixed(
 }
 
 function _StringifyMixed_str_root(v: unknown): string {
-  const _so28 = v as _Obj;
-  const _sp30 = _so28.freeText;
-  let _s29 = '{"id":"' + (_so28.id as string) + '","freeText":' + _escStr(_sp30 as string);
-  const _sp31 = _so28.optNote;
+  const _so27 = v as _Obj;
+  const _sp29 = _so27.freeText;
+  let _s28 = '{"id":"' + (_so27.id as string) + '","freeText":' + _escStr(_sp29 as string);
+  const _sp30 = _so27.optNote;
+  if (
+    _sp30 !== undefined &&
+    (Object.getPrototypeOf(_so27) === Object.prototype || Object.hasOwn(_so27, "optNote"))
+  ) {
+    _s28 += ',"optNote":' + _escStr(_sp30 as string);
+  }
+  const _sp31 = _so27.num;
   if (
     _sp31 !== undefined &&
-    (Object.getPrototypeOf(_so28) === Object.prototype || Object.hasOwn(_so28, "optNote"))
+    (Object.getPrototypeOf(_so27) === Object.prototype || Object.hasOwn(_so27, "num"))
   ) {
-    _s29 += ',"optNote":' + _escStr(_sp31 as string);
+    _s28 += ',"num":' + ("" + (_sp31 as number));
   }
-  const _sp32 = _so28.num;
-  if (
-    _sp32 !== undefined &&
-    (Object.getPrototypeOf(_so28) === Object.prototype || Object.hasOwn(_so28, "num"))
-  ) {
-    _s29 += ',"num":' + ("" + (_sp32 as number));
-  }
-  return _s29 + "}";
+  return _s28 + "}";
 }
 
 export function stringifyStringifyMixed(v: InferOut<typeof _Schemas.StringifyMixedSchema>): string {
@@ -7026,33 +7213,33 @@ function _TypiaArrayRecursive_cold_lazy_Category(
 
 function _TypiaArrayRecursive_str_lazy_Category(v: unknown, _depth = 0): string {
   if (_depth > 128) throw new RangeError("Max stringify depth (128) exceeded");
-  const _so46 = v as _Obj;
-  const _sp47 = _so46.children;
-  const _sa48 = _sp47 as readonly unknown[];
-  const _len49 = _sa48.length;
-  let _s50 = "[";
-  for (let _i51 = 0; _i51 < _len49; _i51++) {
-    const _it52 = _sa48[_i51];
-    _s50 += (_i51 ? "," : "") + _TypiaArrayRecursive_str_lazy_Category(_it52, _depth + 1);
+  const _so44 = v as _Obj;
+  const _sp45 = _so44.children;
+  const _sa46 = _sp45 as readonly unknown[];
+  const _len47 = _sa46.length;
+  let _s48 = "[";
+  for (let _i49 = 0; _i49 < _len47; _i49++) {
+    const _it50 = _sa46[_i49];
+    _s48 += (_i49 ? "," : "") + _TypiaArrayRecursive_str_lazy_Category(_it50, _depth + 1);
   }
-  _s50 += "]";
-  const _sp53 = _so46.code;
-  const _sp54 = _so46.created_at;
-  const _so55 = _sp54 as _Obj;
+  _s48 += "]";
+  const _sp51 = _so44.code;
+  const _sp52 = _so44.created_at;
+  const _so53 = _sp52 as _Obj;
   return (
     '{"children":' +
-    _s50 +
+    _s48 +
     ',"id":' +
-    (_so46.id as number) +
+    (_so44.id as number) +
     ',"code":' +
-    _escStr(_sp53 as string) +
+    _escStr(_sp51 as string) +
     ',"sequence":' +
-    (_so46.sequence as number) +
+    (_so44.sequence as number) +
     ',"created_at":' +
     '{"time":' +
-    (_so55.time as number) +
+    (_so53.time as number) +
     ',"zone":' +
-    (_so55.zone as number) +
+    (_so53.zone as number) +
     "}" +
     "}"
   );
@@ -7167,12 +7354,12 @@ function _TypiaConstantAtomicUnion_own_6(o: _Obj): boolean {
 
 function _TypiaConstantAtomicUnion_is_5(v: unknown): boolean {
   if (typeof v !== "object" || v === null) return false;
-  const _o2 = v as _Obj;
-  const _p3 = _o2.key;
-  if (_p3 !== "key") return false;
-  if (Object.getPrototypeOf(_o2) !== Object.prototype && !_TypiaConstantAtomicUnion_own_6(_o2))
+  const _o1 = v as _Obj;
+  const _p2 = _o1.key;
+  if (_p2 !== "key") return false;
+  if (Object.getPrototypeOf(_o1) !== Object.prototype && !_TypiaConstantAtomicUnion_own_6(_o1))
     return false;
-  if (Array.isArray(_o2)) return false;
+  if (Array.isArray(_o1)) return false;
   return true;
 }
 
@@ -7203,14 +7390,14 @@ function _TypiaConstantAtomicUnion_dec_11(v: unknown): unknown {
 
 function _TypiaConstantAtomicUnion_dec_12(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o6 = v as _Obj;
-  const _r7 = _o6.key;
-  if (_r7 !== "key") return _FAIL;
-  if (Object.getPrototypeOf(_o6) !== Object.prototype && !_TypiaConstantAtomicUnion_own_6(_o6))
+  const _o4 = v as _Obj;
+  const _r5 = _o4.key;
+  if (_r5 !== "key") return _FAIL;
+  if (Object.getPrototypeOf(_o4) !== Object.prototype && !_TypiaConstantAtomicUnion_own_6(_o4))
     return _FAIL;
-  if (Array.isArray(_o6)) return _FAIL;
-  const _out8: Record<string, unknown> = { key: _r7 };
-  return _out8;
+  if (Array.isArray(_o4)) return _FAIL;
+  const _out6: Record<string, unknown> = { key: _r5 };
+  return _out6;
 }
 
 function _TypiaConstantAtomicUnion_cold_13(
@@ -7329,21 +7516,21 @@ function _TypiaConstantAtomicUnion_cold_18(
     });
     return false;
   }
-  const _o26 = v as _Obj;
-  let _ok27 = true;
-  const _fv28 = _o26.key;
-  const _pl29 = Object.getPrototypeOf(_o26) === Object.prototype;
-  if (!(_pl29 && _fv28 === "key")) {
-    if (_pl29 ? "key" in _o26 : Object.hasOwn(_o26, "key")) {
+  const _o24 = v as _Obj;
+  let _ok25 = true;
+  const _fv26 = _o24.key;
+  const _pl27 = Object.getPrototypeOf(_o24) === Object.prototype;
+  if (!(_pl27 && _fv26 === "key")) {
+    if (_pl27 ? "key" in _o24 : Object.hasOwn(_o24, "key")) {
       path.push("key");
-      if (!_TypiaConstantAtomicUnion_cold_19(_fv28, path, issues)) _ok27 = false;
+      if (!_TypiaConstantAtomicUnion_cold_19(_fv26, path, issues)) _ok25 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "key"], code: "missing_key", expected: "key" });
-      _ok27 = false;
+      _ok25 = false;
     }
   }
-  if (!_ok27) return false;
+  if (!_ok25) return false;
   return true;
 }
 
@@ -7368,8 +7555,8 @@ function _TypiaConstantAtomicUnion_str_24(_v: unknown): string {
 }
 
 function _TypiaConstantAtomicUnion_str_25(v: unknown): string {
-  const _so35 = v as _Obj;
-  const _sp36 = _so35.key;
+  const _so32 = v as _Obj;
+  const _sp33 = _so32.key;
   return '{"key":' + '"key"' + "}";
 }
 
@@ -7391,7 +7578,6 @@ function _TypiaConstantAtomicUnion_is_root(v: unknown): boolean {
         _uok0 = _TypiaConstantAtomicUnion_is_4(v);
         break;
       case "object": {
-        const _uo1 = v as _Obj;
         _uok0 = _TypiaConstantAtomicUnion_is_5(v);
         break;
       }
@@ -7408,7 +7594,7 @@ export function isTypiaConstantAtomicUnion(
 }
 
 function _TypiaConstantAtomicUnion_dec_root(v: unknown): unknown {
-  let _ur4: unknown = _FAIL;
+  let _ur3: unknown = _FAIL;
   if (v === null) {
     return _FAIL;
   } else if (Array.isArray(v)) {
@@ -7416,25 +7602,24 @@ function _TypiaConstantAtomicUnion_dec_root(v: unknown): unknown {
   } else {
     switch (typeof v) {
       case "string":
-        _ur4 = _TypiaConstantAtomicUnion_dec_7(v);
-        if (_ur4 === _FAIL) _ur4 = _TypiaConstantAtomicUnion_dec_8(v);
+        _ur3 = _TypiaConstantAtomicUnion_dec_7(v);
+        if (_ur3 === _FAIL) _ur3 = _TypiaConstantAtomicUnion_dec_8(v);
         break;
       case "number":
-        _ur4 = _TypiaConstantAtomicUnion_dec_9(v);
-        if (_ur4 === _FAIL) _ur4 = _TypiaConstantAtomicUnion_dec_10(v);
+        _ur3 = _TypiaConstantAtomicUnion_dec_9(v);
+        if (_ur3 === _FAIL) _ur3 = _TypiaConstantAtomicUnion_dec_10(v);
         break;
       case "boolean":
-        _ur4 = _TypiaConstantAtomicUnion_dec_11(v);
+        _ur3 = _TypiaConstantAtomicUnion_dec_11(v);
         break;
       case "object": {
-        const _uo5 = v as _Obj;
-        _ur4 = _TypiaConstantAtomicUnion_dec_12(v);
+        _ur3 = _TypiaConstantAtomicUnion_dec_12(v);
         break;
       }
     }
   }
-  if (_ur4 === _FAIL) return _FAIL;
-  return _ur4;
+  if (_ur3 === _FAIL) return _FAIL;
+  return _ur3;
 }
 
 function _TypiaConstantAtomicUnion_cold_root(
@@ -7442,106 +7627,82 @@ function _TypiaConstantAtomicUnion_cold_root(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  let _best9: _Issue[] | undefined;
-  let _bd10 = -1;
+  let _best7: _Issue[] | undefined;
+  let _bd8 = -1;
   {
-    const _bi11: _Issue[] = [];
-    if (_TypiaConstantAtomicUnion_cold_13(v, path, _bi11)) return true;
-    let _md12 = 0;
-    for (let _j13 = 0; _j13 < _bi11.length; _j13++) {
-      if (_bi11[_j13]!.path.length > _md12) _md12 = _bi11[_j13]!.path.length;
+    const _bi9: _Issue[] = [];
+    if (_TypiaConstantAtomicUnion_cold_13(v, path, _bi9)) return true;
+    let _md10 = 0;
+    for (let _j11 = 0; _j11 < _bi9.length; _j11++) {
+      if (_bi9[_j11]!.path.length > _md10) _md10 = _bi9[_j11]!.path.length;
     }
-    if (
-      _best9 === undefined ||
-      _md12 > _bd10 ||
-      (_md12 === _bd10 && _bi11.length < _best9.length)
-    ) {
-      _best9 = _bi11;
-      _bd10 = _md12;
+    if (_best7 === undefined || _md10 > _bd8 || (_md10 === _bd8 && _bi9.length < _best7.length)) {
+      _best7 = _bi9;
+      _bd8 = _md10;
     }
   }
   {
-    const _bi14: _Issue[] = [];
-    if (_TypiaConstantAtomicUnion_cold_14(v, path, _bi14)) return true;
-    let _md15 = 0;
-    for (let _j16 = 0; _j16 < _bi14.length; _j16++) {
-      if (_bi14[_j16]!.path.length > _md15) _md15 = _bi14[_j16]!.path.length;
+    const _bi12: _Issue[] = [];
+    if (_TypiaConstantAtomicUnion_cold_14(v, path, _bi12)) return true;
+    let _md13 = 0;
+    for (let _j14 = 0; _j14 < _bi12.length; _j14++) {
+      if (_bi12[_j14]!.path.length > _md13) _md13 = _bi12[_j14]!.path.length;
     }
-    if (
-      _best9 === undefined ||
-      _md15 > _bd10 ||
-      (_md15 === _bd10 && _bi14.length < _best9.length)
-    ) {
-      _best9 = _bi14;
-      _bd10 = _md15;
+    if (_best7 === undefined || _md13 > _bd8 || (_md13 === _bd8 && _bi12.length < _best7.length)) {
+      _best7 = _bi12;
+      _bd8 = _md13;
     }
   }
   {
-    const _bi17: _Issue[] = [];
-    if (_TypiaConstantAtomicUnion_cold_15(v, path, _bi17)) return true;
-    let _md18 = 0;
-    for (let _j19 = 0; _j19 < _bi17.length; _j19++) {
-      if (_bi17[_j19]!.path.length > _md18) _md18 = _bi17[_j19]!.path.length;
+    const _bi15: _Issue[] = [];
+    if (_TypiaConstantAtomicUnion_cold_15(v, path, _bi15)) return true;
+    let _md16 = 0;
+    for (let _j17 = 0; _j17 < _bi15.length; _j17++) {
+      if (_bi15[_j17]!.path.length > _md16) _md16 = _bi15[_j17]!.path.length;
     }
-    if (
-      _best9 === undefined ||
-      _md18 > _bd10 ||
-      (_md18 === _bd10 && _bi17.length < _best9.length)
-    ) {
-      _best9 = _bi17;
-      _bd10 = _md18;
+    if (_best7 === undefined || _md16 > _bd8 || (_md16 === _bd8 && _bi15.length < _best7.length)) {
+      _best7 = _bi15;
+      _bd8 = _md16;
     }
   }
   {
-    const _bi20: _Issue[] = [];
-    if (_TypiaConstantAtomicUnion_cold_16(v, path, _bi20)) return true;
-    let _md21 = 0;
-    for (let _j22 = 0; _j22 < _bi20.length; _j22++) {
-      if (_bi20[_j22]!.path.length > _md21) _md21 = _bi20[_j22]!.path.length;
+    const _bi18: _Issue[] = [];
+    if (_TypiaConstantAtomicUnion_cold_16(v, path, _bi18)) return true;
+    let _md19 = 0;
+    for (let _j20 = 0; _j20 < _bi18.length; _j20++) {
+      if (_bi18[_j20]!.path.length > _md19) _md19 = _bi18[_j20]!.path.length;
     }
-    if (
-      _best9 === undefined ||
-      _md21 > _bd10 ||
-      (_md21 === _bd10 && _bi20.length < _best9.length)
-    ) {
-      _best9 = _bi20;
-      _bd10 = _md21;
+    if (_best7 === undefined || _md19 > _bd8 || (_md19 === _bd8 && _bi18.length < _best7.length)) {
+      _best7 = _bi18;
+      _bd8 = _md19;
     }
   }
   {
-    const _bi23: _Issue[] = [];
-    if (_TypiaConstantAtomicUnion_cold_17(v, path, _bi23)) return true;
-    let _md24 = 0;
-    for (let _j25 = 0; _j25 < _bi23.length; _j25++) {
-      if (_bi23[_j25]!.path.length > _md24) _md24 = _bi23[_j25]!.path.length;
+    const _bi21: _Issue[] = [];
+    if (_TypiaConstantAtomicUnion_cold_17(v, path, _bi21)) return true;
+    let _md22 = 0;
+    for (let _j23 = 0; _j23 < _bi21.length; _j23++) {
+      if (_bi21[_j23]!.path.length > _md22) _md22 = _bi21[_j23]!.path.length;
     }
-    if (
-      _best9 === undefined ||
-      _md24 > _bd10 ||
-      (_md24 === _bd10 && _bi23.length < _best9.length)
-    ) {
-      _best9 = _bi23;
-      _bd10 = _md24;
+    if (_best7 === undefined || _md22 > _bd8 || (_md22 === _bd8 && _bi21.length < _best7.length)) {
+      _best7 = _bi21;
+      _bd8 = _md22;
     }
   }
   {
-    const _bi31: _Issue[] = [];
-    if (_TypiaConstantAtomicUnion_cold_18(v, path, _bi31)) return true;
-    let _md32 = 0;
-    for (let _j33 = 0; _j33 < _bi31.length; _j33++) {
-      if (_bi31[_j33]!.path.length > _md32) _md32 = _bi31[_j33]!.path.length;
+    const _bi28: _Issue[] = [];
+    if (_TypiaConstantAtomicUnion_cold_18(v, path, _bi28)) return true;
+    let _md29 = 0;
+    for (let _j30 = 0; _j30 < _bi28.length; _j30++) {
+      if (_bi28[_j30]!.path.length > _md29) _md29 = _bi28[_j30]!.path.length;
     }
-    if (
-      _best9 === undefined ||
-      _md32 > _bd10 ||
-      (_md32 === _bd10 && _bi31.length < _best9.length)
-    ) {
-      _best9 = _bi31;
-      _bd10 = _md32;
+    if (_best7 === undefined || _md29 > _bd8 || (_md29 === _bd8 && _bi28.length < _best7.length)) {
+      _best7 = _bi28;
+      _bd8 = _md29;
     }
   }
-  if (_best9 !== undefined && _best9.length > 0 && _bd10 > path.length) {
-    for (const issue of _best9) issues.push(issue);
+  if (_best7 !== undefined && _best7.length > 0 && _bd8 > path.length) {
+    for (const issue of _best7) issues.push(issue);
   } else {
     issues.push({ path: [...path], code: "invalid_union" });
   }
@@ -7577,23 +7738,23 @@ export function encodeTypiaConstantAtomicUnion(
 }
 
 function _TypiaConstantAtomicUnion_str_root(v: unknown): string {
-  let _su34: string;
+  let _su31: string;
   if (_TypiaConstantAtomicUnion_is_4(v)) {
-    _su34 = _TypiaConstantAtomicUnion_str_20(v);
+    _su31 = _TypiaConstantAtomicUnion_str_20(v);
   } else if (_TypiaConstantAtomicUnion_is_2(v)) {
-    _su34 = _TypiaConstantAtomicUnion_str_21(v);
+    _su31 = _TypiaConstantAtomicUnion_str_21(v);
   } else if (_TypiaConstantAtomicUnion_is_3(v)) {
-    _su34 = _TypiaConstantAtomicUnion_str_22(v);
+    _su31 = _TypiaConstantAtomicUnion_str_22(v);
   } else if (_TypiaConstantAtomicUnion_is_0(v)) {
-    _su34 = _TypiaConstantAtomicUnion_str_23(v);
+    _su31 = _TypiaConstantAtomicUnion_str_23(v);
   } else if (_TypiaConstantAtomicUnion_is_1(v)) {
-    _su34 = _TypiaConstantAtomicUnion_str_24(v);
+    _su31 = _TypiaConstantAtomicUnion_str_24(v);
   } else if (_TypiaConstantAtomicUnion_is_5(v)) {
-    _su34 = _TypiaConstantAtomicUnion_str_25(v);
+    _su31 = _TypiaConstantAtomicUnion_str_25(v);
   } else {
     throw new RangeError("No union branch matches within the stringify depth limit");
   }
-  return _su34;
+  return _su31;
 }
 
 export function stringifyTypiaConstantAtomicUnion(
@@ -8112,40 +8273,40 @@ function _TypiaObjectHierarchical_cold_20(
     });
     return false;
   }
-  const _o134 = v as _Obj;
-  let _ok135 = true;
-  const _fv136 = _o134.id;
-  const _pl137 = Object.getPrototypeOf(_o134) === Object.prototype;
-  if (!(_pl137 && typeof _fv136 === "number" && Number.isFinite(_fv136))) {
-    if (_pl137 ? "id" in _o134 : Object.hasOwn(_o134, "id")) {
+  const _o132 = v as _Obj;
+  let _ok133 = true;
+  const _fv134 = _o132.id;
+  const _pl135 = Object.getPrototypeOf(_o132) === Object.prototype;
+  if (!(_pl135 && typeof _fv134 === "number" && Number.isFinite(_fv134))) {
+    if (_pl135 ? "id" in _o132 : Object.hasOwn(_o132, "id")) {
       path.push("id");
-      if (!_TypiaObjectHierarchical_cold_14(_fv136, path, issues)) _ok135 = false;
+      if (!_TypiaObjectHierarchical_cold_14(_fv134, path, issues)) _ok133 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "id"], code: "missing_key", expected: "id" });
-      _ok135 = false;
+      _ok133 = false;
     }
   }
-  const _fv138 = _o134.code;
-  if (!(_pl137 && typeof _fv138 === "string")) {
-    if (_pl137 ? "code" in _o134 : Object.hasOwn(_o134, "code")) {
+  const _fv136 = _o132.code;
+  if (!(_pl135 && typeof _fv136 === "string")) {
+    if (_pl135 ? "code" in _o132 : Object.hasOwn(_o132, "code")) {
       path.push("code");
-      if (!_TypiaObjectHierarchical_cold_16(_fv138, path, issues)) _ok135 = false;
+      if (!_TypiaObjectHierarchical_cold_16(_fv136, path, issues)) _ok133 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "code"], code: "missing_key", expected: "code" });
-      _ok135 = false;
+      _ok133 = false;
     }
   }
-  if (Object.hasOwn(_o134, "created_at")) {
+  if (Object.hasOwn(_o132, "created_at")) {
     path.push("created_at");
-    if (!_TypiaObjectHierarchical_cold_18(_o134.created_at, path, issues)) _ok135 = false;
+    if (!_TypiaObjectHierarchical_cold_18(_o132.created_at, path, issues)) _ok133 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "created_at"], code: "missing_key", expected: "created_at" });
-    _ok135 = false;
+    _ok133 = false;
   }
-  if (!_ok135) return false;
+  if (!_ok133) return false;
   return true;
 }
 
@@ -8164,59 +8325,59 @@ function _TypiaObjectHierarchical_cold_21(
       });
       return false;
     }
-    const _o140 = v as _Obj;
-    let _ok141 = true;
-    const _fv142 = _o140.id;
-    const _pl143 = Object.getPrototypeOf(_o140) === Object.prototype;
-    if (!(_pl143 && typeof _fv142 === "number" && Number.isFinite(_fv142))) {
-      if (_pl143 ? "id" in _o140 : Object.hasOwn(_o140, "id")) {
+    const _o137 = v as _Obj;
+    let _ok138 = true;
+    const _fv139 = _o137.id;
+    const _pl140 = Object.getPrototypeOf(_o137) === Object.prototype;
+    if (!(_pl140 && typeof _fv139 === "number" && Number.isFinite(_fv139))) {
+      if (_pl140 ? "id" in _o137 : Object.hasOwn(_o137, "id")) {
         path.push("id");
-        if (!_TypiaObjectHierarchical_cold_14(_fv142, path, issues)) _ok141 = false;
+        if (!_TypiaObjectHierarchical_cold_14(_fv139, path, issues)) _ok138 = false;
         path.pop();
       } else {
         issues.push({ path: [...path, "id"], code: "missing_key", expected: "id" });
-        _ok141 = false;
+        _ok138 = false;
       }
     }
-    if (Object.hasOwn(_o140, "account")) {
+    if (Object.hasOwn(_o137, "account")) {
       path.push("account");
-      if (!_TypiaObjectHierarchical_cold_20(_o140.account, path, issues)) _ok141 = false;
+      if (!_TypiaObjectHierarchical_cold_20(_o137.account, path, issues)) _ok138 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "account"], code: "missing_key", expected: "account" });
-      _ok141 = false;
+      _ok138 = false;
     }
-    const _fv144 = _o140.name;
-    if (!(_pl143 && typeof _fv144 === "string")) {
-      if (_pl143 ? "name" in _o140 : Object.hasOwn(_o140, "name")) {
+    const _fv141 = _o137.name;
+    if (!(_pl140 && typeof _fv141 === "string")) {
+      if (_pl140 ? "name" in _o137 : Object.hasOwn(_o137, "name")) {
         path.push("name");
-        if (!_TypiaObjectHierarchical_cold_16(_fv144, path, issues)) _ok141 = false;
+        if (!_TypiaObjectHierarchical_cold_16(_fv141, path, issues)) _ok138 = false;
         path.pop();
       } else {
         issues.push({ path: [...path, "name"], code: "missing_key", expected: "name" });
-        _ok141 = false;
+        _ok138 = false;
       }
     }
-    const _fv145 = _o140.grade;
-    if (!(_pl143 && typeof _fv145 === "number" && Number.isFinite(_fv145))) {
-      if (_pl143 ? "grade" in _o140 : Object.hasOwn(_o140, "grade")) {
+    const _fv142 = _o137.grade;
+    if (!(_pl140 && typeof _fv142 === "number" && Number.isFinite(_fv142))) {
+      if (_pl140 ? "grade" in _o137 : Object.hasOwn(_o137, "grade")) {
         path.push("grade");
-        if (!_TypiaObjectHierarchical_cold_14(_fv145, path, issues)) _ok141 = false;
+        if (!_TypiaObjectHierarchical_cold_14(_fv142, path, issues)) _ok138 = false;
         path.pop();
       } else {
         issues.push({ path: [...path, "grade"], code: "missing_key", expected: "grade" });
-        _ok141 = false;
+        _ok138 = false;
       }
     }
-    if (Object.hasOwn(_o140, "created_at")) {
+    if (Object.hasOwn(_o137, "created_at")) {
       path.push("created_at");
-      if (!_TypiaObjectHierarchical_cold_18(_o140.created_at, path, issues)) _ok141 = false;
+      if (!_TypiaObjectHierarchical_cold_18(_o137.created_at, path, issues)) _ok138 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "created_at"], code: "missing_key", expected: "created_at" });
-      _ok141 = false;
+      _ok138 = false;
     }
-    if (!_ok141) return false;
+    if (!_ok138) return false;
   }
   return true;
 }
@@ -8235,15 +8396,15 @@ function _TypiaObjectHierarchical_cold_22(
     });
     return false;
   }
-  let _ok147 = true;
-  for (let _i148 = 0; _i148 < v.length; _i148++) {
-    const _it149: unknown = v[_i148];
-    if (typeof _it149 === "string") continue;
-    path.push(_i148);
-    if (!_TypiaObjectHierarchical_cold_16(_it149, path, issues)) _ok147 = false;
+  let _ok143 = true;
+  for (let _i144 = 0; _i144 < v.length; _i144++) {
+    const _it145: unknown = v[_i144];
+    if (typeof _it145 === "string") continue;
+    path.push(_i144);
+    if (!_TypiaObjectHierarchical_cold_16(_it145, path, issues)) _ok143 = false;
     path.pop();
   }
-  if (!_ok147) return false;
+  if (!_ok143) return false;
   return true;
 }
 
@@ -8262,64 +8423,64 @@ function _TypiaObjectHierarchical_cold_19(
       });
       return false;
     }
-    const _o130 = v as _Obj;
-    let _ok131 = true;
-    const _fv132 = _o130.id;
-    const _pl133 = Object.getPrototypeOf(_o130) === Object.prototype;
-    if (!(_pl133 && typeof _fv132 === "number" && Number.isFinite(_fv132))) {
-      if (_pl133 ? "id" in _o130 : Object.hasOwn(_o130, "id")) {
+    const _o128 = v as _Obj;
+    let _ok129 = true;
+    const _fv130 = _o128.id;
+    const _pl131 = Object.getPrototypeOf(_o128) === Object.prototype;
+    if (!(_pl131 && typeof _fv130 === "number" && Number.isFinite(_fv130))) {
+      if (_pl131 ? "id" in _o128 : Object.hasOwn(_o128, "id")) {
         path.push("id");
-        if (!_TypiaObjectHierarchical_cold_14(_fv132, path, issues)) _ok131 = false;
+        if (!_TypiaObjectHierarchical_cold_14(_fv130, path, issues)) _ok129 = false;
         path.pop();
       } else {
         issues.push({ path: [...path, "id"], code: "missing_key", expected: "id" });
-        _ok131 = false;
+        _ok129 = false;
       }
     }
-    if (Object.hasOwn(_o130, "account")) {
+    if (Object.hasOwn(_o128, "account")) {
       path.push("account");
-      if (!_TypiaObjectHierarchical_cold_20(_o130.account, path, issues)) _ok131 = false;
+      if (!_TypiaObjectHierarchical_cold_20(_o128.account, path, issues)) _ok129 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "account"], code: "missing_key", expected: "account" });
-      _ok131 = false;
+      _ok129 = false;
     }
-    if (Object.hasOwn(_o130, "enterprise")) {
+    if (Object.hasOwn(_o128, "enterprise")) {
       path.push("enterprise");
-      if (!_TypiaObjectHierarchical_cold_21(_o130.enterprise, path, issues)) _ok131 = false;
+      if (!_TypiaObjectHierarchical_cold_21(_o128.enterprise, path, issues)) _ok129 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "enterprise"], code: "missing_key", expected: "enterprise" });
-      _ok131 = false;
+      _ok129 = false;
     }
-    if (Object.hasOwn(_o130, "emails")) {
+    if (Object.hasOwn(_o128, "emails")) {
       path.push("emails");
-      if (!_TypiaObjectHierarchical_cold_22(_o130.emails, path, issues)) _ok131 = false;
+      if (!_TypiaObjectHierarchical_cold_22(_o128.emails, path, issues)) _ok129 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "emails"], code: "missing_key", expected: "emails" });
-      _ok131 = false;
+      _ok129 = false;
     }
-    if (Object.hasOwn(_o130, "created_at")) {
+    if (Object.hasOwn(_o128, "created_at")) {
       path.push("created_at");
-      if (!_TypiaObjectHierarchical_cold_18(_o130.created_at, path, issues)) _ok131 = false;
+      if (!_TypiaObjectHierarchical_cold_18(_o128.created_at, path, issues)) _ok129 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "created_at"], code: "missing_key", expected: "created_at" });
-      _ok131 = false;
+      _ok129 = false;
     }
-    const _fv150 = _o130.authorized;
-    if (!(_pl133 && typeof _fv150 === "boolean")) {
-      if (_pl133 ? "authorized" in _o130 : Object.hasOwn(_o130, "authorized")) {
+    const _fv146 = _o128.authorized;
+    if (!(_pl131 && typeof _fv146 === "boolean")) {
+      if (_pl131 ? "authorized" in _o128 : Object.hasOwn(_o128, "authorized")) {
         path.push("authorized");
-        if (!_TypiaObjectHierarchical_cold_17(_fv150, path, issues)) _ok131 = false;
+        if (!_TypiaObjectHierarchical_cold_17(_fv146, path, issues)) _ok129 = false;
         path.pop();
       } else {
         issues.push({ path: [...path, "authorized"], code: "missing_key", expected: "authorized" });
-        _ok131 = false;
+        _ok129 = false;
       }
     }
-    if (!_ok131) return false;
+    if (!_ok129) return false;
   }
   return true;
 }
@@ -8346,113 +8507,113 @@ function _TypiaObjectHierarchical_cold_23(
     });
     return false;
   }
-  let _ok154 = true;
+  let _ok149 = true;
   path.push(0);
-  if (!_TypiaObjectHierarchical_cold_14(v[0], path, issues)) _ok154 = false;
+  if (!_TypiaObjectHierarchical_cold_14(v[0], path, issues)) _ok149 = false;
   path.pop();
   path.push(1);
-  if (!_TypiaObjectHierarchical_cold_14(v[1], path, issues)) _ok154 = false;
+  if (!_TypiaObjectHierarchical_cold_14(v[1], path, issues)) _ok149 = false;
   path.pop();
   path.push(2);
-  if (!_TypiaObjectHierarchical_cold_14(v[2], path, issues)) _ok154 = false;
+  if (!_TypiaObjectHierarchical_cold_14(v[2], path, issues)) _ok149 = false;
   path.pop();
   path.push(3);
-  if (!_TypiaObjectHierarchical_cold_14(v[3], path, issues)) _ok154 = false;
+  if (!_TypiaObjectHierarchical_cold_14(v[3], path, issues)) _ok149 = false;
   path.pop();
-  if (!_ok154) return false;
+  if (!_ok149) return false;
   return true;
 }
 
 function _TypiaObjectHierarchical_str_25(v: unknown): string {
-  const _so162 = v as _Obj;
-  return '{"time":' + (_so162.time as number) + ',"zone":' + (_so162.zone as number) + "}";
+  const _so156 = v as _Obj;
+  return '{"time":' + (_so156.time as number) + ',"zone":' + (_so156.zone as number) + "}";
 }
 
 function _TypiaObjectHierarchical_str_24(v: unknown): string {
-  const _so158 = v as _Obj;
-  const _sp159 = _so158.code;
-  const _sp160 = _so158.name;
-  const _sp161 = _so158.created_at;
+  const _so152 = v as _Obj;
+  const _sp153 = _so152.code;
+  const _sp154 = _so152.name;
+  const _sp155 = _so152.created_at;
   return (
     '{"id":' +
-    (_so158.id as number) +
+    (_so152.id as number) +
     ',"code":' +
-    _escStr(_sp159 as string) +
+    _escStr(_sp153 as string) +
     ',"name":' +
-    _escStr(_sp160 as string) +
+    _escStr(_sp154 as string) +
     ',"sequence":' +
-    (_so158.sequence as number) +
+    (_so152.sequence as number) +
     ',"exclusive":' +
-    (_so158.exclusive ? "true" : "false") +
+    (_so152.exclusive ? "true" : "false") +
     ',"priority":' +
-    (_so158.priority as number) +
+    (_so152.priority as number) +
     ',"created_at":' +
-    _TypiaObjectHierarchical_str_25(_sp161) +
+    _TypiaObjectHierarchical_str_25(_sp155) +
     "}"
   );
 }
 
 function _TypiaObjectHierarchical_str_27(v: unknown): string {
-  const _so167 = v as _Obj;
-  const _sp168 = _so167.code;
-  const _sp169 = _so167.created_at;
+  const _so161 = v as _Obj;
+  const _sp162 = _so161.code;
+  const _sp163 = _so161.created_at;
   return (
     '{"id":' +
-    (_so167.id as number) +
+    (_so161.id as number) +
     ',"code":' +
-    _escStr(_sp168 as string) +
+    _escStr(_sp162 as string) +
     ',"created_at":' +
-    _TypiaObjectHierarchical_str_25(_sp169) +
+    _TypiaObjectHierarchical_str_25(_sp163) +
     "}"
   );
 }
 
 function _TypiaObjectHierarchical_str_26(v: unknown): string {
-  const _so165 = v as _Obj;
-  const _sp166 = _so165.account;
-  const _sp170 = _so165.enterprise;
-  let _sn171 = "null";
-  if (_sp170 !== null) {
-    const _so172 = _sp170 as _Obj;
-    const _sp173 = _so172.account;
-    const _sp174 = _so172.name;
-    const _sp175 = _so172.created_at;
-    _sn171 =
+  const _so159 = v as _Obj;
+  const _sp160 = _so159.account;
+  const _sp164 = _so159.enterprise;
+  let _sn165 = "null";
+  if (_sp164 !== null) {
+    const _so166 = _sp164 as _Obj;
+    const _sp167 = _so166.account;
+    const _sp168 = _so166.name;
+    const _sp169 = _so166.created_at;
+    _sn165 =
       '{"id":' +
-      (_so172.id as number) +
+      (_so166.id as number) +
       ',"account":' +
-      _TypiaObjectHierarchical_str_27(_sp173) +
+      _TypiaObjectHierarchical_str_27(_sp167) +
       ',"name":' +
-      _escStr(_sp174 as string) +
+      _escStr(_sp168 as string) +
       ',"grade":' +
-      (_so172.grade as number) +
+      (_so166.grade as number) +
       ',"created_at":' +
-      _TypiaObjectHierarchical_str_25(_sp175) +
+      _TypiaObjectHierarchical_str_25(_sp169) +
       "}";
   }
-  const _sp176 = _so165.emails;
-  const _sa177 = _sp176 as readonly unknown[];
-  const _len178 = _sa177.length;
-  let _s179 = "[";
-  for (let _i180 = 0; _i180 < _len178; _i180++) {
-    const _it181 = _sa177[_i180];
-    _s179 += (_i180 ? "," : "") + _escStr(_it181 as string);
+  const _sp170 = _so159.emails;
+  const _sa171 = _sp170 as readonly unknown[];
+  const _len172 = _sa171.length;
+  let _s173 = "[";
+  for (let _i174 = 0; _i174 < _len172; _i174++) {
+    const _it175 = _sa171[_i174];
+    _s173 += (_i174 ? "," : "") + _escStr(_it175 as string);
   }
-  _s179 += "]";
-  const _sp182 = _so165.created_at;
+  _s173 += "]";
+  const _sp176 = _so159.created_at;
   return (
     '{"id":' +
-    (_so165.id as number) +
+    (_so159.id as number) +
     ',"account":' +
-    _TypiaObjectHierarchical_str_27(_sp166) +
+    _TypiaObjectHierarchical_str_27(_sp160) +
     ',"enterprise":' +
-    _sn171 +
+    _sn165 +
     ',"emails":' +
-    _s179 +
+    _s173 +
     ',"created_at":' +
-    _TypiaObjectHierarchical_str_25(_sp182) +
+    _TypiaObjectHierarchical_str_25(_sp176) +
     ',"authorized":' +
-    (_so165.authorized ? "true" : "false") +
+    (_so159.authorized ? "true" : "false") +
     "}"
   );
 }
@@ -8606,22 +8767,22 @@ function _TypiaObjectHierarchical_cold_root(
     issues.push({ path: [...path, "account"], code: "missing_key", expected: "account" });
     _ok110 = false;
   }
-  const _fv152 = _o109.href;
-  if (!(_pl112 && typeof _fv152 === "string")) {
+  const _fv147 = _o109.href;
+  if (!(_pl112 && typeof _fv147 === "string")) {
     if (_pl112 ? "href" in _o109 : Object.hasOwn(_o109, "href")) {
       path.push("href");
-      if (!_TypiaObjectHierarchical_cold_16(_fv152, path, issues)) _ok110 = false;
+      if (!_TypiaObjectHierarchical_cold_16(_fv147, path, issues)) _ok110 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "href"], code: "missing_key", expected: "href" });
       _ok110 = false;
     }
   }
-  const _fv153 = _o109.referrer;
-  if (!(_pl112 && typeof _fv153 === "string")) {
+  const _fv148 = _o109.referrer;
+  if (!(_pl112 && typeof _fv148 === "string")) {
     if (_pl112 ? "referrer" in _o109 : Object.hasOwn(_o109, "referrer")) {
       path.push("referrer");
-      if (!_TypiaObjectHierarchical_cold_16(_fv153, path, issues)) _ok110 = false;
+      if (!_TypiaObjectHierarchical_cold_16(_fv148, path, issues)) _ok110 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "referrer"], code: "missing_key", expected: "referrer" });
@@ -8676,46 +8837,46 @@ export function encodeTypiaObjectHierarchical(
 }
 
 function _TypiaObjectHierarchical_str_root(v: unknown): string {
-  const _so156 = v as _Obj;
-  const _sp157 = _so156.channel;
-  const _sp163 = _so156.member;
-  let _sn164 = "null";
-  if (_sp163 !== null) {
-    _sn164 = _TypiaObjectHierarchical_str_26(_sp163);
+  const _so150 = v as _Obj;
+  const _sp151 = _so150.channel;
+  const _sp157 = _so150.member;
+  let _sn158 = "null";
+  if (_sp157 !== null) {
+    _sn158 = _TypiaObjectHierarchical_str_26(_sp157);
   }
-  const _sp183 = _so156.account;
-  const _sp184 = _so156.href;
-  const _sp185 = _so156.referrer;
-  const _sp186 = _so156.ip;
-  const _st187 = _sp186 as readonly unknown[];
-  let _s188 = "[";
-  const _ti189 = _st187[0];
-  _s188 += "" + (_ti189 as number);
-  const _ti190 = _st187[1];
-  _s188 += "," + ("" + (_ti190 as number));
-  const _ti191 = _st187[2];
-  _s188 += "," + ("" + (_ti191 as number));
-  const _ti192 = _st187[3];
-  _s188 += "," + ("" + (_ti192 as number));
-  const _sp193 = _so156.created_at;
+  const _sp177 = _so150.account;
+  const _sp178 = _so150.href;
+  const _sp179 = _so150.referrer;
+  const _sp180 = _so150.ip;
+  const _st181 = _sp180 as readonly unknown[];
+  let _s182 = "[";
+  const _ti183 = _st181[0];
+  _s182 += "" + (_ti183 as number);
+  const _ti184 = _st181[1];
+  _s182 += "," + ("" + (_ti184 as number));
+  const _ti185 = _st181[2];
+  _s182 += "," + ("" + (_ti185 as number));
+  const _ti186 = _st181[3];
+  _s182 += "," + ("" + (_ti186 as number));
+  const _sp187 = _so150.created_at;
   return (
     '{"id":' +
-    (_so156.id as number) +
+    (_so150.id as number) +
     ',"channel":' +
-    _TypiaObjectHierarchical_str_24(_sp157) +
+    _TypiaObjectHierarchical_str_24(_sp151) +
     ',"member":' +
-    _sn164 +
+    _sn158 +
     ',"account":' +
-    _TypiaObjectHierarchical_str_27(_sp183) +
+    _TypiaObjectHierarchical_str_27(_sp177) +
     ',"href":' +
-    _escStr(_sp184 as string) +
+    _escStr(_sp178 as string) +
     ',"referrer":' +
-    _escStr(_sp185 as string) +
+    _escStr(_sp179 as string) +
     ',"ip":' +
-    _s188 +
+    _s182 +
     "]" +
     ',"created_at":' +
-    _TypiaObjectHierarchical_str_25(_sp193) +
+    _TypiaObjectHierarchical_str_25(_sp187) +
     "}"
   );
 }
@@ -8996,28 +9157,28 @@ export function encodeTypiaObjectLiteralProperty(
 }
 
 function _TypiaObjectLiteralProperty_str_root(v: unknown): string {
-  const _so26 = v as _Obj;
-  const _sp27 = _so26["something-interesting-do-you-want?"];
-  const _sp28 = _so26["or-something-crazy-do-you-want?"];
-  const _sp29 = _so26.$id;
-  const _sp30 = _so26.__proto__;
-  const _sp31 = _so26.constructor;
-  const _sp32 = _so26.toString;
+  const _so25 = v as _Obj;
+  const _sp26 = _so25["something-interesting-do-you-want?"];
+  const _sp27 = _so25["or-something-crazy-do-you-want?"];
+  const _sp28 = _so25.$id;
+  const _sp29 = _so25.__proto__;
+  const _sp30 = _so25.constructor;
+  const _sp31 = _so25.toString;
   return (
     '{"123":' +
-    (_so26["123"] as number) +
+    (_so25["123"] as number) +
     ',"something-interesting-do-you-want?":' +
-    _escStr(_sp27 as string) +
+    _escStr(_sp26 as string) +
     ',"or-something-crazy-do-you-want?":' +
-    _escStr(_sp28 as string) +
+    _escStr(_sp27 as string) +
     ',"$id":' +
-    _escStr(_sp29 as string) +
+    _escStr(_sp28 as string) +
     ',"__proto__":' +
-    _escStr(_sp30 as string) +
+    _escStr(_sp29 as string) +
     ',"constructor":' +
-    _escStr(_sp31 as string) +
+    _escStr(_sp30 as string) +
     ',"toString":' +
-    _escStr(_sp32 as string) +
+    _escStr(_sp31 as string) +
     "}"
   );
 }
@@ -9325,63 +9486,63 @@ function _TypiaObjectRecursive_cold_lazy_Department(
 
 function _TypiaObjectRecursive_str_lazy_Department(v: unknown, _depth = 0): string {
   if (_depth > 128) throw new RangeError("Max stringify depth (128) exceeded");
-  const _so42 = v as _Obj;
-  let _s43 = "{";
-  let _sep44 = "";
-  if (Object.hasOwn(_so42, "parent")) {
-    const _sp45 = _so42.parent;
-    if (_sp45 !== undefined) {
-      let _sn46 = "null";
-      if (_sp45 !== null) {
-        _sn46 = _TypiaObjectRecursive_str_lazy_Department(_sp45, _depth + 1);
+  const _so40 = v as _Obj;
+  let _s41 = "{";
+  let _sep42 = "";
+  if (Object.hasOwn(_so40, "parent")) {
+    const _sp43 = _so40.parent;
+    if (_sp43 !== undefined) {
+      let _sn44 = "null";
+      if (_sp43 !== null) {
+        _sn44 = _TypiaObjectRecursive_str_lazy_Department(_sp43, _depth + 1);
       }
-      _s43 += _sep44 + '"parent":' + _sn46;
-      _sep44 = ",";
+      _s41 += _sep42 + '"parent":' + _sn44;
+      _sep42 = ",";
     }
   }
-  if (Object.hasOwn(_so42, "id")) {
-    const _sp47 = _so42.id;
+  if (Object.hasOwn(_so40, "id")) {
+    const _sp45 = _so40.id;
+    if (_sp45 !== undefined) {
+      _s41 += _sep42 + '"id":' + ("" + (_sp45 as number));
+      _sep42 = ",";
+    }
+  }
+  if (Object.hasOwn(_so40, "code")) {
+    const _sp46 = _so40.code;
+    if (_sp46 !== undefined) {
+      _s41 += _sep42 + '"code":' + _escStr(_sp46 as string);
+      _sep42 = ",";
+    }
+  }
+  if (Object.hasOwn(_so40, "name")) {
+    const _sp47 = _so40.name;
     if (_sp47 !== undefined) {
-      _s43 += _sep44 + '"id":' + ("" + (_sp47 as number));
-      _sep44 = ",";
+      _s41 += _sep42 + '"name":' + _escStr(_sp47 as string);
+      _sep42 = ",";
     }
   }
-  if (Object.hasOwn(_so42, "code")) {
-    const _sp48 = _so42.code;
+  if (Object.hasOwn(_so40, "sequence")) {
+    const _sp48 = _so40.sequence;
     if (_sp48 !== undefined) {
-      _s43 += _sep44 + '"code":' + _escStr(_sp48 as string);
-      _sep44 = ",";
+      _s41 += _sep42 + '"sequence":' + ("" + (_sp48 as number));
+      _sep42 = ",";
     }
   }
-  if (Object.hasOwn(_so42, "name")) {
-    const _sp49 = _so42.name;
+  if (Object.hasOwn(_so40, "created_at")) {
+    const _sp49 = _so40.created_at;
     if (_sp49 !== undefined) {
-      _s43 += _sep44 + '"name":' + _escStr(_sp49 as string);
-      _sep44 = ",";
-    }
-  }
-  if (Object.hasOwn(_so42, "sequence")) {
-    const _sp50 = _so42.sequence;
-    if (_sp50 !== undefined) {
-      _s43 += _sep44 + '"sequence":' + ("" + (_sp50 as number));
-      _sep44 = ",";
-    }
-  }
-  if (Object.hasOwn(_so42, "created_at")) {
-    const _sp51 = _so42.created_at;
-    if (_sp51 !== undefined) {
-      const _so52 = _sp51 as _Obj;
-      _s43 +=
-        _sep44 +
+      const _so50 = _sp49 as _Obj;
+      _s41 +=
+        _sep42 +
         '"created_at":' +
         '{"time":' +
-        (_so52.time as number) +
+        (_so50.time as number) +
         ',"zone":' +
-        (_so52.zone as number) +
+        (_so50.zone as number) +
         "}";
     }
   }
-  return _s43 + "}";
+  return _s41 + "}";
 }
 
 function _TypiaObjectRecursive_is_root(v: unknown): boolean {
@@ -9589,14 +9750,14 @@ function _TypiaObjectSimple_cold_4(
 }
 
 function _TypiaObjectSimple_str_6(v: unknown): string {
-  const _so37 = v as _Obj;
+  const _so35 = v as _Obj;
   return (
     '{"x":' +
-    (_so37.x as number) +
+    (_so35.x as number) +
     ',"y":' +
-    (_so37.y as number) +
+    (_so35.y as number) +
     ',"z":' +
-    (_so37.z as number) +
+    (_so35.z as number) +
     "}"
   );
 }
@@ -9731,20 +9892,20 @@ export function encodeTypiaObjectSimple(
 }
 
 function _TypiaObjectSimple_str_root(v: unknown): string {
-  const _so35 = v as _Obj;
-  const _sp36 = _so35.scale;
-  const _sp38 = _so35.position;
-  const _sp39 = _so35.rotate;
-  const _sp40 = _so35.pivot;
+  const _so33 = v as _Obj;
+  const _sp34 = _so33.scale;
+  const _sp36 = _so33.position;
+  const _sp37 = _so33.rotate;
+  const _sp38 = _so33.pivot;
   return (
     '{"scale":' +
-    _TypiaObjectSimple_str_6(_sp36) +
+    _TypiaObjectSimple_str_6(_sp34) +
     ',"position":' +
-    _TypiaObjectSimple_str_6(_sp38) +
+    _TypiaObjectSimple_str_6(_sp36) +
     ',"rotate":' +
-    _TypiaObjectSimple_str_6(_sp39) +
+    _TypiaObjectSimple_str_6(_sp37) +
     ',"pivot":' +
-    _TypiaObjectSimple_str_6(_sp40) +
+    _TypiaObjectSimple_str_6(_sp38) +
     "}"
   );
 }
@@ -10472,14 +10633,14 @@ function _Union20_coldr_1(v: _Obj, path: (string | number)[], issues: _Issue[]):
 }
 
 function _Union20_strr_4(v: _Obj): string {
-  const _sp16 = v.payload;
+  const _sp15 = v.payload;
   return (
     '{"kind":"' +
     (v.kind as string) +
     '","seq":' +
     (v.seq as number) +
     ',"payload":' +
-    _escStr(_sp16 as string) +
+    _escStr(_sp15 as string) +
     "}"
   );
 }
@@ -10570,12 +10731,12 @@ function _Union20_cold_root(v: unknown, path: (string | number)[], issues: _Issu
     issues.push({ path: [...path], code: "invalid_union" });
     return false;
   }
-  const _uo15 = v as _Obj;
-  if (!Object.hasOwn(_uo15, "kind")) {
+  const _uo14 = v as _Obj;
+  if (!Object.hasOwn(_uo14, "kind")) {
     issues.push({ path: [...path, "kind"], code: "missing_key", expected: "kind" });
     return false;
   }
-  switch (_uo15.kind) {
+  switch (_uo14.kind) {
     case "ev_0":
     case "ev_1":
     case "ev_2":
@@ -10596,14 +10757,14 @@ function _Union20_cold_root(v: unknown, path: (string | number)[], issues: _Issu
     case "ev_17":
     case "ev_18":
     case "ev_19":
-      return _Union20_coldr_1(_uo15, path, issues);
+      return _Union20_coldr_1(_uo14, path, issues);
     default:
       issues.push({
         path: [...path, "kind"],
         code: "invalid_enum",
         expected:
           "ev_0 | ev_1 | ev_2 | ev_3 | ev_4 | ev_5 | ev_6 | ev_7 | ev_8 | ev_9 | ev_10 | ev_11 | ev_12 | ev_13 | ev_14 | ev_15 | ev_16 | ev_17 | ev_18 | ev_19",
-        received: _describeType(_uo15.kind),
+        received: _describeType(_uo14.kind),
       });
       return false;
   }
@@ -10633,9 +10794,9 @@ export function encodeUnion20(
 }
 
 function _Union20_str_root(v: unknown): string {
-  const _suo17 = v as _Obj;
-  let _su18: string;
-  switch (_suo17.kind) {
+  const _suo16 = v as _Obj;
+  let _su17: string;
+  switch (_suo16.kind) {
     case "ev_0":
     case "ev_1":
     case "ev_2":
@@ -10656,12 +10817,12 @@ function _Union20_str_root(v: unknown): string {
     case "ev_17":
     case "ev_18":
     case "ev_19":
-      _su18 = _Union20_strr_4(_suo17);
+      _su17 = _Union20_strr_4(_suo16);
       break;
     default:
       throw new TypeError("Invalid union discriminator");
   }
-  return _su18;
+  return _su17;
 }
 
 export function stringifyUnion20(v: InferOut<typeof _Schemas.Union20Schema>): string {
@@ -10764,15 +10925,15 @@ function _UniqueArray_cold_1(v: unknown, path: (string | number)[], issues: _Iss
 
 function _UniqueArray_dec_4(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o23 = v as _Obj;
-  const _r24 = _o23.id;
-  if (typeof _r24 !== "number" || !Number.isInteger(_r24)) return _FAIL;
-  const _r25 = _o23.tag;
-  if (typeof _r25 !== "string") return _FAIL;
-  if (Object.getPrototypeOf(_o23) !== Object.prototype && !_UniqueArray_own_0(_o23)) return _FAIL;
-  if (Array.isArray(_o23)) return _FAIL;
-  const _out26: Record<string, unknown> = { id: _r24, tag: _r25 };
-  return _out26;
+  const _o22 = v as _Obj;
+  const _r23 = _o22.id;
+  if (typeof _r23 !== "number" || !Number.isInteger(_r23)) return _FAIL;
+  const _r24 = _o22.tag;
+  if (typeof _r24 !== "string") return _FAIL;
+  if (Object.getPrototypeOf(_o22) !== Object.prototype && !_UniqueArray_own_0(_o22)) return _FAIL;
+  if (Array.isArray(_o22)) return _FAIL;
+  const _out25: Record<string, unknown> = { id: _r23, tag: _r24 };
+  return _out25;
 }
 
 function _UniqueArray_is_root(v: unknown): boolean {
@@ -10836,15 +10997,15 @@ function _UniqueArray_cold_root(v: unknown, path: (string | number)[], issues: _
     issues.push({ path: [...path], code: "too_big", expected: "<= 10 items" });
     _ok14 = false;
   }
-  for (let _i22 = 0; _i22 < v.length; _i22++) {
-    path.push(_i22);
-    if (!_UniqueArray_cold_1(v[_i22], path, issues)) _ok14 = false;
+  for (let _i21 = 0; _i21 < v.length; _i21++) {
+    path.push(_i21);
+    if (!_UniqueArray_cold_1(v[_i21], path, issues)) _ok14 = false;
     path.pop();
   }
   if (_ok14) {
-    const _ua27: unknown[] = [];
-    for (let _ui28 = 0; _ui28 < v.length; _ui28++) _ua27.push(_UniqueArray_dec_4(v[_ui28]));
-    if (!_hasUniqueItems(_ua27)) {
+    const _ua26: unknown[] = [];
+    for (let _ui27 = 0; _ui27 < v.length; _ui27++) _ua26.push(_UniqueArray_dec_4(v[_ui27]));
+    if (!_hasUniqueItems(_ua26)) {
       issues.push({ path: [...path], code: "not_unique" });
       _ok14 = false;
     }
@@ -10878,33 +11039,69 @@ export function encodeUniqueArray(
 }
 
 function _UniqueArray_str_root(v: unknown): string {
-  const _sa29 = v as readonly unknown[];
-  const _len30 = _sa29.length;
-  let _s31 = "[";
-  for (let _i32 = 0; _i32 < _len30; _i32++) {
-    const _it33 = _sa29[_i32];
-    const _so34 = _it33 as _Obj;
-    const _sp35 = _so34.tag;
-    _s31 +=
-      (_i32 ? "," : "") +
+  const _sa28 = v as readonly unknown[];
+  const _len29 = _sa28.length;
+  let _s30 = "[";
+  for (let _i31 = 0; _i31 < _len29; _i31++) {
+    const _it32 = _sa28[_i31];
+    const _so33 = _it32 as _Obj;
+    const _sp34 = _so33.tag;
+    _s30 +=
+      (_i31 ? "," : "") +
       '{"id":' +
-      (_so34.id as number) +
+      (_so33.id as number) +
       ',"tag":' +
-      _escStr(_sp35 as string) +
+      _escStr(_sp34 as string) +
       "}";
   }
-  _s31 += "]";
-  return _s31;
+  _s30 += "]";
+  return _s30;
 }
 
 export function stringifyUniqueArray(v: InferOut<typeof _Schemas.UniqueArraySchema>): string {
   return _UniqueArray_str_root(v);
 }
 
+function _UniqueArray_coldDom_root(
+  v: unknown,
+  path: (string | number)[],
+  issues: _Issue[],
+): boolean {
+  if (!Array.isArray(v)) {
+    issues.push({
+      path: [...path],
+      code: "invalid_type",
+      expected: "array",
+      received: _describeType(v),
+    });
+    return false;
+  }
+  let _ok35 = true;
+  if (v.length < 1) {
+    issues.push({ path: [...path], code: "too_small", expected: ">= 1 items" });
+    _ok35 = false;
+  }
+  if (v.length > 10) {
+    issues.push({ path: [...path], code: "too_big", expected: "<= 10 items" });
+    _ok35 = false;
+  }
+  for (let _i36 = 0; _i36 < v.length; _i36++) {
+    path.push(_i36);
+    if (!_UniqueArray_cold_1(v[_i36], path, issues)) _ok35 = false;
+    path.pop();
+  }
+  if (_ok35 && !_hasUniqueItems(v)) {
+    issues.push({ path: [...path], code: "not_unique" });
+    _ok35 = false;
+  }
+  if (!_ok35) return false;
+  return true;
+}
+
 export function validateStringifyUniqueArray(v: unknown): _Result<string> {
   if (_UniqueArray_is_root(v)) return _checkedJson(() => _UniqueArray_str_root(v));
   const issues: _Issue[] = [];
-  _UniqueArray_cold_root(v, [], issues);
+  _UniqueArray_coldDom_root(v, [], issues);
   if (issues.length === 0)
     issues.push({
       path: [],

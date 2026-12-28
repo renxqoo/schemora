@@ -1,14 +1,14 @@
 import type { AnySchema, InferIn, InferOut } from "../ir/nodes.ts";
-import { toJsonSchema, type JsonSchemaObject } from "../json-schema/to-json-schema.ts";
+import { toJsonSchema } from "../json-schema/to-json-schema.ts";
 import { refDecode } from "../ref/interpreter.ts";
-import type { Result } from "../ref/result.ts";
+import type { Result } from "../core/result.ts";
+import { jsonTarget, type JsonSchemaObject } from "../core/json-schema-types.ts";
 import {
   makeStandard,
-  jsonTarget,
   type StandardIssue,
   type StandardProps,
   type StandardResult,
-} from "../runtime/index.ts";
+} from "../core/standard.ts";
 
 export type { StandardIssue, StandardProps, StandardResult };
 

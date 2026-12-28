@@ -7,6 +7,12 @@ import {
   type Result,
   type ObjectShape,
 } from "../../src/index.ts";
+import {
+  BUILTIN_CODEC_META,
+  getBuiltinCodecPatternName,
+  isCustomWireBuiltin,
+} from "../../src/ir/builtin-codecs.ts";
+import type { BuiltinCodecId } from "../../src/ir/ast.ts";
 import { compileAndLoadAot } from "./property-support.ts";
 
 type Run = (x: unknown) => Result<unknown>;
@@ -452,4 +458,55 @@ test("I4: partial removes every stacked default through optional and transparent
       }
     });
   }
+});
+
+test("tiered schema prototypes isolate string/object combinators, cache toJsonSchema, and enforce intString options", () => {
+  const num = s.number();
+  const str = s.string();
+  const obj = s.object({ a: s.string() });
+
+  // Prototype isolation
+  expect("strict" in num).toBe(false);
+  expect("trim" in num).toBe(false);
+  expect("strict" in str).toBe(false);
+  expect("trim" in str).toBe(true);
+  expect("trim" in obj).toBe(false);
+  expect("strict" in obj).toBe(true);
+  expect("strict" in obj.optional()).toBe(false);
+  expect("strict" in obj.nullable()).toBe(false);
+  expect("trim" in str.nullable()).toBe(false);
+  expect("trim" in str.undefinable()).toBe(false);
+
+  // Wrapper chains preserve string/object prototypes where sound
+  const describedStr = str.describe("x").trim();
+  expect(describedStr.parse("  hi  ")).toBe("hi");
+  const describedObj = obj.describe("x").strict();
+  expect(describedObj.parse({ a: "ok" })).toEqual({ a: "ok" });
+  expect(describedObj.decode({ a: "ok", extra: 1 }).ok).toBe(false);
+
+  // Bound toJsonSchema getter is cached per schema instance
+  expect(num.toJsonSchema).toBe(num.toJsonSchema);
+  expect(str.toJsonSchema).toBe(str.toJsonSchema);
+  expect(obj.toJsonSchema).toBe(obj.toJsonSchema);
+  const { toJsonSchema: boundToJsonSchema } = obj;
+  expect(boundToJsonSchema()).toEqual(obj.toJsonSchema());
+
+  // Lazy singleton caching for built-in codecs
+  expect(s.codec.intString()).toBe(s.codec.intString());
+  expect(s.codec.intString({ min: 0 })).not.toBe(s.codec.intString());
+
+  // Builtin codec registry stays consistent with tree-shakeable fast-path helpers
+  for (const id of Object.keys(BUILTIN_CODEC_META) as BuiltinCodecId[]) {
+    expect(isCustomWireBuiltin(id)).toBe(BUILTIN_CODEC_META[id].customWire);
+    expect(getBuiltinCodecPatternName(id)).toBe(BUILTIN_CODEC_META[id].patternName);
+  }
+
+  // Type-level contract: intString forbids `safeInt` and `int` options
+  const checkInvalidIntStringOpts = () => {
+    // @ts-expect-error safeInt is fixed on intString
+    s.codec.intString({ safeInt: false });
+    // @ts-expect-error int is fixed on intString
+    s.codec.intString({ int: false });
+  };
+  expect(typeof checkInvalidIntStringOpts).toBe("function");
 });

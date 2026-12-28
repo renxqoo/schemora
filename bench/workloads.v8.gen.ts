@@ -315,54 +315,54 @@ function _Checkout_cold_13(v: unknown, path: (string | number)[], issues: _Issue
     });
     return false;
   }
-  const _o77 = v as _Obj;
-  let _ok78 = true;
-  const _fv79 = _o77.sku;
-  const _pl80 = Object.getPrototypeOf(_o77) === Object.prototype;
-  if (!(_pl80 && typeof _fv79 === "string" && _fv79.length >= 1)) {
-    if (_pl80 ? "sku" in _o77 : _hasOwn(_o77, "sku")) {
+  const _o75 = v as _Obj;
+  let _ok76 = true;
+  const _fv77 = _o75.sku;
+  const _pl78 = Object.getPrototypeOf(_o75) === Object.prototype;
+  if (!(_pl78 && typeof _fv77 === "string" && _fv77.length >= 1)) {
+    if (_pl78 ? "sku" in _o75 : _hasOwn(_o75, "sku")) {
       path.push("sku");
-      if (!_Checkout_cold_4(_fv79, path, issues)) _ok78 = false;
+      if (!_Checkout_cold_4(_fv77, path, issues)) _ok76 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "sku"], code: "missing_key", expected: "sku" });
-      _ok78 = false;
+      _ok76 = false;
     }
   }
-  const _fv81 = _o77.qty;
-  if (!(_pl80 && typeof _fv81 === "number" && _fv81 % 1 === 0 && _fv81 >= 1)) {
-    if (_pl80 ? "qty" in _o77 : _hasOwn(_o77, "qty")) {
+  const _fv79 = _o75.qty;
+  if (!(_pl78 && typeof _fv79 === "number" && _fv79 % 1 === 0 && _fv79 >= 1)) {
+    if (_pl78 ? "qty" in _o75 : _hasOwn(_o75, "qty")) {
       path.push("qty");
-      if (!_Checkout_cold_7(_fv81, path, issues)) _ok78 = false;
+      if (!_Checkout_cold_7(_fv79, path, issues)) _ok76 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "qty"], code: "missing_key", expected: "qty" });
-      _ok78 = false;
+      _ok76 = false;
     }
   }
-  const _fv82 = _o77.price;
-  if (!(_pl80 && typeof _fv82 === "number" && _fv82 % 1 === 0 && _fv82 >= 0)) {
-    if (_pl80 ? "price" in _o77 : _hasOwn(_o77, "price")) {
+  const _fv80 = _o75.price;
+  if (!(_pl78 && typeof _fv80 === "number" && _fv80 % 1 === 0 && _fv80 >= 0)) {
+    if (_pl78 ? "price" in _o75 : _hasOwn(_o75, "price")) {
       path.push("price");
-      if (!_Checkout_cold_5(_fv82, path, issues)) _ok78 = false;
+      if (!_Checkout_cold_5(_fv80, path, issues)) _ok76 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "price"], code: "missing_key", expected: "price" });
-      _ok78 = false;
+      _ok76 = false;
     }
   }
-  const _fv83 = _o77.discount;
-  if (!(_pl80 && typeof _fv83 === "number" && _fv83 % 1 === 0 && _fv83 >= 0)) {
-    if (_pl80 ? "discount" in _o77 : _hasOwn(_o77, "discount")) {
+  const _fv81 = _o75.discount;
+  if (!(_pl78 && typeof _fv81 === "number" && _fv81 % 1 === 0 && _fv81 >= 0)) {
+    if (_pl78 ? "discount" in _o75 : _hasOwn(_o75, "discount")) {
       path.push("discount");
-      if (!_Checkout_cold_5(_fv83, path, issues)) _ok78 = false;
+      if (!_Checkout_cold_5(_fv81, path, issues)) _ok76 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "discount"], code: "missing_key", expected: "discount" });
-      _ok78 = false;
+      _ok76 = false;
     }
   }
-  if (!_ok78) return false;
+  if (!_ok76) return false;
   return true;
 }
 
@@ -376,21 +376,21 @@ function _Checkout_cold_12(v: unknown, path: (string | number)[], issues: _Issue
     });
     return false;
   }
-  let _ok76 = true;
+  let _ok74 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 items" });
-    _ok76 = false;
+    _ok74 = false;
   }
   if (v.length > 100) {
     issues.push({ path: [...path], code: "too_big", expected: "<= 100 items" });
-    _ok76 = false;
+    _ok74 = false;
   }
-  for (let _i85 = 0; _i85 < v.length; _i85++) {
-    path.push(_i85);
-    if (!_Checkout_cold_13(v[_i85], path, issues)) _ok76 = false;
+  for (let _i82 = 0; _i82 < v.length; _i82++) {
+    path.push(_i82);
+    if (!_Checkout_cold_13(v[_i82], path, issues)) _ok74 = false;
     path.pop();
   }
-  if (!_ok76) return false;
+  if (!_ok74) return false;
   return true;
 }
 
@@ -594,63 +594,63 @@ export function encodeCheckout(
 }
 
 function _Checkout_str_root(v: unknown): string {
-  const _so87 = v as _Obj;
-  const _sp88 = _so87.requestId;
-  const _sp89 = _so87.user;
-  const _so90 = _sp89 as _Obj;
-  const _sp91 = _so90.name;
-  const _sp92 = _so90.address;
-  const _so93 = _sp92 as _Obj;
-  const _sp94 = _so93.country;
-  const _sp95 = _so93.city;
-  const _sp96 = _so93.zip;
-  const _sp97 = _so93.street;
-  const _sp98 = _so87.items;
-  const _sa99 = _sp98 as readonly unknown[];
-  const _len100 = _sa99.length;
-  let _s101 = "[";
-  for (let _i102 = 0; _i102 < _len100; _i102++) {
-    const _it103 = _sa99[_i102];
-    const _so104 = _it103 as _Obj;
-    const _sp105 = _so104.sku;
-    _s101 +=
-      (_i102 ? "," : "") +
+  const _so83 = v as _Obj;
+  const _sp84 = _so83.requestId;
+  const _sp85 = _so83.user;
+  const _so86 = _sp85 as _Obj;
+  const _sp87 = _so86.name;
+  const _sp88 = _so86.address;
+  const _so89 = _sp88 as _Obj;
+  const _sp90 = _so89.country;
+  const _sp91 = _so89.city;
+  const _sp92 = _so89.zip;
+  const _sp93 = _so89.street;
+  const _sp94 = _so83.items;
+  const _sa95 = _sp94 as readonly unknown[];
+  const _len96 = _sa95.length;
+  let _s97 = "[";
+  for (let _i98 = 0; _i98 < _len96; _i98++) {
+    const _it99 = _sa95[_i98];
+    const _so100 = _it99 as _Obj;
+    const _sp101 = _so100.sku;
+    _s97 +=
+      (_i98 ? "," : "") +
       '{"sku":' +
-      _escStr(_sp105 as string) +
+      _escStr(_sp101 as string) +
       ',"qty":' +
-      (_so104.qty as number) +
+      (_so100.qty as number) +
       ',"price":' +
-      (_so104.price as number) +
+      (_so100.price as number) +
       ',"discount":' +
-      (_so104.discount as number) +
+      (_so100.discount as number) +
       "}";
   }
-  _s101 += "]";
+  _s97 += "]";
   return (
     '{"requestId":' +
-    _escStr(_sp88 as string) +
+    _escStr(_sp84 as string) +
     ',"timestamp":' +
-    (_so87.timestamp as number) +
+    (_so83.timestamp as number) +
     ',"user":' +
     '{"id":' +
-    (_so90.id as number) +
+    (_so86.id as number) +
     ',"name":' +
-    _escStr(_sp91 as string) +
+    _escStr(_sp87 as string) +
     ',"active":' +
-    (_so90.active ? "true" : "false") +
+    (_so86.active ? "true" : "false") +
     ',"address":' +
     '{"country":' +
-    _escStr(_sp94 as string) +
+    _escStr(_sp90 as string) +
     ',"city":' +
-    _escStr(_sp95 as string) +
+    _escStr(_sp91 as string) +
     ',"zip":' +
-    _escStr(_sp96 as string) +
+    _escStr(_sp92 as string) +
     ',"street":' +
-    _escStr(_sp97 as string) +
+    _escStr(_sp93 as string) +
     "}" +
     "}" +
     ',"items":' +
-    _s101 +
+    _s97 +
     "}"
   );
 }
@@ -970,9 +970,9 @@ function _CleanOrderArray_cold_root(
     return false;
   }
   let _ok20 = true;
-  for (let _i33 = 0; _i33 < v.length; _i33++) {
-    path.push(_i33);
-    if (!_CleanOrderArray_cold_1(v[_i33], path, issues)) _ok20 = false;
+  for (let _i32 = 0; _i32 < v.length; _i32++) {
+    path.push(_i32);
+    if (!_CleanOrderArray_cold_1(v[_i32], path, issues)) _ok20 = false;
     path.pop();
   }
   if (!_ok20) return false;
@@ -1004,28 +1004,28 @@ export function encodeCleanOrderArray(
 }
 
 function _CleanOrderArray_str_root(v: unknown): string {
-  const _sa34 = v as readonly unknown[];
-  const _len35 = _sa34.length;
-  let _s36 = "[";
-  for (let _i37 = 0; _i37 < _len35; _i37++) {
-    const _it38 = _sa34[_i37];
-    const _so39 = _it38 as _Obj;
-    _s36 +=
-      (_i37 ? "," : "") +
+  const _sa33 = v as readonly unknown[];
+  const _len34 = _sa33.length;
+  let _s35 = "[";
+  for (let _i36 = 0; _i36 < _len34; _i36++) {
+    const _it37 = _sa33[_i36];
+    const _so38 = _it37 as _Obj;
+    _s35 +=
+      (_i36 ? "," : "") +
       '{"id":"' +
-      (_so39.id as string) +
+      (_so38.id as string) +
       '","status":"' +
-      (_so39.status as string) +
+      (_so38.status as string) +
       '","amount":' +
-      (_so39.amount as number) +
+      (_so38.amount as number) +
       ',"active":' +
-      (_so39.active ? "true" : "false") +
+      (_so38.active ? "true" : "false") +
       ',"createdAt":"' +
-      (_so39.createdAt as string) +
+      (_so38.createdAt as string) +
       '"}';
   }
-  _s36 += "]";
-  return _s36;
+  _s35 += "]";
+  return _s35;
 }
 
 export function stringifyCleanOrderArray(
@@ -1333,18 +1333,18 @@ export function encodeCleanOrder(
 }
 
 function _CleanOrder_str_root(v: unknown): string {
-  const _so25 = v as _Obj;
+  const _so24 = v as _Obj;
   return (
     '{"id":"' +
-    (_so25.id as string) +
+    (_so24.id as string) +
     '","status":"' +
-    (_so25.status as string) +
+    (_so24.status as string) +
     '","amount":' +
-    (_so25.amount as number) +
+    (_so24.amount as number) +
     ',"active":' +
-    (_so25.active ? "true" : "false") +
+    (_so24.active ? "true" : "false") +
     ',"createdAt":"' +
-    (_so25.createdAt as string) +
+    (_so24.createdAt as string) +
     '"}'
   );
 }
@@ -1685,27 +1685,27 @@ export function encodeMixedOrder(
 }
 
 function _MixedOrder_str_root(v: unknown): string {
-  const _so35 = v as _Obj;
-  let _s36 =
+  const _so34 = v as _Obj;
+  let _s35 =
     '{"id":"' +
-    (_so35.id as string) +
+    (_so34.id as string) +
     '","status":"' +
-    (_so35.status as string) +
+    (_so34.status as string) +
     '","amount":' +
-    (_so35.amount as number) +
+    (_so34.amount as number) +
     ',"active":' +
-    (_so35.active ? "true" : "false") +
+    (_so34.active ? "true" : "false") +
     ',"createdAt":"' +
-    (_so35.createdAt as string) +
+    (_so34.createdAt as string) +
     '"';
-  const _sp37 = _so35.note;
+  const _sp36 = _so34.note;
   if (
-    _sp37 !== undefined &&
-    (Object.getPrototypeOf(_so35) === Object.prototype || _hasOwn(_so35, "note"))
+    _sp36 !== undefined &&
+    (Object.getPrototypeOf(_so34) === Object.prototype || _hasOwn(_so34, "note"))
   ) {
-    _s36 += ',"note":' + _escStr(_sp37 as string);
+    _s35 += ',"note":' + _escStr(_sp36 as string);
   }
-  return _s36 + "}";
+  return _s35 + "}";
 }
 
 export function stringifyMixedOrder(v: InferOut<typeof _Schemas.MixedOrderSchema>): string {
@@ -2015,54 +2015,54 @@ function _NestedPayload_cold_13(v: unknown, path: (string | number)[], issues: _
     });
     return false;
   }
-  const _o94 = v as _Obj;
-  let _ok95 = true;
-  const _fv96 = _o94.sku;
-  const _pl97 = Object.getPrototypeOf(_o94) === Object.prototype;
-  if (!(_pl97 && typeof _fv96 === "string" && _fv96.length >= 1)) {
-    if (_pl97 ? "sku" in _o94 : _hasOwn(_o94, "sku")) {
+  const _o92 = v as _Obj;
+  let _ok93 = true;
+  const _fv94 = _o92.sku;
+  const _pl95 = Object.getPrototypeOf(_o92) === Object.prototype;
+  if (!(_pl95 && typeof _fv94 === "string" && _fv94.length >= 1)) {
+    if (_pl95 ? "sku" in _o92 : _hasOwn(_o92, "sku")) {
       path.push("sku");
-      if (!_NestedPayload_cold_4(_fv96, path, issues)) _ok95 = false;
+      if (!_NestedPayload_cold_4(_fv94, path, issues)) _ok93 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "sku"], code: "missing_key", expected: "sku" });
-      _ok95 = false;
+      _ok93 = false;
     }
   }
-  const _fv98 = _o94.qty;
-  if (!(_pl97 && typeof _fv98 === "number" && _fv98 % 1 === 0 && _fv98 >= 1)) {
-    if (_pl97 ? "qty" in _o94 : _hasOwn(_o94, "qty")) {
+  const _fv96 = _o92.qty;
+  if (!(_pl95 && typeof _fv96 === "number" && _fv96 % 1 === 0 && _fv96 >= 1)) {
+    if (_pl95 ? "qty" in _o92 : _hasOwn(_o92, "qty")) {
       path.push("qty");
-      if (!_NestedPayload_cold_7(_fv98, path, issues)) _ok95 = false;
+      if (!_NestedPayload_cold_7(_fv96, path, issues)) _ok93 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "qty"], code: "missing_key", expected: "qty" });
-      _ok95 = false;
+      _ok93 = false;
     }
   }
-  const _fv99 = _o94.price;
-  if (!(_pl97 && typeof _fv99 === "number" && _fv99 % 1 === 0 && _fv99 >= 0)) {
-    if (_pl97 ? "price" in _o94 : _hasOwn(_o94, "price")) {
+  const _fv97 = _o92.price;
+  if (!(_pl95 && typeof _fv97 === "number" && _fv97 % 1 === 0 && _fv97 >= 0)) {
+    if (_pl95 ? "price" in _o92 : _hasOwn(_o92, "price")) {
       path.push("price");
-      if (!_NestedPayload_cold_5(_fv99, path, issues)) _ok95 = false;
+      if (!_NestedPayload_cold_5(_fv97, path, issues)) _ok93 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "price"], code: "missing_key", expected: "price" });
-      _ok95 = false;
+      _ok93 = false;
     }
   }
-  const _fv100 = _o94.discount;
-  if (!(_pl97 && typeof _fv100 === "number" && _fv100 % 1 === 0 && _fv100 >= 0)) {
-    if (_pl97 ? "discount" in _o94 : _hasOwn(_o94, "discount")) {
+  const _fv98 = _o92.discount;
+  if (!(_pl95 && typeof _fv98 === "number" && _fv98 % 1 === 0 && _fv98 >= 0)) {
+    if (_pl95 ? "discount" in _o92 : _hasOwn(_o92, "discount")) {
       path.push("discount");
-      if (!_NestedPayload_cold_5(_fv100, path, issues)) _ok95 = false;
+      if (!_NestedPayload_cold_5(_fv98, path, issues)) _ok93 = false;
       path.pop();
     } else {
       issues.push({ path: [...path, "discount"], code: "missing_key", expected: "discount" });
-      _ok95 = false;
+      _ok93 = false;
     }
   }
-  if (!_ok95) return false;
+  if (!_ok93) return false;
   return true;
 }
 
@@ -2076,21 +2076,21 @@ function _NestedPayload_cold_12(v: unknown, path: (string | number)[], issues: _
     });
     return false;
   }
-  let _ok93 = true;
+  let _ok91 = true;
   if (v.length < 1) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 1 items" });
-    _ok93 = false;
+    _ok91 = false;
   }
   if (v.length > 100) {
     issues.push({ path: [...path], code: "too_big", expected: "<= 100 items" });
-    _ok93 = false;
+    _ok91 = false;
   }
-  for (let _i102 = 0; _i102 < v.length; _i102++) {
-    path.push(_i102);
-    if (!_NestedPayload_cold_13(v[_i102], path, issues)) _ok93 = false;
+  for (let _i99 = 0; _i99 < v.length; _i99++) {
+    path.push(_i99);
+    if (!_NestedPayload_cold_13(v[_i99], path, issues)) _ok91 = false;
     path.pop();
   }
-  if (!_ok93) return false;
+  if (!_ok91) return false;
   return true;
 }
 
@@ -2332,179 +2332,179 @@ export function encodeNestedPayload(
 }
 
 function _NestedPayload_str_root(v: unknown): string {
-  const _so104 = v as _Obj;
-  let _s105 = "{";
-  let _sep106 = "";
-  if (_hasOwn(_so104, "requestId")) {
-    const _sp107 = _so104.requestId;
-    if (_sp107 !== undefined) {
-      _s105 += _sep106 + '"requestId":' + _escStr(_sp107 as string);
-      _sep106 = ",";
+  const _so100 = v as _Obj;
+  let _s101 = "{";
+  let _sep102 = "";
+  if (_hasOwn(_so100, "requestId")) {
+    const _sp103 = _so100.requestId;
+    if (_sp103 !== undefined) {
+      _s101 += _sep102 + '"requestId":' + _escStr(_sp103 as string);
+      _sep102 = ",";
     }
   }
-  if (_hasOwn(_so104, "timestamp")) {
-    const _sp108 = _so104.timestamp;
-    if (_sp108 !== undefined) {
-      _s105 += _sep106 + '"timestamp":' + ("" + (_sp108 as number));
-      _sep106 = ",";
+  if (_hasOwn(_so100, "timestamp")) {
+    const _sp104 = _so100.timestamp;
+    if (_sp104 !== undefined) {
+      _s101 += _sep102 + '"timestamp":' + ("" + (_sp104 as number));
+      _sep102 = ",";
     }
   }
-  if (_hasOwn(_so104, "user")) {
-    const _sp109 = _so104.user;
-    if (_sp109 !== undefined) {
-      const _so110 = _sp109 as _Obj;
-      let _s111 = "{";
-      let _sep112 = "";
-      if (_hasOwn(_so110, "id")) {
-        const _sp113 = _so110.id;
-        if (_sp113 !== undefined) {
-          _s111 += _sep112 + '"id":' + ("" + (_sp113 as number));
-          _sep112 = ",";
+  if (_hasOwn(_so100, "user")) {
+    const _sp105 = _so100.user;
+    if (_sp105 !== undefined) {
+      const _so106 = _sp105 as _Obj;
+      let _s107 = "{";
+      let _sep108 = "";
+      if (_hasOwn(_so106, "id")) {
+        const _sp109 = _so106.id;
+        if (_sp109 !== undefined) {
+          _s107 += _sep108 + '"id":' + ("" + (_sp109 as number));
+          _sep108 = ",";
         }
       }
-      if (_hasOwn(_so110, "name")) {
-        const _sp114 = _so110.name;
-        if (_sp114 !== undefined) {
-          _s111 += _sep112 + '"name":' + _escStr(_sp114 as string);
-          _sep112 = ",";
+      if (_hasOwn(_so106, "name")) {
+        const _sp110 = _so106.name;
+        if (_sp110 !== undefined) {
+          _s107 += _sep108 + '"name":' + _escStr(_sp110 as string);
+          _sep108 = ",";
         }
       }
-      if (_hasOwn(_so110, "active")) {
-        const _sp115 = _so110.active;
-        if (_sp115 !== undefined) {
-          _s111 += _sep112 + '"active":' + (_sp115 ? "true" : "false");
-          _sep112 = ",";
+      if (_hasOwn(_so106, "active")) {
+        const _sp111 = _so106.active;
+        if (_sp111 !== undefined) {
+          _s107 += _sep108 + '"active":' + (_sp111 ? "true" : "false");
+          _sep108 = ",";
         }
       }
-      if (_hasOwn(_so110, "address")) {
-        const _sp116 = _so110.address;
-        if (_sp116 !== undefined) {
-          const _so117 = _sp116 as _Obj;
-          let _s118 = "{";
-          let _sep119 = "";
-          if (_hasOwn(_so117, "country")) {
-            const _sp120 = _so117.country;
-            if (_sp120 !== undefined) {
-              _s118 += _sep119 + '"country":' + _escStr(_sp120 as string);
-              _sep119 = ",";
+      if (_hasOwn(_so106, "address")) {
+        const _sp112 = _so106.address;
+        if (_sp112 !== undefined) {
+          const _so113 = _sp112 as _Obj;
+          let _s114 = "{";
+          let _sep115 = "";
+          if (_hasOwn(_so113, "country")) {
+            const _sp116 = _so113.country;
+            if (_sp116 !== undefined) {
+              _s114 += _sep115 + '"country":' + _escStr(_sp116 as string);
+              _sep115 = ",";
             }
           }
-          if (_hasOwn(_so117, "city")) {
-            const _sp121 = _so117.city;
-            if (_sp121 !== undefined) {
-              _s118 += _sep119 + '"city":' + _escStr(_sp121 as string);
-              _sep119 = ",";
+          if (_hasOwn(_so113, "city")) {
+            const _sp117 = _so113.city;
+            if (_sp117 !== undefined) {
+              _s114 += _sep115 + '"city":' + _escStr(_sp117 as string);
+              _sep115 = ",";
             }
           }
-          if (_hasOwn(_so117, "zip")) {
-            const _sp122 = _so117.zip;
-            if (_sp122 !== undefined) {
-              _s118 += _sep119 + '"zip":' + _escStr(_sp122 as string);
-              _sep119 = ",";
+          if (_hasOwn(_so113, "zip")) {
+            const _sp118 = _so113.zip;
+            if (_sp118 !== undefined) {
+              _s114 += _sep115 + '"zip":' + _escStr(_sp118 as string);
+              _sep115 = ",";
             }
           }
-          if (_hasOwn(_so117, "street")) {
-            const _sp123 = _so117.street;
-            if (_sp123 !== undefined) {
-              _s118 += _sep119 + '"street":' + _escStr(_sp123 as string);
-              _sep119 = ",";
+          if (_hasOwn(_so113, "street")) {
+            const _sp119 = _so113.street;
+            if (_sp119 !== undefined) {
+              _s114 += _sep115 + '"street":' + _escStr(_sp119 as string);
+              _sep115 = ",";
             }
           }
-          const _kset124 = new Set<string>(["country", "city", "zip", "street"]);
-          const _ks125 = Object.keys(_so117);
-          for (let _i = 0; _i < _ks125.length; _i++) {
-            const _k126 = _ks125[_i]!;
-            if (_kset124.has(_k126)) continue;
-            const _kv127 = _so117[_k126];
-            if (_kv127 === undefined) continue;
-            _s118 += _sep119 + _escStr(_k126) + ":" + (JSON.stringify(_kv127) ?? "null");
-            _sep119 = ",";
+          const _kset120 = new Set<string>(["country", "city", "zip", "street"]);
+          const _ks121 = Object.keys(_so113);
+          for (let _i122 = 0; _i122 < _ks121.length; _i122++) {
+            const _k123 = _ks121[_i122]!;
+            if (_kset120.has(_k123)) continue;
+            const _kv124 = _so113[_k123];
+            if (_kv124 === undefined) continue;
+            _s114 += _sep115 + _escStr(_k123) + ":" + (JSON.stringify(_kv124) ?? "null");
+            _sep115 = ",";
           }
-          _s111 += _sep112 + '"address":' + _s118 + "}";
-          _sep112 = ",";
+          _s107 += _sep108 + '"address":' + _s114 + "}";
+          _sep108 = ",";
         }
       }
-      const _kset128 = new Set<string>(["id", "name", "active", "address"]);
-      const _ks129 = Object.keys(_so110);
-      for (let _i = 0; _i < _ks129.length; _i++) {
-        const _k130 = _ks129[_i]!;
-        if (_kset128.has(_k130)) continue;
-        const _kv131 = _so110[_k130];
-        if (_kv131 === undefined) continue;
-        _s111 += _sep112 + _escStr(_k130) + ":" + (JSON.stringify(_kv131) ?? "null");
-        _sep112 = ",";
+      const _kset125 = new Set<string>(["id", "name", "active", "address"]);
+      const _ks126 = Object.keys(_so106);
+      for (let _i127 = 0; _i127 < _ks126.length; _i127++) {
+        const _k128 = _ks126[_i127]!;
+        if (_kset125.has(_k128)) continue;
+        const _kv129 = _so106[_k128];
+        if (_kv129 === undefined) continue;
+        _s107 += _sep108 + _escStr(_k128) + ":" + (JSON.stringify(_kv129) ?? "null");
+        _sep108 = ",";
       }
-      _s105 += _sep106 + '"user":' + _s111 + "}";
-      _sep106 = ",";
+      _s101 += _sep102 + '"user":' + _s107 + "}";
+      _sep102 = ",";
     }
   }
-  if (_hasOwn(_so104, "items")) {
-    const _sp132 = _so104.items;
-    if (_sp132 !== undefined) {
-      const _sa133 = _sp132 as readonly unknown[];
-      const _len134 = _sa133.length;
-      let _s135 = "[";
-      for (let _i136 = 0; _i136 < _len134; _i136++) {
-        const _it137 = _sa133[_i136];
-        const _so138 = _it137 as _Obj;
-        let _s139 = "{";
-        let _sep140 = "";
-        if (_hasOwn(_so138, "sku")) {
-          const _sp141 = _so138.sku;
+  if (_hasOwn(_so100, "items")) {
+    const _sp130 = _so100.items;
+    if (_sp130 !== undefined) {
+      const _sa131 = _sp130 as readonly unknown[];
+      const _len132 = _sa131.length;
+      let _s133 = "[";
+      for (let _i134 = 0; _i134 < _len132; _i134++) {
+        const _it135 = _sa131[_i134];
+        const _so136 = _it135 as _Obj;
+        let _s137 = "{";
+        let _sep138 = "";
+        if (_hasOwn(_so136, "sku")) {
+          const _sp139 = _so136.sku;
+          if (_sp139 !== undefined) {
+            _s137 += _sep138 + '"sku":' + _escStr(_sp139 as string);
+            _sep138 = ",";
+          }
+        }
+        if (_hasOwn(_so136, "qty")) {
+          const _sp140 = _so136.qty;
+          if (_sp140 !== undefined) {
+            _s137 += _sep138 + '"qty":' + ("" + (_sp140 as number));
+            _sep138 = ",";
+          }
+        }
+        if (_hasOwn(_so136, "price")) {
+          const _sp141 = _so136.price;
           if (_sp141 !== undefined) {
-            _s139 += _sep140 + '"sku":' + _escStr(_sp141 as string);
-            _sep140 = ",";
+            _s137 += _sep138 + '"price":' + ("" + (_sp141 as number));
+            _sep138 = ",";
           }
         }
-        if (_hasOwn(_so138, "qty")) {
-          const _sp142 = _so138.qty;
+        if (_hasOwn(_so136, "discount")) {
+          const _sp142 = _so136.discount;
           if (_sp142 !== undefined) {
-            _s139 += _sep140 + '"qty":' + ("" + (_sp142 as number));
-            _sep140 = ",";
+            _s137 += _sep138 + '"discount":' + ("" + (_sp142 as number));
+            _sep138 = ",";
           }
         }
-        if (_hasOwn(_so138, "price")) {
-          const _sp143 = _so138.price;
-          if (_sp143 !== undefined) {
-            _s139 += _sep140 + '"price":' + ("" + (_sp143 as number));
-            _sep140 = ",";
-          }
+        const _kset143 = new Set<string>(["sku", "qty", "price", "discount"]);
+        const _ks144 = Object.keys(_so136);
+        for (let _i145 = 0; _i145 < _ks144.length; _i145++) {
+          const _k146 = _ks144[_i145]!;
+          if (_kset143.has(_k146)) continue;
+          const _kv147 = _so136[_k146];
+          if (_kv147 === undefined) continue;
+          _s137 += _sep138 + _escStr(_k146) + ":" + (JSON.stringify(_kv147) ?? "null");
+          _sep138 = ",";
         }
-        if (_hasOwn(_so138, "discount")) {
-          const _sp144 = _so138.discount;
-          if (_sp144 !== undefined) {
-            _s139 += _sep140 + '"discount":' + ("" + (_sp144 as number));
-            _sep140 = ",";
-          }
-        }
-        const _kset145 = new Set<string>(["sku", "qty", "price", "discount"]);
-        const _ks146 = Object.keys(_so138);
-        for (let _i = 0; _i < _ks146.length; _i++) {
-          const _k147 = _ks146[_i]!;
-          if (_kset145.has(_k147)) continue;
-          const _kv148 = _so138[_k147];
-          if (_kv148 === undefined) continue;
-          _s139 += _sep140 + _escStr(_k147) + ":" + (JSON.stringify(_kv148) ?? "null");
-          _sep140 = ",";
-        }
-        _s135 += (_i136 ? "," : "") + _s139 + "}";
+        _s133 += (_i134 ? "," : "") + _s137 + "}";
       }
-      _s135 += "]";
-      _s105 += _sep106 + '"items":' + _s135;
-      _sep106 = ",";
+      _s133 += "]";
+      _s101 += _sep102 + '"items":' + _s133;
+      _sep102 = ",";
     }
   }
-  const _kset149 = new Set<string>(["requestId", "timestamp", "user", "items"]);
-  const _ks150 = Object.keys(_so104);
-  for (let _i = 0; _i < _ks150.length; _i++) {
-    const _k151 = _ks150[_i]!;
-    if (_kset149.has(_k151)) continue;
-    const _kv152 = _so104[_k151];
+  const _kset148 = new Set<string>(["requestId", "timestamp", "user", "items"]);
+  const _ks149 = Object.keys(_so100);
+  for (let _i150 = 0; _i150 < _ks149.length; _i150++) {
+    const _k151 = _ks149[_i150]!;
+    if (_kset148.has(_k151)) continue;
+    const _kv152 = _so100[_k151];
     if (_kv152 === undefined) continue;
-    _s105 += _sep106 + _escStr(_k151) + ":" + (JSON.stringify(_kv152) ?? "null");
-    _sep106 = ",";
+    _s101 += _sep102 + _escStr(_k151) + ":" + (JSON.stringify(_kv152) ?? "null");
+    _sep102 = ",";
   }
-  return _s105 + "}";
+  return _s101 + "}";
 }
 
 export function stringifyNestedPayload(v: InferOut<typeof _Schemas.NestedPayloadSchema>): string {
@@ -2764,22 +2764,22 @@ export function encodeOrder(
 }
 
 function _Order_str_root(v: unknown): string {
-  const _so29 = v as _Obj;
-  let _s30 =
+  const _so28 = v as _Obj;
+  let _s29 =
     '{"id":"' +
-    (_so29.id as string) +
+    (_so28.id as string) +
     '","status":"' +
-    (_so29.status as string) +
+    (_so28.status as string) +
     '","amount":' +
-    (_so29.amount as number);
-  const _sp31 = _so29.note;
+    (_so28.amount as number);
+  const _sp30 = _so28.note;
   if (
-    _sp31 !== undefined &&
-    (Object.getPrototypeOf(_so29) === Object.prototype || _hasOwn(_so29, "note"))
+    _sp30 !== undefined &&
+    (Object.getPrototypeOf(_so28) === Object.prototype || _hasOwn(_so28, "note"))
   ) {
-    _s30 += ',"note":' + _escStr(_sp31 as string);
+    _s29 += ',"note":' + _escStr(_sp30 as string);
   }
-  return _s30 + "}";
+  return _s29 + "}";
 }
 
 export function stringifyOrder(v: InferOut<typeof _Schemas.OrderSchema>): string {
@@ -2906,15 +2906,15 @@ function _Page_cold_5(v: unknown, path: (string | number)[], issues: _Issue[]): 
 
 function _Page_coldEnc_7(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_Page_cold_3(v, path, issues)) return false;
-  const _ce27: unknown = "" + (v as number);
-  if (!_Page_cold_4(_ce27, path, issues)) return false;
+  const _ce26: unknown = "" + (v as number);
+  if (!_Page_cold_4(_ce26, path, issues)) return false;
   return true;
 }
 
 function _Page_coldEnc_8(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_Page_cold_6(v, path, issues)) return false;
-  const _ce28: unknown = "" + (v as number);
-  if (!_Page_cold_4(_ce28, path, issues)) return false;
+  const _ce27: unknown = "" + (v as number);
+  if (!_Page_cold_4(_ce27, path, issues)) return false;
   return true;
 }
 
@@ -3006,20 +3006,20 @@ export function parsePage(v: unknown): InferOut<typeof _Schemas.PageSchema> {
 
 function _Page_enc_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o19 = v as _Obj;
-  const _r20 = _o19.page;
-  if (Object.getPrototypeOf(_o19) !== Object.prototype && !_Page_own_0(_o19)) return _FAIL;
-  if (Array.isArray(_o19)) return _FAIL;
-  if (typeof _r20 !== "number" || !Number.isSafeInteger(_r20) || _r20 < 1) return _FAIL;
-  const _ce21: unknown = "" + _r20;
-  if (typeof _ce21 !== "string" || !_Page_re0.test(_ce21)) return _FAIL;
-  const _r22 = _o19.limit;
-  if (typeof _r22 !== "number" || !Number.isSafeInteger(_r22) || _r22 < 1 || _r22 > 100)
+  const _o18 = v as _Obj;
+  const _r19 = _o18.page;
+  if (Object.getPrototypeOf(_o18) !== Object.prototype && !_Page_own_0(_o18)) return _FAIL;
+  if (Array.isArray(_o18)) return _FAIL;
+  if (typeof _r19 !== "number" || !Number.isSafeInteger(_r19) || _r19 < 1) return _FAIL;
+  const _ce20: unknown = "" + _r19;
+  if (typeof _ce20 !== "string" || !_Page_re0.test(_ce20)) return _FAIL;
+  const _r21 = _o18.limit;
+  if (typeof _r21 !== "number" || !Number.isSafeInteger(_r21) || _r21 < 1 || _r21 > 100)
     return _FAIL;
-  const _ce23: unknown = "" + _r22;
-  if (typeof _ce23 !== "string" || !_Page_re0.test(_ce23)) return _FAIL;
-  const _out24: Record<string, unknown> = { page: _ce21, limit: _ce23 };
-  return _out24;
+  const _ce22: unknown = "" + _r21;
+  if (typeof _ce22 !== "string" || !_Page_re0.test(_ce22)) return _FAIL;
+  const _out23: Record<string, unknown> = { page: _ce20, limit: _ce22 };
+  return _out23;
 }
 
 function _Page_coldEnc_root(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
@@ -3032,25 +3032,25 @@ function _Page_coldEnc_root(v: unknown, path: (string | number)[], issues: _Issu
     });
     return false;
   }
-  const _o25 = v as _Obj;
-  let _ok26 = true;
-  if (_hasOwn(_o25, "page")) {
+  const _o24 = v as _Obj;
+  let _ok25 = true;
+  if (_hasOwn(_o24, "page")) {
     path.push("page");
-    if (!_Page_coldEnc_7(_o25.page, path, issues)) _ok26 = false;
+    if (!_Page_coldEnc_7(_o24.page, path, issues)) _ok25 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "page"], code: "missing_key", expected: "page" });
-    _ok26 = false;
+    _ok25 = false;
   }
-  if (_hasOwn(_o25, "limit")) {
+  if (_hasOwn(_o24, "limit")) {
     path.push("limit");
-    if (!_Page_coldEnc_8(_o25.limit, path, issues)) _ok26 = false;
+    if (!_Page_coldEnc_8(_o24.limit, path, issues)) _ok25 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "limit"], code: "missing_key", expected: "limit" });
-    _ok26 = false;
+    _ok25 = false;
   }
-  if (!_ok26) return false;
+  if (!_ok25) return false;
   return true;
 }
 
@@ -3067,11 +3067,11 @@ export function encodePage(
 }
 
 function _Page_str_root(v: unknown): string {
-  const _so30 = v as _Obj;
-  const _sp31 = _so30.page;
-  const _sp32 = _so30.limit;
+  const _so28 = v as _Obj;
+  const _sp29 = _so28.page;
+  const _sp30 = _so28.limit;
   return (
-    '{"page":' + '"' + (_sp31 as number) + '"' + ',"limit":' + '"' + (_sp32 as number) + '"' + "}"
+    '{"page":' + '"' + (_sp29 as number) + '"' + ',"limit":' + '"' + (_sp30 as number) + '"' + "}"
   );
 }
 
@@ -3193,14 +3193,14 @@ function _Union20_coldr_2(v: _Obj, path: (string | number)[], issues: _Issue[]):
 }
 
 function _Union20_strr_5(v: _Obj): string {
-  const _sp16 = v.payload;
+  const _sp15 = v.payload;
   return (
     '{"kind":"' +
     (v.kind as string) +
     '","seq":' +
     (v.seq as number) +
     ',"payload":' +
-    _escStr(_sp16 as string) +
+    _escStr(_sp15 as string) +
     "}"
   );
 }
@@ -3243,12 +3243,12 @@ function _Union20_cold_root(v: unknown, path: (string | number)[], issues: _Issu
     issues.push({ path: [...path], code: "invalid_union" });
     return false;
   }
-  const _uo15 = v as _Obj;
-  if (!_hasOwn(_uo15, "kind")) {
+  const _uo14 = v as _Obj;
+  if (!_hasOwn(_uo14, "kind")) {
     issues.push({ path: [...path, "kind"], code: "missing_key", expected: "kind" });
     return false;
   }
-  switch (_uo15.kind) {
+  switch (_uo14.kind) {
     case "ev_0":
     case "ev_1":
     case "ev_2":
@@ -3269,14 +3269,14 @@ function _Union20_cold_root(v: unknown, path: (string | number)[], issues: _Issu
     case "ev_17":
     case "ev_18":
     case "ev_19":
-      return _Union20_coldr_2(_uo15, path, issues);
+      return _Union20_coldr_2(_uo14, path, issues);
     default:
       issues.push({
         path: [...path, "kind"],
         code: "invalid_enum",
         expected:
           "ev_0 | ev_1 | ev_2 | ev_3 | ev_4 | ev_5 | ev_6 | ev_7 | ev_8 | ev_9 | ev_10 | ev_11 | ev_12 | ev_13 | ev_14 | ev_15 | ev_16 | ev_17 | ev_18 | ev_19",
-        received: _describeType(_uo15.kind),
+        received: _describeType(_uo14.kind),
       });
       return false;
   }
@@ -3306,9 +3306,9 @@ export function encodeUnion20(
 }
 
 function _Union20_str_root(v: unknown): string {
-  const _suo17 = v as _Obj;
-  let _su18: string;
-  switch (_suo17.kind) {
+  const _suo16 = v as _Obj;
+  let _su17: string;
+  switch (_suo16.kind) {
     case "ev_0":
     case "ev_1":
     case "ev_2":
@@ -3329,12 +3329,12 @@ function _Union20_str_root(v: unknown): string {
     case "ev_17":
     case "ev_18":
     case "ev_19":
-      _su18 = _Union20_strr_5(_suo17);
+      _su17 = _Union20_strr_5(_suo16);
       break;
     default:
       throw new TypeError("Invalid union discriminator");
   }
-  return _su18;
+  return _su17;
 }
 
 export function stringifyUnion20(v: InferOut<typeof _Schemas.Union20Schema>): string {
