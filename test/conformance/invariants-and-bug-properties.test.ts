@@ -1166,12 +1166,14 @@ describe("Invariant I11: Zero-Eval, Browser-Safe Root & Real Tree-Shaking Proof"
     const srcFiles = await walkTs(srcDir);
     const adj = new Map<string, string[]>();
     for (const file of srcFiles) {
-      const rel = path.relative(srcDir, file);
-      const raw = (await fsp.readFile(file, "utf8")).replace(/^#!.*\n/, "");
+      const rel = path.relative(srcDir, file).replaceAll("\\", "/");
+      const raw = (await fsp.readFile(file, "utf8")).replace(/^#![^\r\n]*\r?\n/, "");
       const deps: string[] = [];
       for (const imp of tsScanner.scanImports(raw)) {
         if (imp.path.startsWith(".")) {
-          deps.push(path.relative(srcDir, path.resolve(path.dirname(file), imp.path)));
+          deps.push(
+            path.relative(srcDir, path.resolve(path.dirname(file), imp.path)).replaceAll("\\", "/"),
+          );
         }
       }
       adj.set(rel, deps);
@@ -1199,7 +1201,7 @@ describe("Invariant I11: Zero-Eval, Browser-Safe Root & Real Tree-Shaking Proof"
     const layerOf = (rel: string): string => {
       if (rel.startsWith("compiler/mid/")) return "compiler/mid";
       if (rel.startsWith("compiler/codegen/")) return "compiler/codegen";
-      const slash = rel.indexOf(path.sep);
+      const slash = rel.indexOf("/");
       return slash === -1 ? rel : rel.slice(0, slash);
     };
     const layerGraph = new Map<string, Set<string>>();
