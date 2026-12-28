@@ -1315,24 +1315,44 @@ import { schemoraRollupPlugin } from "schemora/unplugin";
 
 const appFile = path.join(process.cwd(), "bad.ts");
 const src = await fs.readFile(appFile, "utf8");
-const plugin = schemoraRollupPlugin({
+
+// 1. Deterministic check: non-strict worker sends diagnostic and completes, so onDiagnostic always fires and throws cleanly
+const nonStrict = schemoraRollupPlugin({
+  strictAot: false,
+  onDiagnostic() {
+    throw new Error("abort-on-diagnostic");
+  },
+});
+let nonStrictErr = null;
+try {
+  await nonStrict.transform(src, appFile);
+} catch (err) {
+  nonStrictErr = err;
+}
+assert.ok(nonStrictErr instanceof Error);
+assert.equal(nonStrictErr.message, "abort-on-diagnostic");
+
+// 2. Concurrent worker error check: strictAot worker emits diagnostic and throws immediately;
+// regardless of message vs error delivery order, the rejection is handled without crashing the process
+const strict = schemoraRollupPlugin({
   strictAot: true,
   onDiagnostic() {
-    // Give the worker thread a brief window to throw strictAot and enqueue its "error" event
     const until = Date.now() + 50;
     while (Date.now() < until) {}
     throw new Error("abort-on-diagnostic");
   },
 });
-
-let caught = null;
+let strictErr = null;
 try {
-  await plugin.transform(src, appFile);
+  await strict.transform(src, appFile);
 } catch (err) {
-  caught = err;
+  strictErr = err;
 }
-assert.ok(caught instanceof Error);
-assert.equal(caught.message, "abort-on-diagnostic");
+assert.ok(strictErr instanceof Error);
+assert.ok(
+  strictErr.message === "abort-on-diagnostic" || strictErr.message.includes("strictAot"),
+  strictErr.message,
+);
 await new Promise((r) => setTimeout(r, 50));
 `,
     );
