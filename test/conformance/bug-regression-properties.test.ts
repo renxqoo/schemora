@@ -2378,7 +2378,7 @@ export const pureRefine = s.compile(
       expect(transformed!.code).toContain("makeCheck(s.coerce.int())");
       expect(transformed!.code).toContain(".default(s.int())");
       // Pure s-chain still rewrites to internal schema import for tree-shaking
-      expect(transformed!.code).toContain(schemaPath);
+      expect(transformed!.code).toContain(JSON.stringify(schemaPath));
 
       const outDir = path.join(tmpDir, "out");
       const built = await Bun.build({
@@ -2396,7 +2396,7 @@ export const pureRefine = s.compile(
         ],
       });
       expect(built.success).toBe(true);
-      const mod = (await import(path.join(outDir, "app.js"))) as {
+      const mod = (await import(pathToFileURL(path.join(outDir, "app.js")).href)) as {
         helperSchema: {
           is: (v: unknown) => boolean;
           decode: (v: unknown) => Result<{ x: unknown; nested: Schema<number> }>;
