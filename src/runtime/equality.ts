@@ -1,7 +1,151 @@
 import type { Issue, PathSegment } from "../core/result.ts";
 import { setSafeProp } from "../core/utils.ts";
+import { isRealBlob, isRealMap, isRealSet, isRealUint8Array } from "./helpers.ts";
 
 const ARRAY_INDEX_RE = /^(0|[1-9][0-9]*)$/;
+const DETACHED_AB = Symbol("detached");
+const NOT_BRAND = Symbol("not_brand");
+
+function callProtoGetter(proto: object, key: string, target: object): unknown {
+  const desc = Object.getOwnPropertyDescriptor(proto, key);
+  if (desc !== undefined && "get" in desc && typeof desc.get === "function") {
+    return desc.get.call(target);
+  }
+  return (target as Record<string, unknown>)[key];
+}
+
+function tryReadDate(v: object): number | typeof NOT_BRAND {
+  if (!(v instanceof Date)) return NOT_BRAND;
+  try {
+    return Date.prototype.getTime.call(v);
+  } catch {
+    return NOT_BRAND;
+  }
+}
+
+function tryReadRegExp(v: object): { readonly source: string; readonly flags: string } | null {
+  if (!(v instanceof RegExp)) return null;
+  try {
+    return {
+      source: String(callProtoGetter(RegExp.prototype, "source", v)),
+      flags: String(callProtoGetter(RegExp.prototype, "flags", v)),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function isArrayBufferDetached(buf: unknown): boolean {
+  if (!(buf instanceof ArrayBuffer)) return false;
+  try {
+    const desc = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, "detached");
+    if (desc !== undefined && "get" in desc && typeof desc.get === "function") {
+      return Boolean(desc.get.call(buf));
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+type ViewInfo =
+  | { readonly kind: "dataview"; readonly detached: boolean; readonly byteLength: number }
+  | { readonly kind: "typed"; readonly detached: boolean; readonly byteLength: number };
+
+function inspectView(v: ArrayBufferView): ViewInfo | null {
+  try {
+    const buf = callProtoGetter(DataView.prototype, "buffer", v);
+    const detached = isArrayBufferDetached(buf);
+    let byteLength = -1;
+    if (!detached) {
+      try {
+        byteLength = callProtoGetter(DataView.prototype, "byteLength", v) as number;
+      } catch {
+        byteLength = -1;
+      }
+    }
+    return { kind: "dataview", detached, byteLength };
+  } catch {
+    // Not a [[DataView]] internal slot; check %TypedArray%
+  }
+  const taProto: unknown = Object.getPrototypeOf(Uint8Array.prototype);
+  if (taProto === null || typeof taProto !== "object") return null;
+  try {
+    const buf = callProtoGetter(taProto, "buffer", v);
+    const detached = isArrayBufferDetached(buf);
+    let byteLength = -1;
+    if (!detached) {
+      try {
+        byteLength = callProtoGetter(taProto, "byteLength", v) as number;
+      } catch {
+        byteLength = -1;
+      }
+    }
+    return { kind: "typed", detached, byteLength };
+  } catch {
+    return null;
+  }
+}
+
+function tryReadArrayBuffer(v: object): Uint8Array | typeof DETACHED_AB | null {
+  if (!(v instanceof ArrayBuffer)) return null;
+  try {
+    const desc = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, "detached");
+    if (
+      desc !== undefined &&
+      "get" in desc &&
+      typeof desc.get === "function" &&
+      Boolean(desc.get.call(v))
+    ) {
+      return DETACHED_AB;
+    }
+    const len = callProtoGetter(ArrayBuffer.prototype, "byteLength", v) as number;
+    return len === 0 ? new Uint8Array(0) : new Uint8Array(v);
+  } catch {
+    return null;
+  }
+}
+
+function tryReadSharedArrayBuffer(v: object): Uint8Array | null {
+  if (typeof SharedArrayBuffer !== "function" || !(v instanceof SharedArrayBuffer)) return null;
+  try {
+    const len = callProtoGetter(SharedArrayBuffer.prototype as object, "byteLength", v) as number;
+    return len === 0 ? new Uint8Array(0) : new Uint8Array(v);
+  } catch {
+    return null;
+  }
+}
+
+function tryReadUrlHref(v: object): string | null {
+  if (typeof URL !== "function" || !(v instanceof URL)) return null;
+  try {
+    return String(callProtoGetter(URL.prototype, "href", v));
+  } catch {
+    return null;
+  }
+}
+
+function tryReadSearchParams(v: object): string | null {
+  if (typeof URLSearchParams !== "function" || !(v instanceof URLSearchParams)) return null;
+  try {
+    return URLSearchParams.prototype.toString.call(v);
+  } catch {
+    return null;
+  }
+}
+
+function tryUnbox<T>(
+  v: object,
+  ctor: abstract new (...args: never[]) => object,
+  read: (target: object) => T,
+): T | typeof NOT_BRAND {
+  if (!(v instanceof ctor)) return NOT_BRAND;
+  try {
+    return read(v);
+  } catch {
+    return NOT_BRAND;
+  }
+}
 
 // An explicit stack lets untyped data be much deeper than the JS call stack.
 // Only active ancestor pairs break cycles. A failed unordered candidate must
@@ -55,31 +199,44 @@ function* compareObjects(a: object, b: object): Comparison {
     return true;
   }
 
-  if (a instanceof Date || b instanceof Date) {
-    if (!(a instanceof Date) || !(b instanceof Date)) return false;
-    const ta = a.getTime();
-    const tb = b.getTime();
-    return ta === tb || (Number.isNaN(ta) && Number.isNaN(tb));
+  const dateA = tryReadDate(a);
+  const dateB = tryReadDate(b);
+  if (dateA !== NOT_BRAND || dateB !== NOT_BRAND) {
+    if (dateA === NOT_BRAND || dateB === NOT_BRAND) return false;
+    return dateA === dateB || (Number.isNaN(dateA) && Number.isNaN(dateB));
   }
 
-  if (a instanceof RegExp || b instanceof RegExp) {
-    if (!(a instanceof RegExp) || !(b instanceof RegExp)) return false;
-    return a.source === b.source && a.flags === b.flags;
+  const reA = tryReadRegExp(a);
+  const reB = tryReadRegExp(b);
+  if (reA !== null || reB !== null) {
+    if (reA === null || reB === null) return false;
+    return reA.source === reB.source && reA.flags === reB.flags;
   }
 
   if (ArrayBuffer.isView(a) || ArrayBuffer.isView(b)) {
     if (!ArrayBuffer.isView(a) || !ArrayBuffer.isView(b)) return false;
     if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
-    if (a.byteLength !== b.byteLength) return false;
-    if (a instanceof Uint8Array && b instanceof Uint8Array) {
-      for (let i = 0; i < a.byteLength; i++) {
-        if (a[i] !== b[i]) return false;
+    const infoA = inspectView(a);
+    const infoB = inspectView(b);
+    if (infoA === null || infoB === null) return infoA === infoB;
+    if (infoA.kind !== infoB.kind) return false;
+    if (infoA.detached !== infoB.detached) return false;
+    if (infoA.detached) return true;
+    if (infoA.byteLength === -1 || infoB.byteLength === -1) {
+      return infoA.byteLength === infoB.byteLength;
+    }
+    if (infoA.byteLength !== infoB.byteLength) return false;
+    if (infoA.kind === "dataview") {
+      for (let i = 0; i < infoA.byteLength; i++) {
+        if (DataView.prototype.getUint8.call(a, i) !== DataView.prototype.getUint8.call(b, i)) {
+          return false;
+        }
       }
       return true;
     }
-    if (a instanceof DataView && b instanceof DataView) {
-      for (let i = 0; i < a.byteLength; i++) {
-        if (a.getUint8(i) !== b.getUint8(i)) return false;
+    if (a instanceof Uint8Array && b instanceof Uint8Array) {
+      for (let i = 0; i < infoA.byteLength; i++) {
+        if (a[i] !== b[i]) return false;
       }
       return true;
     }
@@ -94,46 +251,43 @@ function* compareObjects(a: object, b: object): Comparison {
     return true;
   }
 
-  if (a instanceof ArrayBuffer || b instanceof ArrayBuffer) {
-    if (!(a instanceof ArrayBuffer) || !(b instanceof ArrayBuffer)) return false;
-    if (a.byteLength !== b.byteLength) return false;
-    const va = new Uint8Array(a);
-    const vb = new Uint8Array(b);
-    for (let i = 0; i < va.byteLength; i++) {
-      if (va[i] !== vb[i]) return false;
+  const abA = tryReadArrayBuffer(a);
+  const abB = tryReadArrayBuffer(b);
+  if (abA !== null || abB !== null) {
+    if (abA === null || abB === null) return false;
+    if (abA === DETACHED_AB || abB === DETACHED_AB) return abA === abB;
+    if (abA.byteLength !== abB.byteLength) return false;
+    for (let i = 0; i < abA.byteLength; i++) {
+      if (abA[i] !== abB[i]) return false;
     }
     return true;
   }
 
-  if (
-    typeof SharedArrayBuffer === "function" &&
-    (a instanceof SharedArrayBuffer || b instanceof SharedArrayBuffer)
-  ) {
-    if (!(a instanceof SharedArrayBuffer) || !(b instanceof SharedArrayBuffer)) return false;
-    if (a.byteLength !== b.byteLength) return false;
-    const va = new Uint8Array(a);
-    const vb = new Uint8Array(b);
-    for (let i = 0; i < va.byteLength; i++) {
-      if (va[i] !== vb[i]) return false;
+  const sabA = tryReadSharedArrayBuffer(a);
+  const sabB = tryReadSharedArrayBuffer(b);
+  if (sabA !== null || sabB !== null) {
+    if (sabA === null || sabB === null) return false;
+    if (sabA.byteLength !== sabB.byteLength) return false;
+    for (let i = 0; i < sabA.byteLength; i++) {
+      if (sabA[i] !== sabB[i]) return false;
     }
     return true;
   }
 
-  if (typeof Blob === "function" && (a instanceof Blob || b instanceof Blob)) {
+  if (isRealBlob(a) || isRealBlob(b)) {
     return a === b;
   }
 
-  if (typeof URL === "function" && (a instanceof URL || b instanceof URL)) {
-    return a instanceof URL && b instanceof URL && a.href === b.href;
+  const urlA = tryReadUrlHref(a);
+  const urlB = tryReadUrlHref(b);
+  if (urlA !== null || urlB !== null) {
+    return urlA !== null && urlB !== null && urlA === urlB;
   }
 
-  if (
-    typeof URLSearchParams === "function" &&
-    (a instanceof URLSearchParams || b instanceof URLSearchParams)
-  ) {
-    return (
-      a instanceof URLSearchParams && b instanceof URLSearchParams && a.toString() === b.toString()
-    );
+  const spA = tryReadSearchParams(a);
+  const spB = tryReadSearchParams(b);
+  if (spA !== null || spB !== null) {
+    return spA !== null && spB !== null && spA === spB;
   }
 
   if (a instanceof Error || b instanceof Error) {
@@ -153,23 +307,41 @@ function* compareObjects(a: object, b: object): Comparison {
     }
   }
 
-  if (a instanceof Number || b instanceof Number) {
-    if (!(a instanceof Number) || !(b instanceof Number)) return false;
-    const va = a.valueOf();
-    const vb = b.valueOf();
-    if (va !== vb && !(Number.isNaN(va) && Number.isNaN(vb))) return false;
-  } else if (a instanceof Boolean || b instanceof Boolean) {
-    if (!(a instanceof Boolean) || !(b instanceof Boolean)) return false;
-    if (a.valueOf() !== b.valueOf()) return false;
-  } else if (a instanceof String || b instanceof String) {
-    if (!(a instanceof String) || !(b instanceof String)) return false;
-    if (a.valueOf() !== b.valueOf()) return false;
-  } else if (a instanceof BigInt || b instanceof BigInt) {
-    if (!(a instanceof BigInt) || !(b instanceof BigInt)) return false;
-    if (a.valueOf() !== b.valueOf()) return false;
-  } else if (a instanceof Symbol || b instanceof Symbol) {
-    if (!(a instanceof Symbol) || !(b instanceof Symbol)) return false;
-    if (a.valueOf() !== b.valueOf()) return false;
+  const numA = tryUnbox(a, Number, (x) => Number.prototype.valueOf.call(x));
+  const numB = tryUnbox(b, Number, (x) => Number.prototype.valueOf.call(x));
+  if (numA !== NOT_BRAND || numB !== NOT_BRAND) {
+    if (numA === NOT_BRAND || numB === NOT_BRAND) return false;
+    if (numA !== numB && !(Number.isNaN(numA) && Number.isNaN(numB))) return false;
+  } else {
+    const boolA = tryUnbox(a, Boolean, (x) => Boolean.prototype.valueOf.call(x));
+    const boolB = tryUnbox(b, Boolean, (x) => Boolean.prototype.valueOf.call(x));
+    if (boolA !== NOT_BRAND || boolB !== NOT_BRAND) {
+      if (boolA === NOT_BRAND || boolB === NOT_BRAND) return false;
+      if (boolA !== boolB) return false;
+    } else {
+      const strA = tryUnbox(a, String, (x) => String.prototype.valueOf.call(x));
+      const strB = tryUnbox(b, String, (x) => String.prototype.valueOf.call(x));
+      if (strA !== NOT_BRAND || strB !== NOT_BRAND) {
+        if (strA === NOT_BRAND || strB === NOT_BRAND) return false;
+        if (strA !== strB) return false;
+      } else {
+        const biCtor = BigInt as unknown as abstract new (...args: never[]) => object;
+        const biA = tryUnbox(a, biCtor, (x) => BigInt.prototype.valueOf.call(x));
+        const biB = tryUnbox(b, biCtor, (x) => BigInt.prototype.valueOf.call(x));
+        if (biA !== NOT_BRAND || biB !== NOT_BRAND) {
+          if (biA === NOT_BRAND || biB === NOT_BRAND) return false;
+          if (biA !== biB) return false;
+        } else {
+          const symCtor = Symbol as unknown as abstract new (...args: never[]) => object;
+          const symA = tryUnbox(a, symCtor, (x) => Symbol.prototype.valueOf.call(x));
+          const symB = tryUnbox(b, symCtor, (x) => Symbol.prototype.valueOf.call(x));
+          if (symA !== NOT_BRAND || symB !== NOT_BRAND) {
+            if (symA === NOT_BRAND || symB === NOT_BRAND) return false;
+            if (symA !== symB) return false;
+          }
+        }
+      }
+    }
   }
 
   if (
@@ -183,8 +355,10 @@ function* compareObjects(a: object, b: object): Comparison {
     return a === b;
   }
 
-  if (a instanceof Set || b instanceof Set) {
-    if (!(a instanceof Set) || !(b instanceof Set)) return false;
+  const realSetA = isRealSet(a);
+  const realSetB = isRealSet(b);
+  if (realSetA || realSetB) {
+    if (!realSetA || !realSetB) return false;
     if (a.size !== b.size) return false;
     const bVals = [...b.values()];
     const matched = new Array<boolean>(bVals.length).fill(false);
@@ -202,8 +376,10 @@ function* compareObjects(a: object, b: object): Comparison {
     return true;
   }
 
-  if (a instanceof Map || b instanceof Map) {
-    if (!(a instanceof Map) || !(b instanceof Map)) return false;
+  const realMapA = isRealMap(a);
+  const realMapB = isRealMap(b);
+  if (realMapA || realMapB) {
+    if (!realMapA || !realMapB) return false;
     if (a.size !== b.size) return false;
     const bEntries = [...b.entries()];
     const matched = new Array<boolean>(bEntries.length).fill(false);
@@ -304,17 +480,40 @@ export function mergeIntersect(
         const prior = pairs.get(right);
         if (prior) value = prior;
         else {
-          const out: Row = arrays ? (new Array((a as unknown[]).length) as unknown as Row) : {};
-          pairs.set(right, out);
-          for (const k of Object.keys(left)) setSafeProp(out, k, left[k]);
-          stack.push({ keys: Object.keys(right), index: 0, right, out, arrays });
-          value = out;
+          if (arrays) {
+            const len = (a as unknown[]).length;
+            const outArr = new Array<unknown>(len);
+            const out = outArr as unknown as Row;
+            pairs.set(right, out);
+            for (let i = 0; i < len; i++) outArr[i] = (a as unknown[])[i];
+            for (const k of Object.keys(left)) {
+              if (!ARRAY_INDEX_RE.test(k) || Number(k) >= len) setSafeProp(out, k, left[k]);
+            }
+            const rightKeys = new Array<string>(len);
+            for (let i = 0; i < len; i++) rightKeys[i] = String(i);
+            for (const k of Object.keys(right)) {
+              if (!ARRAY_INDEX_RE.test(k) || Number(k) >= len) rightKeys.push(k);
+            }
+            stack.push({ keys: rightKeys, index: 0, right, out, arrays: true });
+            value = out;
+          } else {
+            const out: Row = {};
+            pairs.set(right, out);
+            for (const k of Object.keys(left)) setSafeProp(out, k, left[k]);
+            stack.push({ keys: Object.keys(right), index: 0, right, out, arrays: false });
+            value = out;
+          }
         }
       } else if (!(
-        ((a instanceof Date && b instanceof Date) ||
-          (a instanceof Map && b instanceof Map) ||
-          (a instanceof Set && b instanceof Set) ||
-          (a instanceof Uint8Array && b instanceof Uint8Array)) &&
+        ((typeof a === "object" &&
+          a !== null &&
+          typeof b === "object" &&
+          b !== null &&
+          tryReadDate(a) !== NOT_BRAND &&
+          tryReadDate(b) !== NOT_BRAND) ||
+          (isRealMap(a) && isRealMap(b)) ||
+          (isRealSet(a) && isRealSet(b)) ||
+          (isRealUint8Array(a) && isRealUint8Array(b))) &&
         deepEqual(a, b)
       )) {
         issues?.push({ path: prefix, code: "custom", message: "Conflicting intersection results" });

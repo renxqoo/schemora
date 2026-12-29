@@ -174,7 +174,7 @@ export function emitIsCheck(
       return;
     }
     case "map": {
-      const conds = [`!(${expr} instanceof Map)`];
+      const conds = [`!${ctx.useHelper("isRealMap")}(${expr})`];
       if (node.min !== undefined) conds.push(`${expr}.size < ${node.min}`);
       if (node.max !== undefined) conds.push(`${expr}.size > ${node.max}`);
       out.push(`${ind}if (${conds.join(" || ")}) ${failStmt}`);
@@ -187,7 +187,7 @@ export function emitIsCheck(
       return;
     }
     case "set": {
-      const conds = [`!(${expr} instanceof Set)`];
+      const conds = [`!${ctx.useHelper("isRealSet")}(${expr})`];
       if (node.min !== undefined) conds.push(`${expr}.size < ${node.min}`);
       if (node.max !== undefined) conds.push(`${expr}.size > ${node.max}`);
       out.push(`${ind}if (${conds.join(" || ")}) ${failStmt}`);

@@ -451,7 +451,14 @@ function emitCollection(
       const dk = emitConvertNode(ctx, node.key, kVar, out, `${ind}  `, inLazy, mode);
       out.push(`${ind}  const ${rv} = ${objVar}[${kVar}];`);
       const dv = emitConvertNode(ctx, node.value, rv, out, `${ind}  `, inLazy, mode);
-      out.push(`${ind}  ${ctx.useHelper("setSafeProp")}(${recOut}, String(${dk}), ${dv});`);
+      if (isNodePureIdentity(node.key, ctx.analyzed.lazyDefs, mode)) {
+        out.push(`${ind}  ${ctx.useHelper("setSafeProp")}(${recOut}, ${kVar}, ${dv});`);
+      } else {
+        const rkStr = ctx.v("_rks");
+        out.push(`${ind}  const ${rkStr} = ${ctx.useHelper("toRecordKey")}(${dk});`);
+        out.push(`${ind}  if (${rkStr} === null) return _FAIL;`);
+        out.push(`${ind}  ${ctx.useHelper("setSafeProp")}(${recOut}, ${rkStr}, ${dv});`);
+      }
       out.push(`${ind}}`);
       if (!isNodePureIdentity(node.key, ctx.analyzed.lazyDefs, mode)) {
         out.push(`${ind}if (Object.keys(${recOut}).length !== ${keysVar}.length) return _FAIL;`);
@@ -459,7 +466,7 @@ function emitCollection(
       return recOut;
     }
     case "map": {
-      const conds = [`!(${expr} instanceof Map)`];
+      const conds = [`!${ctx.useHelper("isRealMap")}(${expr})`];
       if (node.min !== undefined) conds.push(`${expr}.size < ${node.min}`);
       if (node.max !== undefined) conds.push(`${expr}.size > ${node.max}`);
       out.push(`${ind}if (${conds.join(" || ")}) return _FAIL;`);
@@ -478,7 +485,7 @@ function emitCollection(
       return outMap;
     }
     case "set": {
-      const conds = [`!(${expr} instanceof Set)`];
+      const conds = [`!${ctx.useHelper("isRealSet")}(${expr})`];
       if (node.min !== undefined) conds.push(`${expr}.size < ${node.min}`);
       if (node.max !== undefined) conds.push(`${expr}.size > ${node.max}`);
       out.push(`${ind}if (${conds.join(" || ")}) return _FAIL;`);

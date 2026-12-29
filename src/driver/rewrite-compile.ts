@@ -54,8 +54,35 @@ const GUARDED_INTRINSICS: readonly string[] = [
   "undefined",
 ];
 
+const NON_CALLEE_KEYWORDS = new Set([
+  "return",
+  "typeof",
+  "void",
+  "await",
+  "yield",
+  "new",
+  "in",
+  "of",
+  "case",
+  "throw",
+  "delete",
+  "else",
+  "as",
+  "satisfies",
+  "instanceof",
+]);
+
 function isSpaceCode(c: number): boolean {
-  return c === 32 || c === 9 || c === 10 || c === 13 || c === 12 || c === 11;
+  return (
+    c === 32 ||
+    c === 9 ||
+    c === 10 ||
+    c === 13 ||
+    c === 12 ||
+    c === 11 ||
+    c === 0x2028 ||
+    c === 0x2029
+  );
 }
 
 /**
@@ -185,12 +212,15 @@ export function rewriteSchemaRootInExpr(
 
   const edits: TextEdit[] = [];
   const frames: CallbackFrame[] = [];
-  const templateBraceDepths: number[] = [];
+  const templateStack: { depth: number; tagged: boolean }[] = [];
   const pendingBlockBodies = new Set<number>();
+  const sCallParens = new Set<number>();
   let parenDepth = 0;
   let braceDepth = 0;
   let bracketDepth = 0;
   let prevWasMemberDot = false;
+  let prevTokenKind: "s-chain" | "other-callee" | "non-callee" = "non-callee";
+  let lastMethod = "";
 
   const len = expr.length;
 
@@ -217,9 +247,14 @@ export function rewriteSchemaRootInExpr(
       continue;
     }
 
-    // Template literal entry: descend into `${ ... }` interpolations instead of skipping whole template
+    // Template literal entry: descend into `${ ... }` interpolations instead of skipping whole template.
+    // Tagged templates (`tag\`${s.int()}\`` / `tag<T>\`${s.int()}\``) invoke `tag` at runtime, so
+    // their interpolations are unsafe for IR-only rewriting just like helper call arguments.
     if (ch === "`") {
+      const isTagged: boolean = prevTokenKind !== "non-callee";
       prevWasMemberDot = false;
+      prevTokenKind = "non-callee";
+      lastMethod = "";
       i++;
       while (i < len) {
         if (expr[i] === "\\") {
@@ -227,12 +262,21 @@ export function rewriteSchemaRootInExpr(
           continue;
         }
         if (expr[i] === "$" && expr[i + 1] === "{") {
-          templateBraceDepths.push(braceDepth);
+          templateStack.push({ depth: braceDepth, tagged: isTagged });
+          if (isTagged) {
+            frames.push({
+              kind: "block",
+              paren: parenDepth,
+              brace: braceDepth,
+              bracket: bracketDepth,
+            });
+          }
           braceDepth++;
           i += 2;
           break;
         }
         if (expr[i] === "`") {
+          prevTokenKind = isTagged ? "other-callee" : "non-callee";
           i++;
           break;
         }
@@ -245,6 +289,8 @@ export function rewriteSchemaRootInExpr(
     if (skip !== i) {
       if (!(ch === "/" && (expr[i + 1] === "/" || expr[i + 1] === "*"))) {
         prevWasMemberDot = false;
+        prevTokenKind = "non-callee";
+        lastMethod = "";
       }
       i = skip;
       continue;
@@ -264,13 +310,30 @@ export function rewriteSchemaRootInExpr(
         });
       }
       prevWasMemberDot = false;
+      prevTokenKind = "non-callee";
+      lastMethod = "";
       i += 2;
       continue;
+    }
+
+    // Preserve callee classification across TS generic call / tagged-template arguments
+    // (`fn<T>(...)`, `s.custom<T>(...)`, `tag<T>\`...\``)
+    if (ch === "<" && prevTokenKind !== "non-callee") {
+      const closeType = findMatchingTypeArgsClose(expr, i);
+      if (closeType !== -1) {
+        const afterType = skipTrivia(expr, closeType + 1);
+        if (expr[afterType] === "(" || expr[afterType] === "`") {
+          i = closeType + 1;
+          continue;
+        }
+      }
     }
 
     if (ch === ",") {
       closeConciseFrames();
       prevWasMemberDot = false;
+      prevTokenKind = "non-callee";
+      lastMethod = "";
       i++;
       continue;
     }
@@ -294,10 +357,27 @@ export function rewriteSchemaRootInExpr(
             brace: braceDepth,
             bracket: bracketDepth,
           });
+        } else if (
+          prevTokenKind === "s-chain" &&
+          lastMethod !== "default" &&
+          lastMethod !== "catch"
+        ) {
+          sCallParens.add(parenDepth);
+        } else if (prevTokenKind !== "non-callee") {
+          // Calls to user helpers (`makeValidator(s.coerce.int())`), constructors, or
+          // `.default(...)`/`.catch(...)` value slots can receive an executable schema at runtime.
+          frames.push({
+            kind: "paren",
+            paren: parenDepth,
+            brace: braceDepth,
+            bracket: bracketDepth,
+          });
         }
       }
       parenDepth++;
       prevWasMemberDot = false;
+      prevTokenKind = "non-callee";
+      lastMethod = "";
       i++;
       continue;
     }
@@ -311,6 +391,8 @@ export function rewriteSchemaRootInExpr(
         }
       }
       prevWasMemberDot = false;
+      prevTokenKind = sCallParens.delete(parenDepth) ? "s-chain" : "other-callee";
+      lastMethod = "";
       i++;
       continue;
     }
@@ -318,6 +400,8 @@ export function rewriteSchemaRootInExpr(
     if (ch === "[") {
       bracketDepth++;
       prevWasMemberDot = false;
+      prevTokenKind = "non-callee";
+      lastMethod = "";
       i++;
       continue;
     }
@@ -325,6 +409,8 @@ export function rewriteSchemaRootInExpr(
       closeConciseFrames();
       bracketDepth = Math.max(0, bracketDepth - 1);
       prevWasMemberDot = false;
+      prevTokenKind = "other-callee";
+      lastMethod = "";
       i++;
       continue;
     }
@@ -340,6 +426,8 @@ export function rewriteSchemaRootInExpr(
       }
       braceDepth++;
       prevWasMemberDot = false;
+      prevTokenKind = "non-callee";
+      lastMethod = "";
       i++;
       continue;
     }
@@ -349,11 +437,19 @@ export function rewriteSchemaRootInExpr(
 
       // Resume outer template literal when closing `${ ... }`
       if (
-        templateBraceDepths.length > 0 &&
-        templateBraceDepths[templateBraceDepths.length - 1] === braceDepth
+        templateStack.length > 0 &&
+        templateStack[templateStack.length - 1]!.depth === braceDepth
       ) {
-        templateBraceDepths.pop();
+        const tpl = templateStack.pop()!;
+        if (tpl.tagged && frames.length > 0) {
+          const top = frames[frames.length - 1]!;
+          if (top.kind === "block" && top.brace === braceDepth) {
+            frames.pop();
+          }
+        }
         prevWasMemberDot = false;
+        prevTokenKind = "non-callee";
+        lastMethod = "";
         i++;
         while (i < len) {
           if (expr[i] === "\\") {
@@ -361,12 +457,21 @@ export function rewriteSchemaRootInExpr(
             continue;
           }
           if (expr[i] === "$" && expr[i + 1] === "{") {
-            templateBraceDepths.push(braceDepth);
+            templateStack.push({ depth: braceDepth, tagged: tpl.tagged });
+            if (tpl.tagged) {
+              frames.push({
+                kind: "block",
+                paren: parenDepth,
+                brace: braceDepth,
+                bracket: bracketDepth,
+              });
+            }
             braceDepth++;
             i += 2;
             break;
           }
           if (expr[i] === "`") {
+            prevTokenKind = tpl.tagged ? "other-callee" : "non-callee";
             i++;
             break;
           }
@@ -382,6 +487,8 @@ export function rewriteSchemaRootInExpr(
         }
       }
       prevWasMemberDot = false;
+      prevTokenKind = "non-callee";
+      lastMethod = "";
       i++;
       continue;
     }
@@ -389,12 +496,27 @@ export function rewriteSchemaRootInExpr(
     if (ch === ".") {
       const isSpread = expr[i + 1] === "." && expr[i + 2] === ".";
       prevWasMemberDot = !isSpread;
+      if (isSpread) {
+        prevTokenKind = "non-callee";
+        lastMethod = "";
+      }
       i += isSpread ? 3 : 1;
       continue;
     }
 
+    if (ch === "?" && expr[i + 1] === ".") {
+      const next2 = expr.charCodeAt(i + 2);
+      if (!(next2 >= 48 && next2 <= 57)) {
+        prevWasMemberDot = true;
+        i += 2;
+        continue;
+      }
+    }
+
     if (!isIdentStart(ch.charCodeAt(0))) {
       prevWasMemberDot = false;
+      prevTokenKind = "non-callee";
+      lastMethod = "";
       i++;
       continue;
     }
@@ -428,6 +550,8 @@ export function rewriteSchemaRootInExpr(
           if (body !== null) pendingBlockBodies.add(body.open);
         }
         prevWasMemberDot = false;
+        prevTokenKind = "non-callee";
+        lastMethod = "";
         i = idEnd;
         continue;
       }
@@ -439,6 +563,8 @@ export function rewriteSchemaRootInExpr(
         if (chainUsesExecutionMember(expr, afterId)) return original;
         edits.push({ start: i, end: idEnd, code: schemaAlias });
         prevWasMemberDot = false;
+        prevTokenKind = "s-chain";
+        lastMethod = "";
         i = idEnd;
         continue;
       }
@@ -456,11 +582,19 @@ export function rewriteSchemaRootInExpr(
             if (chainUsesExecutionMember(expr, afterS)) return original;
             edits.push({ start: i, end: propEnd, code: schemaAlias });
             prevWasMemberDot = false;
+            prevTokenKind = "s-chain";
+            lastMethod = "";
             i = propEnd;
             continue;
           }
         }
       }
+
+      prevTokenKind = NON_CALLEE_KEYWORDS.has(ident) ? "non-callee" : "other-callee";
+      lastMethod = ident;
+    } else {
+      lastMethod = ident;
+      if (prevTokenKind !== "s-chain") prevTokenKind = "other-callee";
     }
 
     prevWasMemberDot = false;

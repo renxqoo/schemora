@@ -15,6 +15,7 @@ import {
   escStr as _escStr,
   extractDeps as _extractDeps,
   hasUniqueItems as _hasUniqueItems,
+  readDateTime as _readDateTime,
   runFactory as _runFactory,
   setSafeProp as _setSafeProp,
   shareUnchanged as _shareUnchanged,
@@ -98,7 +99,8 @@ function _BidirectionalOrder_cold_4(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms55 = _readDateTime(v);
+  if (Number.isNaN(_ms55)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -107,7 +109,6 @@ function _BidirectionalOrder_cold_4(
     });
     return false;
   }
-  const _ms55 = v.getTime();
   let _ok56 = true;
   if (_ms55 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
@@ -725,8 +726,7 @@ function _BidirectionalOrder_is_root(v: unknown): boolean {
   if (Array.isArray(_o0)) return false;
   if (typeof _p1 !== "string" || !_BidirectionalOrder_fmt_uuid.test(_p1)) return false;
   const _p3 = _o0.createdAt;
-  if (!(_p3 instanceof Date)) return false;
-  const _ms4 = _p3.getTime();
+  const _ms4 = _readDateTime(_p3);
   if (Number.isNaN(_ms4) || _ms4 < -62167219200000 || _ms4 > 253402300799999) return false;
   const _p5 = _o0.total;
   if (typeof _p5 !== "number" || !Number.isFinite(_p5) || _p5 < 0) return false;
@@ -753,8 +753,7 @@ function _BidirectionalOrder_is_root(v: unknown): boolean {
     const _p16 = _o14.unitPrice;
     if (typeof _p16 !== "number" || !Number.isFinite(_p16) || _p16 < 0) return false;
     const _p17 = _o14.addedAt;
-    if (!(_p17 instanceof Date)) return false;
-    const _ms18 = _p17.getTime();
+    const _ms18 = _readDateTime(_p17);
     if (Number.isNaN(_ms18) || _ms18 < -62167219200000 || _ms18 > 253402300799999) return false;
   }
   return true;
@@ -782,8 +781,7 @@ function _BidirectionalOrder_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _cd23: unknown = new Date(_r22);
-  if (!(_cd23 instanceof Date)) return _FAIL;
-  const _ms24 = _cd23.getTime();
+  const _ms24 = _readDateTime(_cd23);
   if (Number.isNaN(_ms24) || _ms24 < -62167219200000 || _ms24 > 253402300799999) return _FAIL;
   const _r25 = _o19.total;
   if (typeof _r25 !== "number" || !Number.isInteger(_r25) || _r25 < 0) return _FAIL;
@@ -846,8 +844,7 @@ function _BidirectionalOrder_dec_root(v: unknown): unknown {
     )
       return _FAIL;
     const _cd46: unknown = new Date(_r45);
-    if (!(_cd46 instanceof Date)) return _FAIL;
-    const _ms47 = _cd46.getTime();
+    const _ms47 = _readDateTime(_cd46);
     if (Number.isNaN(_ms47) || _ms47 < -62167219200000 || _ms47 > 253402300799999) return _FAIL;
     const _out48: Record<string, unknown> = { sku: _r42, unitPrice: _cd44, addedAt: _cd46 };
     _arr37[_i39] = _out48;
@@ -986,10 +983,9 @@ function _BidirectionalOrder_enc_root(v: unknown): unknown {
   if (Array.isArray(_o76)) return _FAIL;
   if (typeof _r77 !== "string" || !_BidirectionalOrder_fmt_uuid.test(_r77)) return _FAIL;
   const _r79 = _o76.createdAt;
-  if (!(_r79 instanceof Date)) return _FAIL;
-  const _ms80 = _r79.getTime();
+  const _ms80 = _readDateTime(_r79);
   if (Number.isNaN(_ms80) || _ms80 < -62167219200000 || _ms80 > 253402300799999) return _FAIL;
-  const _ce81: unknown = _r79.toISOString();
+  const _ce81: unknown = (_r79 as Date).toISOString();
   if (
     typeof _ce81 !== "string" ||
     !_BidirectionalOrder_fmt_iso_datetime.test(_ce81) ||
@@ -1045,10 +1041,9 @@ function _BidirectionalOrder_enc_root(v: unknown): unknown {
     }
     if (typeof _ce101 !== "number" || !Number.isInteger(_ce101) || _ce101 < 0) return _FAIL;
     const _r102 = _o98.addedAt;
-    if (!(_r102 instanceof Date)) return _FAIL;
-    const _ms103 = _r102.getTime();
+    const _ms103 = _readDateTime(_r102);
     if (Number.isNaN(_ms103) || _ms103 < -62167219200000 || _ms103 > 253402300799999) return _FAIL;
-    const _ce104: unknown = _r102.toISOString();
+    const _ce104: unknown = (_r102 as Date).toISOString();
     if (
       typeof _ce104 !== "string" ||
       !_BidirectionalOrder_fmt_iso_datetime.test(_ce104) ||
@@ -5423,7 +5418,7 @@ function _Record_dec_root(v: unknown): unknown {
     if (typeof _k9 !== "string" || !_Record_re0.test(_k9)) return _FAIL;
     const _rv10 = _rec5[_k9];
     if (typeof _rv10 !== "number" || !Number.isInteger(_rv10) || _rv10 < 0) return _FAIL;
-    _setSafeProp(_ro6, String(_k9), _rv10);
+    _setSafeProp(_ro6, _k9, _rv10);
   }
   return _ro6;
 }

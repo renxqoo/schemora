@@ -60,7 +60,13 @@ export function decodeCoerceBigInt(wire: bigint | number | string): bigint {
 }
 
 export function isCoerceDateWire(v: unknown): v is Date | number | string {
-  if (v instanceof Date) return !Number.isNaN(v.getTime());
+  if (v instanceof Date) {
+    try {
+      return !Number.isNaN(Date.prototype.getTime.call(v));
+    } catch {
+      return false;
+    }
+  }
   if (typeof v === "number") return Number.isFinite(v) && !Number.isNaN(new Date(v).getTime());
   if (typeof v !== "string") return false;
   const trimmed = v.trim();

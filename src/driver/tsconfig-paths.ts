@@ -512,7 +512,11 @@ function resolvePackageDirEntrySync(pkgDir: string, subpath: string): string | n
     readonly main?: string;
   };
   try {
-    pkg = JSON.parse(fs.readFileSync(pkgJsonPath, "utf8")) as typeof pkg;
+    const rawParsed: unknown = JSON.parse(fs.readFileSync(pkgJsonPath, "utf8"));
+    if (rawParsed === null || typeof rawParsed !== "object" || Array.isArray(rawParsed)) {
+      return null;
+    }
+    pkg = rawParsed;
   } catch {
     return null;
   }

@@ -66,11 +66,11 @@ export function templatePart(node: IRNode): TemplatePart {
 }
 
 // The regex projection is for JSON Schema, diagnostics and static analysis only.
-export function source(part: TemplatePart): string {
+export function source(part: TemplatePart, onRegex?: (src: string) => string): string {
   if (typeof part === "string") return escapeRegexLiteral(part);
-  if ("base" in part) return source(part.base);
-  if ("parts" in part) return part.parts.map(source).join("");
-  if ("anyOf" in part) return `(?:${part.anyOf.map(source).join("|")})`;
+  if ("base" in part) return source(part.base, onRegex);
+  if ("parts" in part) return part.parts.map((p) => source(p, onRegex)).join("");
+  if ("anyOf" in part) return `(?:${part.anyOf.map((p) => source(p, onRegex)).join("|")})`;
   if ("min" in part) {
     const min = Math.max(0, Math.ceil(part.min));
     const max = part.max !== undefined && part.max !== null ? Math.floor(part.max) : undefined;
@@ -84,11 +84,12 @@ export function source(part: TemplatePart): string {
   let src = re.source;
   if (src.startsWith("^")) src = src.slice(1);
   if (hasUnescapedTrailingDollar(src)) src = src.slice(0, -1);
+  if (onRegex !== undefined) src = onRegex(src);
   return `(?:${scopedPattern(re, src)})`;
 }
 
 export function templatePattern(parts: readonly TemplatePart[]): TemplatePattern {
-  const body = "^" + parts.map(source).join("") + "$";
+  const body = "^" + parts.map((p) => source(p)).join("") + "$";
   return {
     parts,
     source: body,

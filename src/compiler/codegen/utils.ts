@@ -114,7 +114,11 @@ export function findUsedIdentifiers(
       const next = src.charCodeAt(i + 1);
       if (next === 47) {
         i += 2;
-        while (i < len && src.charCodeAt(i) !== 10) i++;
+        while (i < len) {
+          const lc = src.charCodeAt(i);
+          if (lc === 10 || lc === 13 || lc === 0x2028 || lc === 0x2029) break;
+          i++;
+        }
         continue;
       }
       if (next === 42) {

@@ -25,7 +25,11 @@ function compileUnicodeRegex(
   pattern: string,
   compile: (source: string, flags: string) => RegExp,
 ): RegExp {
-  return compile(pattern, "u");
+  try {
+    return compile(pattern, "u");
+  } catch {
+    throw new UnsupportedJsonSchemaError(`Invalid regex pattern: ${pattern}`);
+  }
 }
 
 function codePointLength(str: string): number {
@@ -109,9 +113,37 @@ export function buildStandaloneCombinator(
   }
 }
 
-function requireOptionalNumber(value: unknown, keyword: string): number | undefined {
+function requireFiniteNumber(value: unknown, keyword: string): number | undefined {
   if (value === undefined) return undefined;
   if (typeof value !== "number") {
+    throw new UnsupportedJsonSchemaError(`Invalid ${keyword}`);
+  }
+  if (Number.isNaN(value)) {
+    throw new RangeError(`Invalid numeric bound: ${keyword}`);
+  }
+  if (!Number.isFinite(value)) {
+    throw new UnsupportedJsonSchemaError(`Invalid ${keyword}`);
+  }
+  return value;
+}
+
+function requirePositiveFiniteNumber(value: unknown, keyword: string): number | undefined {
+  const n = requireFiniteNumber(value, keyword);
+  if (n !== undefined && n <= 0) {
+    throw new UnsupportedJsonSchemaError(`Invalid ${keyword}`);
+  }
+  return n;
+}
+
+function requireNonNegInt(value: unknown, keyword: string): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "number") {
+    throw new UnsupportedJsonSchemaError(`Invalid ${keyword}`);
+  }
+  if (Number.isNaN(value)) {
+    throw new RangeError("Invalid bound");
+  }
+  if (!Number.isInteger(value) || value < 0) {
     throw new UnsupportedJsonSchemaError(`Invalid ${keyword}`);
   }
   return value;
@@ -138,21 +170,27 @@ export function buildNumberSchema(
     multipleOf?: number;
   } = {};
   if (isInteger) numOpts.int = true;
-  const minimum = requireOptionalNumber(obj.minimum, "minimum");
-  const maximum = requireOptionalNumber(obj.maximum, "maximum");
-  const multipleOf = requireOptionalNumber(obj.multipleOf, "multipleOf");
+  const minimum = requireFiniteNumber(obj.minimum, "minimum");
+  const maximum = requireFiniteNumber(obj.maximum, "maximum");
+  const multipleOf = requirePositiveFiniteNumber(obj.multipleOf, "multipleOf");
   if (minimum !== undefined) numOpts.min = minimum;
   if (maximum !== undefined) numOpts.max = maximum;
   if (multipleOf !== undefined) numOpts.multipleOf = multipleOf;
   if (obj.exclusiveMinimum !== undefined) {
-    if (typeof obj.exclusiveMinimum === "number") numOpts.exclusiveMin = obj.exclusiveMinimum;
-    else if (typeof obj.exclusiveMinimum !== "boolean")
+    if (typeof obj.exclusiveMinimum === "number") {
+      const exMin = requireFiniteNumber(obj.exclusiveMinimum, "exclusiveMinimum");
+      if (exMin !== undefined) numOpts.exclusiveMin = exMin;
+    } else if (typeof obj.exclusiveMinimum !== "boolean") {
       throw new UnsupportedJsonSchemaError("Invalid exclusiveMinimum");
+    }
   }
   if (obj.exclusiveMaximum !== undefined) {
-    if (typeof obj.exclusiveMaximum === "number") numOpts.exclusiveMax = obj.exclusiveMaximum;
-    else if (typeof obj.exclusiveMaximum !== "boolean")
+    if (typeof obj.exclusiveMaximum === "number") {
+      const exMax = requireFiniteNumber(obj.exclusiveMaximum, "exclusiveMaximum");
+      if (exMax !== undefined) numOpts.exclusiveMax = exMax;
+    } else if (typeof obj.exclusiveMaximum !== "boolean") {
       throw new UnsupportedJsonSchemaError("Invalid exclusiveMaximum");
+    }
   }
   // Older drafts use a boolean modifier on the adjacent bound.
   if (obj.exclusiveMinimum === true && numOpts.min !== undefined) {
@@ -176,11 +214,8 @@ export function buildStringSchema(
     pattern?: RegExp;
     format?: StringOptions["format"];
   } = {};
-  const minLength = requireOptionalNumber(obj.minLength, "minLength");
-  const maxLength = requireOptionalNumber(obj.maxLength, "maxLength");
-  if (Number.isNaN(minLength) || Number.isNaN(maxLength)) {
-    throw new RangeError("Invalid bound");
-  }
+  const minLength = requireNonNegInt(obj.minLength, "minLength");
+  const maxLength = requireNonNegInt(obj.maxLength, "maxLength");
   const useCpLen = opts.unicodeCodePointLength === true;
   if (!useCpLen) {
     if (minLength !== undefined) strOpts.min = minLength;
@@ -242,8 +277,8 @@ export function buildArraySchema(
   const tail = tuple ? obj.additionalItems : obj.items;
   entry.prefix = Array.isArray(prefix) ? prefix.length : 0;
   entry.hasTail = tail !== undefined;
-  const minItems = requireOptionalNumber(obj.minItems, "minItems");
-  const maxItems = requireOptionalNumber(obj.maxItems, "maxItems");
+  const minItems = requireNonNegInt(obj.minItems, "minItems");
+  const maxItems = requireNonNegInt(obj.maxItems, "maxItems");
   if (obj.uniqueItems !== undefined && typeof obj.uniqueItems !== "boolean") {
     throw new UnsupportedJsonSchemaError("Invalid uniqueItems");
   }
@@ -292,11 +327,8 @@ export function buildArraySchema(
   if (obj.contains !== undefined) {
     const containsSchema = ctx.compileChild(obj.contains);
     if (ctx.scope.resources.containsEvaluatesItems(obj)) entry.contains = containsSchema;
-    const minC = requireOptionalNumber(obj.minContains, "minContains") ?? 1;
-    const maxC = requireOptionalNumber(obj.maxContains, "maxContains");
-    if (Number.isNaN(minC) || Number.isNaN(maxC)) {
-      throw new RangeError("Invalid bound");
-    }
+    const minC = requireNonNegInt(obj.minContains, "minContains") ?? 1;
+    const maxC = requireNonNegInt(obj.maxContains, "maxContains");
     arrSchema = refineWithDepth(
       arrSchema as Schema<unknown[]>,
       (arr, remaining) =>
@@ -384,8 +416,8 @@ export function buildObjectSchema(
   const extraMode: ExtraKeysMode =
     rejectAdditional && !hasPatternProps && !hasRequiredOutsideProps ? "reject" : "passthrough";
 
-  const minProps = requireOptionalNumber(obj.minProperties, "minProperties");
-  const maxProps = requireOptionalNumber(obj.maxProperties, "maxProperties");
+  const minProps = requireNonNegInt(obj.minProperties, "minProperties");
+  const maxProps = requireNonNegInt(obj.maxProperties, "maxProperties");
   const propNameSchema =
     obj.propertyNames !== undefined ? ctx.compileChild(obj.propertyNames) : undefined;
 

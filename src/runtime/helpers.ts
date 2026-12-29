@@ -135,3 +135,83 @@ export function runFactory(
     return { ok: false, value: undefined };
   }
 }
+
+function readProtoProp(proto: object, key: string, target: unknown): unknown {
+  const desc = Object.getOwnPropertyDescriptor(proto, key);
+  if (desc !== undefined && "get" in desc && typeof desc.get === "function") {
+    return desc.get.call(target);
+  }
+  return (target as Record<string, unknown>)[key];
+}
+
+// Internal-slot brand checks so `Object.create(BuiltIn.prototype)` never throws
+// uncaught TypeError or produces false positives on unconstrained schemas.
+export function readDateTime(v: unknown): number {
+  if (!(v instanceof Date)) return Number.NaN;
+  try {
+    return Date.prototype.getTime.call(v);
+  } catch {
+    return Number.NaN;
+  }
+}
+
+export function isRealMap(v: unknown): v is Map<unknown, unknown> {
+  if (!(v instanceof Map)) return false;
+  try {
+    Map.prototype.has.call(v, undefined);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isRealSet(v: unknown): v is Set<unknown> {
+  if (!(v instanceof Set)) return false;
+  try {
+    Set.prototype.has.call(v, undefined);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isRealUint8Array(v: unknown): v is Uint8Array {
+  if (!ArrayBuffer.isView(v) || !(v instanceof Uint8Array)) return false;
+  const typedArrayProto: unknown = Object.getPrototypeOf(Uint8Array.prototype);
+  if (typedArrayProto === null || typeof typedArrayProto !== "object") return true;
+  try {
+    return typeof readProtoProp(typedArrayProto, "byteLength", v) === "number";
+  } catch {
+    return false;
+  }
+}
+
+export function isRealBlob(v: unknown): v is Blob {
+  if (typeof Blob !== "function" || !(v instanceof Blob)) return false;
+  try {
+    return typeof readProtoProp(Blob.prototype, "size", v) === "number";
+  } catch {
+    return false;
+  }
+}
+
+export function isRealFile(v: unknown): v is File {
+  if (typeof File !== "function" || !(v instanceof File)) return false;
+  try {
+    return (
+      typeof readProtoProp(Blob.prototype, "size", v) === "number" &&
+      typeof readProtoProp(File.prototype, "name", v) === "string"
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function toRecordKey(v: unknown): string | null {
+  if (typeof v === "string") return v;
+  try {
+    return String(v);
+  } catch {
+    return null;
+  }
+}

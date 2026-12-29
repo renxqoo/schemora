@@ -22,6 +22,7 @@ import {
   isCoerceStringWire as _isCoerceStringWire,
   isStringBoolWire as _isStringBoolWire,
   matchTemplate as _matchTemplate,
+  readDateTime as _readDateTime,
   setSafeProp as _setSafeProp,
   shareUnchanged as _shareUnchanged,
   testPredicate as _testPredicate,
@@ -783,7 +784,8 @@ function _DateRangeAnchored_cold_5(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms22 = _readDateTime(v);
+  if (Number.isNaN(_ms22)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -792,7 +794,6 @@ function _DateRangeAnchored_cold_5(
     });
     return false;
   }
-  const _ms22 = v.getTime();
   let _ok23 = true;
   if (_ms22 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
@@ -894,8 +895,7 @@ function _DateRangeAnchored_dec_7(v: unknown): unknown {
   )
     return _FAIL;
   const _cd29: unknown = new Date(_r28);
-  if (!(_cd29 instanceof Date)) return _FAIL;
-  const _ms30 = _cd29.getTime();
+  const _ms30 = _readDateTime(_cd29);
   if (Number.isNaN(_ms30) || _ms30 < -62167219200000 || _ms30 > 253402300799999) return _FAIL;
   const _r31 = _o27.end;
   if (
@@ -905,8 +905,7 @@ function _DateRangeAnchored_dec_7(v: unknown): unknown {
   )
     return _FAIL;
   const _cd32: unknown = new Date(_r31);
-  if (!(_cd32 instanceof Date)) return _FAIL;
-  const _ms33 = _cd32.getTime();
+  const _ms33 = _readDateTime(_cd32);
   if (Number.isNaN(_ms33) || _ms33 < -62167219200000 || _ms33 > 253402300799999) return _FAIL;
   const _out34: Record<string, unknown> = { start: _cd29, end: _cd32 };
   return _out34;
@@ -1000,12 +999,10 @@ function _DateRangeAnchored_is_root(v: unknown): boolean {
   if (Object.getPrototypeOf(_o2) !== Object.prototype && !_DateRangeAnchored_own_1(_o2))
     return false;
   if (Array.isArray(_o2)) return false;
-  if (!(_p3 instanceof Date)) return false;
-  const _ms4 = _p3.getTime();
+  const _ms4 = _readDateTime(_p3);
   if (Number.isNaN(_ms4) || _ms4 < -62167219200000 || _ms4 > 253402300799999) return false;
   const _p5 = _o2.end;
-  if (!(_p5 instanceof Date)) return false;
-  const _ms6 = _p5.getTime();
+  const _ms6 = _readDateTime(_p5);
   if (Number.isNaN(_ms6) || _ms6 < -62167219200000 || _ms6 > 253402300799999) return false;
   try {
     if (!_DateRangeAnchored_deps[0]!.call(undefined, _p1)) return false;
@@ -1041,8 +1038,7 @@ function _DateRangeAnchored_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _cd11: unknown = new Date(_r10);
-  if (!(_cd11 instanceof Date)) return _FAIL;
-  const _ms12 = _cd11.getTime();
+  const _ms12 = _readDateTime(_cd11);
   if (Number.isNaN(_ms12) || _ms12 < -62167219200000 || _ms12 > 253402300799999) return _FAIL;
   const _r13 = _o9.end;
   if (
@@ -1052,8 +1048,7 @@ function _DateRangeAnchored_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _cd14: unknown = new Date(_r13);
-  if (!(_cd14 instanceof Date)) return _FAIL;
-  const _ms15 = _cd14.getTime();
+  const _ms15 = _readDateTime(_cd14);
   if (Number.isNaN(_ms15) || _ms15 < -62167219200000 || _ms15 > 253402300799999) return _FAIL;
   const _out16: Record<string, unknown> = { start: _cd11, end: _cd14 };
   try {
@@ -1127,10 +1122,9 @@ function _DateRangeAnchored_enc_root(v: unknown): unknown {
   if (Object.getPrototypeOf(_o37) !== Object.prototype && !_DateRangeAnchored_own_1(_o37))
     return _FAIL;
   if (Array.isArray(_o37)) return _FAIL;
-  if (!(_r38 instanceof Date)) return _FAIL;
-  const _ms39 = _r38.getTime();
+  const _ms39 = _readDateTime(_r38);
   if (Number.isNaN(_ms39) || _ms39 < -62167219200000 || _ms39 > 253402300799999) return _FAIL;
-  const _ce40: unknown = _r38.toISOString();
+  const _ce40: unknown = (_r38 as Date).toISOString();
   if (
     typeof _ce40 !== "string" ||
     !_DateRangeAnchored_fmt_iso_datetime.test(_ce40) ||
@@ -1138,10 +1132,9 @@ function _DateRangeAnchored_enc_root(v: unknown): unknown {
   )
     return _FAIL;
   const _r41 = _o37.end;
-  if (!(_r41 instanceof Date)) return _FAIL;
-  const _ms42 = _r41.getTime();
+  const _ms42 = _readDateTime(_r41);
   if (Number.isNaN(_ms42) || _ms42 < -62167219200000 || _ms42 > 253402300799999) return _FAIL;
-  const _ce43: unknown = _r41.toISOString();
+  const _ce43: unknown = (_r41 as Date).toISOString();
   if (
     typeof _ce43 !== "string" ||
     !_DateRangeAnchored_fmt_iso_datetime.test(_ce43) ||
@@ -1408,7 +1401,8 @@ function _EnvAndQuery_cold_8(v: unknown, path: (string | number)[], issues: _Iss
 }
 
 function _EnvAndQuery_cold_11(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms36 = _readDateTime(v);
+  if (Number.isNaN(_ms36)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -1430,8 +1424,8 @@ function _EnvAndQuery_cold_10(v: unknown, path: (string | number)[], issues: _Is
     });
     return false;
   }
-  const _cd36: unknown = _decodeCoerceDate(v);
-  if (!_EnvAndQuery_cold_11(_cd36, path, issues)) return false;
+  const _cd37: unknown = _decodeCoerceDate(v);
+  if (!_EnvAndQuery_cold_11(_cd37, path, issues)) return false;
   return true;
 }
 
@@ -1458,20 +1452,20 @@ function _EnvAndQuery_cold_12(v: unknown, path: (string | number)[], issues: _Is
     });
     return false;
   }
-  const _cd37: unknown = String(v);
-  if (!_EnvAndQuery_cold_13(_cd37, path, issues)) return false;
+  const _cd38: unknown = String(v);
+  if (!_EnvAndQuery_cold_13(_cd38, path, issues)) return false;
   return true;
 }
 
 function _EnvAndQuery_coldEnc_14(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_EnvAndQuery_cold_2(v, path, issues)) return false;
-  const _ce57: unknown = v;
-  if (!_isCoerceIntWire(_ce57)) {
+  const _ce58: unknown = v;
+  if (!_isCoerceIntWire(_ce58)) {
     issues.push({
       path: [...path],
       code: "custom",
       expected: "coerceInt",
-      received: _describeType(_ce57),
+      received: _describeType(_ce58),
     });
     return false;
   }
@@ -1480,13 +1474,13 @@ function _EnvAndQuery_coldEnc_14(v: unknown, path: (string | number)[], issues: 
 
 function _EnvAndQuery_coldEnc_15(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_EnvAndQuery_cold_4(v, path, issues)) return false;
-  const _ce58: unknown = v;
-  if (!_isCoerceNumberWire(_ce58)) {
+  const _ce59: unknown = v;
+  if (!_isCoerceNumberWire(_ce59)) {
     issues.push({
       path: [...path],
       code: "custom",
       expected: "coerceNumber",
-      received: _describeType(_ce58),
+      received: _describeType(_ce59),
     });
     return false;
   }
@@ -1495,13 +1489,13 @@ function _EnvAndQuery_coldEnc_15(v: unknown, path: (string | number)[], issues: 
 
 function _EnvAndQuery_coldEnc_16(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_EnvAndQuery_cold_6(v, path, issues)) return false;
-  const _ce59: unknown = v ? "true" : "false";
-  if (!_isStringBoolWire(_ce59)) {
+  const _ce60: unknown = v ? "true" : "false";
+  if (!_isStringBoolWire(_ce60)) {
     issues.push({
       path: [...path],
       code: "custom",
       expected: "stringBool",
-      received: _describeType(_ce59),
+      received: _describeType(_ce60),
     });
     return false;
   }
@@ -1510,13 +1504,13 @@ function _EnvAndQuery_coldEnc_16(v: unknown, path: (string | number)[], issues: 
 
 function _EnvAndQuery_coldEnc_17(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_EnvAndQuery_cold_6(v, path, issues)) return false;
-  const _ce60: unknown = v;
-  if (!_isCoerceBoolWire(_ce60)) {
+  const _ce61: unknown = v;
+  if (!_isCoerceBoolWire(_ce61)) {
     issues.push({
       path: [...path],
       code: "custom",
       expected: "coerceBoolean",
-      received: _describeType(_ce60),
+      received: _describeType(_ce61),
     });
     return false;
   }
@@ -1525,13 +1519,13 @@ function _EnvAndQuery_coldEnc_17(v: unknown, path: (string | number)[], issues: 
 
 function _EnvAndQuery_coldEnc_18(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_EnvAndQuery_cold_9(v, path, issues)) return false;
-  const _ce61: unknown = (v as bigint).toString();
-  if (!_isCoerceBigIntWire(_ce61)) {
+  const _ce62: unknown = (v as bigint).toString();
+  if (!_isCoerceBigIntWire(_ce62)) {
     issues.push({
       path: [...path],
       code: "custom",
       expected: "coerceBigInt",
-      received: _describeType(_ce61),
+      received: _describeType(_ce62),
     });
     return false;
   }
@@ -1540,13 +1534,13 @@ function _EnvAndQuery_coldEnc_18(v: unknown, path: (string | number)[], issues: 
 
 function _EnvAndQuery_coldEnc_19(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_EnvAndQuery_cold_11(v, path, issues)) return false;
-  const _ce62: unknown = (v as Date).toISOString();
-  if (!_isCoerceDateWire(_ce62)) {
+  const _ce63: unknown = (v as Date).toISOString();
+  if (!_isCoerceDateWire(_ce63)) {
     issues.push({
       path: [...path],
       code: "custom",
       expected: "coerceDate",
-      received: _describeType(_ce62),
+      received: _describeType(_ce63),
     });
     return false;
   }
@@ -1555,13 +1549,13 @@ function _EnvAndQuery_coldEnc_19(v: unknown, path: (string | number)[], issues: 
 
 function _EnvAndQuery_coldEnc_20(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
   if (!_EnvAndQuery_cold_13(v, path, issues)) return false;
-  const _ce63: unknown = v;
-  if (!_isCoerceStringWire(_ce63)) {
+  const _ce64: unknown = v;
+  if (!_isCoerceStringWire(_ce64)) {
     issues.push({
       path: [...path],
       code: "custom",
       expected: "coerceString",
-      received: _describeType(_ce63),
+      received: _describeType(_ce64),
     });
     return false;
   }
@@ -1584,8 +1578,7 @@ function _EnvAndQuery_is_root(v: unknown): boolean {
   const _p5 = _o0.accountId;
   if (typeof _p5 !== "bigint") return false;
   const _p6 = _o0.since;
-  if (!(_p6 instanceof Date)) return false;
-  const _ms7 = _p6.getTime();
+  const _ms7 = _readDateTime(_p6);
   if (Number.isNaN(_ms7)) return false;
   const _p8 = _o0.label;
   if (typeof _p8 !== "string") return false;
@@ -1635,8 +1628,7 @@ function _EnvAndQuery_dec_root(v: unknown): unknown {
   const _r21 = _o9.since;
   if (!_isCoerceDateWire(_r21)) return _FAIL;
   const _cd22: unknown = _decodeCoerceDate(_r21);
-  if (!(_cd22 instanceof Date)) return _FAIL;
-  const _ms23 = _cd22.getTime();
+  const _ms23 = _readDateTime(_cd22);
   if (Number.isNaN(_ms23)) return _FAIL;
   if (!(_pl11 ? "label" in _o9 : Object.hasOwn(_o9, "label"))) return _FAIL;
   const _r24 = _o9.label;
@@ -1747,49 +1739,48 @@ export function parseEnvAndQuery(v: unknown): InferOut<typeof _Schemas.EnvAndQue
 
 function _EnvAndQuery_enc_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
-  const _o38 = v as _Obj;
-  const _r39 = _o38.port;
-  if (Object.getPrototypeOf(_o38) !== Object.prototype && !_EnvAndQuery_own_0(_o38)) return _FAIL;
-  if (Array.isArray(_o38)) return _FAIL;
-  if (typeof _r39 !== "number" || !Number.isInteger(_r39)) return _FAIL;
-  const _ce40: unknown = _r39;
-  if (!_isCoerceIntWire(_ce40)) return _FAIL;
-  const _r41 = _o38.ratio;
-  if (typeof _r41 !== "number" || !Number.isFinite(_r41)) return _FAIL;
-  const _ce42: unknown = _r41;
-  if (!_isCoerceNumberWire(_ce42)) return _FAIL;
-  const _r43 = _o38.debug;
-  if (typeof _r43 !== "boolean") return _FAIL;
-  const _ce44: unknown = _r43 ? "true" : "false";
-  if (!_isStringBoolWire(_ce44)) return _FAIL;
-  const _r45 = _o38.enabled;
-  if (typeof _r45 !== "boolean") return _FAIL;
-  const _ce46: unknown = _r45;
-  if (!_isCoerceBoolWire(_ce46)) return _FAIL;
-  const _r47 = _o38.accountId;
-  if (typeof _r47 !== "bigint") return _FAIL;
-  const _ce48: unknown = _r47.toString();
-  if (!_isCoerceBigIntWire(_ce48)) return _FAIL;
-  const _r49 = _o38.since;
-  if (!(_r49 instanceof Date)) return _FAIL;
-  const _ms50 = _r49.getTime();
-  if (Number.isNaN(_ms50)) return _FAIL;
-  const _ce51: unknown = _r49.toISOString();
-  if (!_isCoerceDateWire(_ce51)) return _FAIL;
-  const _r52 = _o38.label;
-  if (typeof _r52 !== "string") return _FAIL;
-  const _ce53: unknown = _r52;
-  if (!_isCoerceStringWire(_ce53)) return _FAIL;
-  const _out54: Record<string, unknown> = {
-    port: _ce40,
-    ratio: _ce42,
-    debug: _ce44,
-    enabled: _ce46,
-    accountId: _ce48,
-    since: _ce51,
-    label: _ce53,
+  const _o39 = v as _Obj;
+  const _r40 = _o39.port;
+  if (Object.getPrototypeOf(_o39) !== Object.prototype && !_EnvAndQuery_own_0(_o39)) return _FAIL;
+  if (Array.isArray(_o39)) return _FAIL;
+  if (typeof _r40 !== "number" || !Number.isInteger(_r40)) return _FAIL;
+  const _ce41: unknown = _r40;
+  if (!_isCoerceIntWire(_ce41)) return _FAIL;
+  const _r42 = _o39.ratio;
+  if (typeof _r42 !== "number" || !Number.isFinite(_r42)) return _FAIL;
+  const _ce43: unknown = _r42;
+  if (!_isCoerceNumberWire(_ce43)) return _FAIL;
+  const _r44 = _o39.debug;
+  if (typeof _r44 !== "boolean") return _FAIL;
+  const _ce45: unknown = _r44 ? "true" : "false";
+  if (!_isStringBoolWire(_ce45)) return _FAIL;
+  const _r46 = _o39.enabled;
+  if (typeof _r46 !== "boolean") return _FAIL;
+  const _ce47: unknown = _r46;
+  if (!_isCoerceBoolWire(_ce47)) return _FAIL;
+  const _r48 = _o39.accountId;
+  if (typeof _r48 !== "bigint") return _FAIL;
+  const _ce49: unknown = _r48.toString();
+  if (!_isCoerceBigIntWire(_ce49)) return _FAIL;
+  const _r50 = _o39.since;
+  const _ms51 = _readDateTime(_r50);
+  if (Number.isNaN(_ms51)) return _FAIL;
+  const _ce52: unknown = (_r50 as Date).toISOString();
+  if (!_isCoerceDateWire(_ce52)) return _FAIL;
+  const _r53 = _o39.label;
+  if (typeof _r53 !== "string") return _FAIL;
+  const _ce54: unknown = _r53;
+  if (!_isCoerceStringWire(_ce54)) return _FAIL;
+  const _out55: Record<string, unknown> = {
+    port: _ce41,
+    ratio: _ce43,
+    debug: _ce45,
+    enabled: _ce47,
+    accountId: _ce49,
+    since: _ce52,
+    label: _ce54,
   };
-  return _out54;
+  return _out55;
 }
 
 function _EnvAndQuery_coldEnc_root(
@@ -1806,65 +1797,65 @@ function _EnvAndQuery_coldEnc_root(
     });
     return false;
   }
-  const _o55 = v as _Obj;
-  let _ok56 = true;
-  if (Object.hasOwn(_o55, "port")) {
+  const _o56 = v as _Obj;
+  let _ok57 = true;
+  if (Object.hasOwn(_o56, "port")) {
     path.push("port");
-    if (!_EnvAndQuery_coldEnc_14(_o55.port, path, issues)) _ok56 = false;
+    if (!_EnvAndQuery_coldEnc_14(_o56.port, path, issues)) _ok57 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "port"], code: "missing_key", expected: "port" });
-    _ok56 = false;
+    _ok57 = false;
   }
-  if (Object.hasOwn(_o55, "ratio")) {
+  if (Object.hasOwn(_o56, "ratio")) {
     path.push("ratio");
-    if (!_EnvAndQuery_coldEnc_15(_o55.ratio, path, issues)) _ok56 = false;
+    if (!_EnvAndQuery_coldEnc_15(_o56.ratio, path, issues)) _ok57 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "ratio"], code: "missing_key", expected: "ratio" });
-    _ok56 = false;
+    _ok57 = false;
   }
-  if (Object.hasOwn(_o55, "debug")) {
+  if (Object.hasOwn(_o56, "debug")) {
     path.push("debug");
-    if (!_EnvAndQuery_coldEnc_16(_o55.debug, path, issues)) _ok56 = false;
+    if (!_EnvAndQuery_coldEnc_16(_o56.debug, path, issues)) _ok57 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "debug"], code: "missing_key", expected: "debug" });
-    _ok56 = false;
+    _ok57 = false;
   }
-  if (Object.hasOwn(_o55, "enabled")) {
+  if (Object.hasOwn(_o56, "enabled")) {
     path.push("enabled");
-    if (!_EnvAndQuery_coldEnc_17(_o55.enabled, path, issues)) _ok56 = false;
+    if (!_EnvAndQuery_coldEnc_17(_o56.enabled, path, issues)) _ok57 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "enabled"], code: "missing_key", expected: "enabled" });
-    _ok56 = false;
+    _ok57 = false;
   }
-  if (Object.hasOwn(_o55, "accountId")) {
+  if (Object.hasOwn(_o56, "accountId")) {
     path.push("accountId");
-    if (!_EnvAndQuery_coldEnc_18(_o55.accountId, path, issues)) _ok56 = false;
+    if (!_EnvAndQuery_coldEnc_18(_o56.accountId, path, issues)) _ok57 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "accountId"], code: "missing_key", expected: "accountId" });
-    _ok56 = false;
+    _ok57 = false;
   }
-  if (Object.hasOwn(_o55, "since")) {
+  if (Object.hasOwn(_o56, "since")) {
     path.push("since");
-    if (!_EnvAndQuery_coldEnc_19(_o55.since, path, issues)) _ok56 = false;
+    if (!_EnvAndQuery_coldEnc_19(_o56.since, path, issues)) _ok57 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "since"], code: "missing_key", expected: "since" });
-    _ok56 = false;
+    _ok57 = false;
   }
-  if (Object.hasOwn(_o55, "label")) {
+  if (Object.hasOwn(_o56, "label")) {
     path.push("label");
-    if (!_EnvAndQuery_coldEnc_20(_o55.label, path, issues)) _ok56 = false;
+    if (!_EnvAndQuery_coldEnc_20(_o56.label, path, issues)) _ok57 = false;
     path.pop();
   } else {
     issues.push({ path: [...path, "label"], code: "missing_key", expected: "label" });
-    _ok56 = false;
+    _ok57 = false;
   }
-  if (!_ok56) return false;
+  if (!_ok57) return false;
   return true;
 }
 
@@ -1881,33 +1872,33 @@ export function encodeEnvAndQuery(
 }
 
 function _EnvAndQuery_str_root(v: unknown): string {
-  const _so64 = v as _Obj;
-  const _sp65 = _so64.port;
-  const _sp66 = _so64.ratio;
-  const _sp67 = _so64.debug;
-  const _sp68 = _so64.enabled;
-  const _sp69 = _so64.accountId;
-  const _sp70 = _so64.since;
-  const _sp71 = _so64.label;
+  const _so65 = v as _Obj;
+  const _sp66 = _so65.port;
+  const _sp67 = _so65.ratio;
+  const _sp68 = _so65.debug;
+  const _sp69 = _so65.enabled;
+  const _sp70 = _so65.accountId;
+  const _sp71 = _so65.since;
+  const _sp72 = _so65.label;
   return (
     '{"port":' +
-    ("" + (_sp65 as number)) +
-    ',"ratio":' +
     ("" + (_sp66 as number)) +
+    ',"ratio":' +
+    ("" + (_sp67 as number)) +
     ',"debug":' +
-    (_sp67 ? '"true"' : '"false"') +
+    (_sp68 ? '"true"' : '"false"') +
     ',"enabled":' +
-    (_sp68 ? "true" : "false") +
+    (_sp69 ? "true" : "false") +
     ',"accountId":' +
     '"' +
-    (_sp69 as bigint).toString() +
+    (_sp70 as bigint).toString() +
     '"' +
     ',"since":' +
     '"' +
-    (_sp70 as Date).toISOString() +
+    (_sp71 as Date).toISOString() +
     '"' +
     ',"label":' +
-    _escStr(_sp71 as string) +
+    _escStr(_sp72 as string) +
     "}"
   );
 }
@@ -2473,7 +2464,7 @@ function _NullishDateSymbolJson_dec_12(v: unknown, _depth = 0): unknown {
     const _rv38 = _rec33[_k37];
     const _lz39 = _NullishDateSymbolJson_dec_lazy_JsonValue(_rv38, _depth + 1);
     if (_lz39 === _FAIL) return _FAIL;
-    _setSafeProp(_ro34, String(_k37), _lz39);
+    _setSafeProp(_ro34, _k37, _lz39);
   }
   return _ro34;
 }
@@ -2540,7 +2531,8 @@ function _NullishDateSymbolJson_cold_14(
   issues: _Issue[],
   _depth = 0,
 ): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms46 = _readDateTime(v);
+  if (Number.isNaN(_ms46)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -2549,7 +2541,6 @@ function _NullishDateSymbolJson_cold_14(
     });
     return false;
   }
-  const _ms46 = v.getTime();
   let _ok47 = true;
   if (_ms46 < 1767225600000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 2026-01-01T00:00:00.000Z" });
@@ -2564,8 +2555,7 @@ function _NullishDateSymbolJson_cold_14(
 }
 
 function _NullishDateSymbolJson_is_15(v: unknown, _depth = 0): boolean {
-  if (!(v instanceof Date)) return false;
-  const _ms48 = v.getTime();
+  const _ms48 = _readDateTime(v);
   if (Number.isNaN(_ms48) || _ms48 < 1767225600000 || _ms48 > 1798761600000) return false;
   return true;
 }
@@ -2927,8 +2917,7 @@ function _NullishDateSymbolJson_is_root(v: unknown): boolean {
   if (typeof v !== "object" || v === null) return false;
   const _o0 = v as _Obj;
   const _p1 = _o0.scheduledAt;
-  if (!(_p1 instanceof Date)) return false;
-  const _ms2 = _p1.getTime();
+  const _ms2 = _readDateTime(_p1);
   if (Number.isNaN(_ms2) || _ms2 < 1767225600000 || _ms2 > 1798761600000) return false;
   const _p3 = _o0.tag;
   if (typeof _p3 !== "symbol") return false;
@@ -2958,8 +2947,7 @@ function _NullishDateSymbolJson_dec_root(v: unknown): unknown {
   if (typeof v !== "object" || v === null) return _FAIL;
   const _o17 = v as _Obj;
   const _r18 = _o17.scheduledAt;
-  if (!(_r18 instanceof Date)) return _FAIL;
-  const _ms19 = _r18.getTime();
+  const _ms19 = _readDateTime(_r18);
   if (Number.isNaN(_ms19) || _ms19 < 1767225600000 || _ms19 > 1798761600000) return _FAIL;
   const _r20 = _o17.tag;
   if (typeof _r20 !== "symbol") return _FAIL;

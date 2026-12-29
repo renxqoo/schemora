@@ -51,13 +51,13 @@ function asNum(ctx: EmitContext, expr: string, isUnknown: boolean): string {
 const BUILTIN_CODEC_SPECS: Readonly<Record<BuiltinCodecId, BuiltinCodecSpec>> = {
   isoDateTime: {
     decodeExpr: (ctx, wire, unk) => `new Date(${asStr(ctx, wire, unk)})`,
-    encodeExpr: (ctx, dom, unk) => `${asDate(ctx, dom, unk)}.toISOString()`,
+    encodeExpr: (ctx, dom) => `${asDate(ctx, dom, true)}.toISOString()`,
     stringifyExpr: (ctx, _node, expr) =>
       `'"' + (${ctx.tsTypes ? `${expr} as Date` : expr}).toISOString() + '"'`,
   },
   isoDate: {
     decodeExpr: (ctx, wire, unk) => `new Date((${asStr(ctx, wire, unk)}) + "T00:00:00.000Z")`,
-    encodeExpr: (ctx, dom, unk) => `${asDate(ctx, dom, unk)}.toISOString().slice(0, 10)`,
+    encodeExpr: (ctx, dom) => `${asDate(ctx, dom, true)}.toISOString().slice(0, 10)`,
     stringifyExpr: (ctx, _node, expr) =>
       `'"' + (${ctx.tsTypes ? `${expr} as Date` : expr}).toISOString().slice(0, 10) + '"'`,
   },
@@ -124,7 +124,7 @@ const BUILTIN_CODEC_SPECS: Readonly<Record<BuiltinCodecId, BuiltinCodecSpec>> = 
   coerceDate: {
     wireCheckHelper: "isCoerceDateWire",
     decodeExpr: (ctx, wire) => `${ctx.useHelper("decodeCoerceDate")}(${wire})`,
-    encodeExpr: (ctx, dom, unk) => `${asDate(ctx, dom, unk)}.toISOString()`,
+    encodeExpr: (ctx, dom) => `${asDate(ctx, dom, true)}.toISOString()`,
     stringifyExpr: (ctx, _node, expr) =>
       `'"' + (${ctx.tsTypes ? `${expr} as Date` : expr}).toISOString() + '"'`,
   },

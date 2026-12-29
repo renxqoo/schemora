@@ -72,6 +72,7 @@ export class SchemaResources {
   private readonly dialects = new Map<string, string>();
   private readonly indexed = new WeakMap<object, Map<string, RawSchema>>();
   private readonly bases = new WeakMap<object, string>();
+  private readonly activeRaw = new Set<object>();
   private readonly resources = new Map<string, unknown>();
   private readonly pendingRefs: RawSchema[] = [];
   get tracksEvaluation(): boolean {
@@ -132,86 +133,161 @@ export class SchemaResources {
       if (!anchors.size) this.dynamic.delete(base);
     }
   }
-  private register(uri: string, raw: unknown) {
+  private register(uri: string, raw: unknown, log?: (() => void)[]) {
     if (this.resources.has(uri) && this.resources.get(uri) !== raw)
       throw new UnsupportedJsonSchemaError(`Duplicate schema URI: ${uri}`);
+    const existed = this.resources.has(uri);
     this.resources.set(uri, raw);
+    if (!existed && log) log.push(() => this.resources.delete(uri));
   }
   // A JS object reused under two URI bases represents two distinct schema
   // occurrences. Scope their children before caching the compiled graph.
-  private index(raw: unknown, parent: string, document = false): unknown {
+  // Roll back all mutations atomically if indexing or validation throws.
+  private index(raw: unknown, parent: string, document = false, undo?: (() => void)[]): unknown {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
-    const input = raw as RawSchema;
+    const isRootCall = undo === undefined;
+    const log = undo ?? [];
+    try {
+      return this.indexInner(raw as RawSchema, parent, document, log);
+    } catch (err) {
+      if (isRootCall) {
+        for (let i = log.length - 1; i >= 0; i--) log[i]!();
+      }
+      throw err;
+    }
+  }
+  private indexInner(
+    input: RawSchema,
+    parent: string,
+    document: boolean,
+    log: (() => void)[],
+  ): RawSchema {
+    if (
+      input.$id !== undefined &&
+      (typeof input.$id !== "string" || input.$id.trim().length === 0)
+    ) {
+      throw new UnsupportedJsonSchemaError("Invalid $id");
+    }
+    if (input.$schema !== undefined && typeof input.$schema !== "string") {
+      throw new UnsupportedJsonSchemaError("Invalid $schema");
+    }
     const base = typeof input.$id === "string" ? absolute(input.$id, parent) : parent;
-    const byBase = this.indexed.get(raw) ?? new Map<string, RawSchema>();
+    const existingMap = this.indexed.get(input);
+    const byBase = existingMap ?? new Map<string, RawSchema>();
     const cached = byBase.get(base);
     if (cached) return cached;
+    if (this.activeRaw.has(input)) {
+      throw new UnsupportedJsonSchemaError("Cyclic schema object with relative $id");
+    }
     const obj = { ...input };
     byBase.set(base, obj);
-    this.indexed.set(raw, byBase);
+    if (!existingMap) this.indexed.set(input, byBase);
     this.bases.set(obj, base);
-    if (obj.unevaluatedProperties !== undefined || obj.unevaluatedItems !== undefined)
-      this._tracksEvaluation = true;
-    const resourceRoot = document || obj.$id !== undefined;
-    if (resourceRoot) {
-      const dialect =
-        typeof obj.$schema === "string"
-          ? obj.$schema.replace(TRAILING_HASH_RE, "")
-          : this.dialects.get(parent);
-      if (dialect) this.dialects.set(base, dialect);
+    log.push(() => {
+      byBase.delete(base);
+      if (byBase.size === 0) this.indexed.delete(input);
+      this.bases.delete(obj);
+    });
+    this.activeRaw.add(input);
+    try {
+      if (obj.unevaluatedProperties !== undefined || obj.unevaluatedItems !== undefined) {
+        if (!this._tracksEvaluation) {
+          this._tracksEvaluation = true;
+          log.push(() => {
+            this._tracksEvaluation = false;
+          });
+        }
+      }
+      const resourceRoot = document || obj.$id !== undefined;
+      if (resourceRoot) {
+        const dialect =
+          typeof obj.$schema === "string"
+            ? obj.$schema.replace(TRAILING_HASH_RE, "")
+            : this.dialects.get(parent);
+        if (dialect) {
+          const hadDialect = this.dialects.has(base);
+          const prevDialect = this.dialects.get(base);
+          this.dialects.set(base, dialect);
+          log.push(() => {
+            if (hadDialect) this.dialects.set(base, prevDialect!);
+            else this.dialects.delete(base);
+          });
+        }
+      }
+      if (obj.$id !== undefined) this.register(base, obj, log);
+      if (REFERENCE_KEYS.some((key) => Object.hasOwn(obj, key))) {
+        const prevLen = this.pendingRefs.length;
+        this.pendingRefs.push(obj);
+        log.push(() => {
+          this.pendingRefs.length = prevLen;
+        });
+      }
+      const addReferencedName = (name: string) => {
+        if (!this.referencedNames.has(name)) {
+          this.referencedNames.add(name);
+          log.push(() => this.referencedNames.delete(name));
+        }
+      };
+      if (obj.$recursiveRef === "#") addReferencedName(recursiveName);
+      if (typeof obj.$dynamicRef === "string") {
+        const ref = obj.$dynamicRef;
+        const hash = ref.indexOf("#");
+        const name = hash < 0 ? ref : decodeFragment(ref.slice(hash + 1));
+        if (anchorName.test(name) && (hash >= 0 || this.dialects.get(base) !== DRAFT_2020_12_URI))
+          addReferencedName(name);
+      }
+      for (const key of ["$anchor", "$dynamicAnchor"] as const) {
+        const name = obj[key];
+        if (name === undefined) continue;
+        const grammar =
+          key === "$anchor" && this.dialects.get(base) === DRAFT_2019_09_URI
+            ? legacyAnchorName
+            : anchorName;
+        if (typeof name !== "string" || !grammar.test(name))
+          throw new UnsupportedJsonSchemaError(`Invalid ${key}`);
+        this.register(absolute("#" + name, base), obj, log);
+        if (key === "$dynamicAnchor") this.bind(base, name, obj, log);
+      }
+      if (obj.$recursiveAnchor !== undefined) {
+        if (typeof obj.$recursiveAnchor !== "boolean")
+          throw new UnsupportedJsonSchemaError("Invalid $recursiveAnchor");
+        // A recursive reference names the resource root, never an unrelated
+        // subschema in $defs. Named dynamic anchors can be detached.
+        if (obj.$recursiveAnchor && resourceRoot) this.bind(base, recursiveName, obj, log);
+      }
+      const scope = (child: unknown) => this.index(child, base, false, log);
+      for (const key of SCHEMA_MAP_KEYWORDS) {
+        const map = obj[key];
+        if (map && typeof map === "object" && !Array.isArray(map))
+          obj[key] = Object.fromEntries(Object.entries(map).map(([k, v]) => [k, scope(v)]));
+      }
+      for (const key of SCHEMA_LIST_KEYWORDS) {
+        const list = obj[key];
+        if (Array.isArray(list)) obj[key] = list.map(scope);
+      }
+      for (const key of SCHEMA_SINGLE_KEYWORDS)
+        if (Object.hasOwn(obj, key)) obj[key] = scope(obj[key]);
+      if (Object.hasOwn(obj, "items"))
+        obj.items = Array.isArray(obj.items) ? obj.items.map(scope) : scope(obj.items);
+      return obj;
+    } finally {
+      this.activeRaw.delete(input);
     }
-    if (obj.$id !== undefined) this.register(base, obj);
-    if (REFERENCE_KEYS.some((key) => Object.hasOwn(obj, key))) this.pendingRefs.push(obj);
-    if (obj.$recursiveRef === "#") this.referencedNames.add(recursiveName);
-    if (typeof obj.$dynamicRef === "string") {
-      const ref = obj.$dynamicRef;
-      const hash = ref.indexOf("#");
-      const name = hash < 0 ? ref : decodeFragment(ref.slice(hash + 1));
-      if (anchorName.test(name) && (hash >= 0 || this.dialects.get(base) !== DRAFT_2020_12_URI))
-        this.referencedNames.add(name);
-    }
-    for (const key of ["$anchor", "$dynamicAnchor"] as const) {
-      const name = obj[key];
-      if (name === undefined) continue;
-      const grammar =
-        key === "$anchor" && this.dialects.get(base) === DRAFT_2019_09_URI
-          ? legacyAnchorName
-          : anchorName;
-      if (typeof name !== "string" || !grammar.test(name))
-        throw new UnsupportedJsonSchemaError(`Invalid ${key}`);
-      this.register(absolute("#" + name, base), obj);
-      if (key === "$dynamicAnchor") this.bind(base, name, obj);
-    }
-    if (obj.$recursiveAnchor !== undefined) {
-      if (typeof obj.$recursiveAnchor !== "boolean")
-        throw new UnsupportedJsonSchemaError("Invalid $recursiveAnchor");
-      // A recursive reference names the resource root, never an unrelated
-      // subschema in $defs. Named dynamic anchors can be detached.
-      if (obj.$recursiveAnchor && resourceRoot) this.bind(base, recursiveName, obj);
-    }
-    const scope = (child: unknown) => this.index(child, base);
-    for (const key of SCHEMA_MAP_KEYWORDS) {
-      const map = obj[key];
-      if (map && typeof map === "object" && !Array.isArray(map))
-        obj[key] = Object.fromEntries(Object.entries(map).map(([k, v]) => [k, scope(v)]));
-    }
-    for (const key of SCHEMA_LIST_KEYWORDS) {
-      const list = obj[key];
-      if (Array.isArray(list)) obj[key] = list.map(scope);
-    }
-    for (const key of SCHEMA_SINGLE_KEYWORDS)
-      if (Object.hasOwn(obj, key)) obj[key] = scope(obj[key]);
-    if (Object.hasOwn(obj, "items"))
-      obj.items = Array.isArray(obj.items) ? obj.items.map(scope) : scope(obj.items);
-    return obj;
   }
 
-  private bind(base: string, name: string, raw: RawSchema) {
+  private bind(base: string, name: string, raw: RawSchema, log?: (() => void)[]) {
     const anchors = this.dynamic.get(base) ?? new Map<string, RawSchema>();
     if (anchors.has(name))
       throw new UnsupportedJsonSchemaError(`Duplicate dynamic anchor in ${base}: #${name}`);
+    const existedMap = this.dynamic.has(base);
     anchors.set(name, raw);
     this.dynamic.set(base, anchors);
+    if (log) {
+      log.push(() => {
+        anchors.delete(name);
+        if (!existedMap && anchors.size === 0) this.dynamic.delete(base);
+      });
+    }
   }
 
   containsEvaluatesItems(obj: object): boolean {

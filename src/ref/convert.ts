@@ -15,9 +15,16 @@ import { hasUniqueItems, mergeIntersect } from "../runtime/equality.ts";
 import {
   checkRecordKeyCount,
   describeType,
+  isRealBlob,
+  isRealFile,
+  isRealMap,
+  isRealSet,
+  isRealUint8Array,
+  readDateTime,
   runFactory,
   shareUnchanged,
   testPredicate,
+  toRecordKey,
 } from "../runtime/helpers.ts";
 import { matchesMime } from "../runtime/mime.ts";
 import {
@@ -337,7 +344,20 @@ function convertContainer(
         const rv = convert(node.value, obj[k], path, issues, depth, maxDepth);
         path.pop();
         if (rk.ok && rv.ok) {
-          if (out !== undefined) setSafeProp(out, String(rk.value), rv.value);
+          if (out !== undefined) {
+            const keyStr = toRecordKey(rk.value);
+            if (keyStr === null) {
+              issues.push({
+                path: [...path, k],
+                code: "invalid_type",
+                expected: "string",
+                received: describeType(rk.value),
+              });
+              ok = false;
+            } else {
+              setSafeProp(out, keyStr, rv.value);
+            }
+          }
         } else {
           ok = false;
         }
@@ -356,7 +376,7 @@ function convertContainer(
       return { ok, value: out };
     }
     case "map": {
-      if (!(value instanceof Map)) {
+      if (!isRealMap(value)) {
         issues.push({
           path: [...path],
           code: "invalid_type",
@@ -387,7 +407,7 @@ function convertContainer(
       return { ok, value: out };
     }
     case "set": {
-      if (!(value instanceof Set)) {
+      if (!isRealSet(value)) {
         issues.push({
           path: [...path],
           code: "invalid_type",
@@ -600,7 +620,8 @@ function decodeNodeInner(
       return { ok, value };
     }
     case "date": {
-      if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+      const ms = readDateTime(value);
+      if (Number.isNaN(ms)) {
         issues.push({
           path: [...path],
           code: "invalid_type",
@@ -609,7 +630,6 @@ function decodeNodeInner(
         });
         return { ok: false, value };
       }
-      const ms = value.getTime();
       let ok = true;
       if (node.min !== undefined && ms < node.min) {
         issues.push({
@@ -631,10 +651,14 @@ function decodeNodeInner(
     }
     case "blob": {
       const label = node.file ? "File" : "Blob";
-      const validInst = node.file
-        ? typeof File === "function" && value instanceof File
-        : typeof Blob === "function" && value instanceof Blob;
-      if (!validInst) {
+      const blob = node.file
+        ? isRealFile(value)
+          ? value
+          : null
+        : isRealBlob(value)
+          ? value
+          : null;
+      if (blob === null) {
         issues.push({
           path: [...path],
           code: "invalid_type",
@@ -643,17 +667,16 @@ function decodeNodeInner(
         });
         return { ok: false, value };
       }
-      const b = value as Blob;
       let ok = true;
-      if (node.minSize !== undefined && b.size < node.minSize) {
+      if (node.minSize !== undefined && blob.size < node.minSize) {
         issues.push({ path: [...path], code: "too_small", expected: `>= ${node.minSize} bytes` });
         ok = false;
       }
-      if (node.maxSize !== undefined && b.size > node.maxSize) {
+      if (node.maxSize !== undefined && blob.size > node.maxSize) {
         issues.push({ path: [...path], code: "too_big", expected: `<= ${node.maxSize} bytes` });
         ok = false;
       }
-      if (node.mime !== undefined && !matchesMime(b.type, node.mime)) {
+      if (node.mime !== undefined && !matchesMime(blob.type, node.mime)) {
         issues.push({
           path: [...path],
           code: "custom",
@@ -664,7 +687,7 @@ function decodeNodeInner(
       return { ok, value };
     }
     case "uint8array": {
-      if (!(value instanceof Uint8Array)) {
+      if (!isRealUint8Array(value)) {
         issues.push({
           path: [...path],
           code: "invalid_type",
@@ -898,15 +921,9 @@ function decodeNodeInner(
                 : s.toUpperCase(),
         };
       }
+      let transformed: unknown;
       try {
-        return decodeNode(
-          node.output,
-          node.fn.call(undefined, r.value),
-          path,
-          issues,
-          depth,
-          maxDepth,
-        );
+        transformed = node.fn.call(undefined, r.value);
       } catch (err) {
         issues.push({
           path: [...path],
@@ -915,6 +932,7 @@ function decodeNodeInner(
         });
         return { ok: false, value };
       }
+      return decodeNode(node.output, transformed, path, issues, depth, maxDepth);
     }
     case "lazy":
       return decodeNode(node.getter().__ir, value, path, issues, depth + 1, maxDepth);

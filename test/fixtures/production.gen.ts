@@ -13,8 +13,11 @@ import {
   describeType as _describeType,
   escStr as _escStr,
   extractDeps as _extractDeps,
+  isRealMap as _isRealMap,
+  isRealSet as _isRealSet,
   mergeIntersect as _mergeIntersect,
   mergeJsonStrings as _mergeJsonStrings,
+  readDateTime as _readDateTime,
   runFactory as _runFactory,
   setSafeProp as _setSafeProp,
   shareUnchanged as _shareUnchanged,
@@ -428,7 +431,7 @@ function _BoundedRecord_dec_root(v: unknown): unknown {
     if (typeof _k9 !== "string" || _k9.length < 1) return _FAIL;
     const _rv10 = _rec5[_k9];
     if (typeof _rv10 !== "number" || !Number.isInteger(_rv10)) return _FAIL;
-    _setSafeProp(_ro6, String(_k9), _rv10);
+    _setSafeProp(_ro6, _k9, _rv10);
   }
   return _ro6;
 }
@@ -1697,7 +1700,7 @@ function _CollectionsAndClass_cold_1(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!(v instanceof Set)) {
+  if (!_isRealSet(v)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -1762,7 +1765,7 @@ function _CollectionsAndClass_cold_3(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!(v instanceof Map)) {
+  if (!_isRealMap(v)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -1843,12 +1846,12 @@ function _CollectionsAndClass_is_root(v: unknown): boolean {
   if (Object.getPrototypeOf(_o0) !== Object.prototype && !_CollectionsAndClass_own_0(_o0))
     return false;
   if (Array.isArray(_o0)) return false;
-  if (!(_p1 instanceof Set) || _p1.size < 1 || _p1.size > 5) return false;
+  if (!_isRealSet(_p1) || _p1.size < 1 || _p1.size > 5) return false;
   for (const _sv2 of _p1.values()) {
     if (typeof _sv2 !== "string" || _sv2.length < 1) return false;
   }
   const _p3 = _o0.scores;
-  if (!(_p3 instanceof Map) || _p3.size < 1 || _p3.size > 5) return false;
+  if (!_isRealMap(_p3) || _p3.size < 1 || _p3.size > 5) return false;
   for (const [_mk4, _mv5] of _p3.entries()) {
     if (typeof _mk4 !== "string" || _mk4.length < 1) return false;
     if (typeof _mv5 !== "number" || !Number.isInteger(_mv5) || _mv5 < 0) return false;
@@ -1885,14 +1888,14 @@ function _CollectionsAndClass_dec_root(v: unknown): unknown {
   if (Object.getPrototypeOf(_o8) !== Object.prototype && !_CollectionsAndClass_own_0(_o8))
     return _FAIL;
   if (Array.isArray(_o8)) return _FAIL;
-  if (!(_r9 instanceof Set) || _r9.size < 1 || _r9.size > 5) return _FAIL;
+  if (!_isRealSet(_r9) || _r9.size < 1 || _r9.size > 5) return _FAIL;
   const _so10 = new Set<unknown>();
   for (const _sv11 of _r9.values()) {
     if (typeof _sv11 !== "string" || _sv11.length < 1) return _FAIL;
     _so10.add(_sv11);
   }
   const _r12 = _o8.scores;
-  if (!(_r12 instanceof Map) || _r12.size < 1 || _r12.size > 5) return _FAIL;
+  if (!_isRealMap(_r12) || _r12.size < 1 || _r12.size > 5) return _FAIL;
   const _mo13 = new Map<unknown, unknown>();
   for (const [_mk14, _mv15] of _r12.entries()) {
     if (typeof _mk14 !== "string" || _mk14.length < 1) return _FAIL;
@@ -2298,7 +2301,8 @@ function _IntersectionObject_cold_5(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms32 = _readDateTime(v);
+  if (Number.isNaN(_ms32)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -2307,7 +2311,6 @@ function _IntersectionObject_cold_5(
     });
     return false;
   }
-  const _ms32 = v.getTime();
   let _ok33 = true;
   if (_ms32 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
@@ -2508,8 +2511,7 @@ function _IntersectionObject_dec_10(v: unknown): unknown {
   )
     return _FAIL;
   const _cd47: unknown = new Date(_r46);
-  if (!(_cd47 instanceof Date)) return _FAIL;
-  const _ms48 = _cd47.getTime();
+  const _ms48 = _readDateTime(_cd47);
   if (Number.isNaN(_ms48) || _ms48 < -62167219200000 || _ms48 > 253402300799999) return _FAIL;
   const _out49: Record<string, unknown> = { id: _r45, createdAt: _cd47 };
   return _out49;
@@ -2601,10 +2603,9 @@ function _IntersectionObject_enc_14(v: unknown): unknown {
   if (Array.isArray(_o82)) return _FAIL;
   if (typeof _r83 !== "string" || !_IntersectionObject_fmt_ulid.test(_r83)) return _FAIL;
   const _r84 = _o82.createdAt;
-  if (!(_r84 instanceof Date)) return _FAIL;
-  const _ms85 = _r84.getTime();
+  const _ms85 = _readDateTime(_r84);
   if (Number.isNaN(_ms85) || _ms85 < -62167219200000 || _ms85 > 253402300799999) return _FAIL;
-  const _ce86: unknown = _r84.toISOString();
+  const _ce86: unknown = (_r84 as Date).toISOString();
   if (
     typeof _ce86 !== "string" ||
     !_IntersectionObject_fmt_iso_datetime.test(_ce86) ||
@@ -2677,8 +2678,7 @@ function _IntersectionObject_is_root(v: unknown): boolean {
   if (Array.isArray(_o0)) return false;
   if (typeof _p1 !== "string" || !_IntersectionObject_fmt_ulid.test(_p1)) return false;
   const _p2 = _o0.createdAt;
-  if (!(_p2 instanceof Date)) return false;
-  const _ms3 = _p2.getTime();
+  const _ms3 = _readDateTime(_p2);
   if (Number.isNaN(_ms3) || _ms3 < -62167219200000 || _ms3 > 253402300799999) return false;
   const _ir4: unknown = v;
   if (typeof _ir4 !== "object" || _ir4 === null) return false;
@@ -2719,8 +2719,7 @@ function _IntersectionObject_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _cd13: unknown = new Date(_r12);
-  if (!(_cd13 instanceof Date)) return _FAIL;
-  const _ms14 = _cd13.getTime();
+  const _ms14 = _readDateTime(_cd13);
   if (Number.isNaN(_ms14) || _ms14 < -62167219200000 || _ms14 > 253402300799999) return _FAIL;
   const _out15: Record<string, unknown> = { id: _r11, createdAt: _cd13 };
   const _ir16: unknown = v;
@@ -2797,10 +2796,9 @@ function _IntersectionObject_enc_root(v: unknown): unknown {
   if (Array.isArray(_o59)) return _FAIL;
   if (typeof _r60 !== "string" || !_IntersectionObject_fmt_ulid.test(_r60)) return _FAIL;
   const _r61 = _o59.createdAt;
-  if (!(_r61 instanceof Date)) return _FAIL;
-  const _ms62 = _r61.getTime();
+  const _ms62 = _readDateTime(_r61);
   if (Number.isNaN(_ms62) || _ms62 < -62167219200000 || _ms62 > 253402300799999) return _FAIL;
-  const _ce63: unknown = _r61.toISOString();
+  const _ce63: unknown = (_r61 as Date).toISOString();
   if (
     typeof _ce63 !== "string" ||
     !_IntersectionObject_fmt_iso_datetime.test(_ce63) ||
@@ -3105,7 +3103,8 @@ function _NestedEncodeError_cold_5(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms45 = _readDateTime(v);
+  if (Number.isNaN(_ms45)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -3114,7 +3113,6 @@ function _NestedEncodeError_cold_5(
     });
     return false;
   }
-  const _ms45 = v.getTime();
   let _ok46 = true;
   if (_ms45 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
@@ -3541,8 +3539,7 @@ function _NestedEncodeError_is_root(v: unknown): boolean {
   if (Array.isArray(_o0)) return false;
   if (typeof _p1 !== "string" || !_NestedEncodeError_fmt_uuid.test(_p1)) return false;
   const _p2 = _o0.createdAt;
-  if (!(_p2 instanceof Date)) return false;
-  const _ms3 = _p2.getTime();
+  const _ms3 = _readDateTime(_p2);
   if (Number.isNaN(_ms3) || _ms3 < -62167219200000 || _ms3 > 253402300799999) return false;
   const _p4 = _o0.meta;
   if (typeof _p4 !== "object" || _p4 === null) return false;
@@ -3595,8 +3592,7 @@ function _NestedEncodeError_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _cd20: unknown = new Date(_r19);
-  if (!(_cd20 instanceof Date)) return _FAIL;
-  const _ms21 = _cd20.getTime();
+  const _ms21 = _readDateTime(_cd20);
   if (Number.isNaN(_ms21) || _ms21 < -62167219200000 || _ms21 > 253402300799999) return _FAIL;
   const _r22 = _o17.meta;
   if (typeof _r22 !== "object" || _r22 === null) return _FAIL;
@@ -3742,10 +3738,9 @@ function _NestedEncodeError_enc_root(v: unknown): unknown {
   if (Array.isArray(_o67)) return _FAIL;
   if (typeof _r68 !== "string" || !_NestedEncodeError_fmt_uuid.test(_r68)) return _FAIL;
   const _r69 = _o67.createdAt;
-  if (!(_r69 instanceof Date)) return _FAIL;
-  const _ms70 = _r69.getTime();
+  const _ms70 = _readDateTime(_r69);
   if (Number.isNaN(_ms70) || _ms70 < -62167219200000 || _ms70 > 253402300799999) return _FAIL;
-  const _ce71: unknown = _r69.toISOString();
+  const _ce71: unknown = (_r69 as Date).toISOString();
   if (
     typeof _ce71 !== "string" ||
     !_NestedEncodeError_fmt_iso_datetime.test(_ce71) ||

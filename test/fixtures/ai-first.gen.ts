@@ -13,6 +13,7 @@ import {
   extractDeps as _extractDeps,
   isCoerceBoolWire as _isCoerceBoolWire,
   isCoerceIntWire as _isCoerceIntWire,
+  readDateTime as _readDateTime,
   setSafeProp as _setSafeProp,
   shareUnchanged as _shareUnchanged,
   stringifyJsonWire as _stringifyJsonWire,
@@ -911,7 +912,8 @@ function _CreateOrderV2_cold_8(v: unknown, path: (string | number)[], issues: _I
 }
 
 function _CreateOrderV2_cold_10(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms61 = _readDateTime(v);
+  if (Number.isNaN(_ms61)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -920,7 +922,6 @@ function _CreateOrderV2_cold_10(v: unknown, path: (string | number)[], issues: _
     });
     return false;
   }
-  const _ms61 = v.getTime();
   let _ok62 = true;
   if (_ms61 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
@@ -1057,8 +1058,7 @@ function _CreateOrderV2_dec_16(v: unknown): unknown {
   )
     return _FAIL;
   const _cd72: unknown = new Date(_r71);
-  if (!(_cd72 instanceof Date)) return _FAIL;
-  const _ms73 = _cd72.getTime();
+  const _ms73 = _readDateTime(_cd72);
   if (Number.isNaN(_ms73) || _ms73 < -62167219200000 || _ms73 > 253402300799999) return _FAIL;
   const _r74 = _o70.end;
   if (
@@ -1068,8 +1068,7 @@ function _CreateOrderV2_dec_16(v: unknown): unknown {
   )
     return _FAIL;
   const _cd75: unknown = new Date(_r74);
-  if (!(_cd75 instanceof Date)) return _FAIL;
-  const _ms76 = _cd75.getTime();
+  const _ms76 = _readDateTime(_cd75);
   if (Number.isNaN(_ms76) || _ms76 < -62167219200000 || _ms76 > 253402300799999) return _FAIL;
   const _out77: Record<string, unknown> = { start: _cd72, end: _cd75 };
   return _out77;
@@ -1108,7 +1107,8 @@ function _CreateOrderV2_coldDom_18(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms101 = _readDateTime(v);
+  if (Number.isNaN(_ms101)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -1117,7 +1117,6 @@ function _CreateOrderV2_coldDom_18(
     });
     return false;
   }
-  const _ms101 = v.getTime();
   let _ok102 = true;
   if (_ms101 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
@@ -1241,8 +1240,7 @@ function _CreateOrderV2_is_root(v: unknown): boolean {
     if (typeof _p6 !== "string") return false;
   }
   const _p8 = _o0.createdAt;
-  if (!(_p8 instanceof Date)) return false;
-  const _ms9 = _p8.getTime();
+  const _ms9 = _readDateTime(_p8);
   if (Number.isNaN(_ms9) || _ms9 < -62167219200000 || _ms9 > 253402300799999) return false;
   const _p10 = _o0.page;
   if (typeof _p10 !== "number" || !Number.isInteger(_p10) || _p10 < 1 || _p10 > 100) return false;
@@ -1252,12 +1250,10 @@ function _CreateOrderV2_is_root(v: unknown): boolean {
   const _p13 = _o12.start;
   if (Object.getPrototypeOf(_o12) !== Object.prototype && !_CreateOrderV2_own_1(_o12)) return false;
   if (Array.isArray(_o12)) return false;
-  if (!(_p13 instanceof Date)) return false;
-  const _ms14 = _p13.getTime();
+  const _ms14 = _readDateTime(_p13);
   if (Number.isNaN(_ms14) || _ms14 < -62167219200000 || _ms14 > 253402300799999) return false;
   const _p15 = _o12.end;
-  if (!(_p15 instanceof Date)) return false;
-  const _ms16 = _p15.getTime();
+  const _ms16 = _readDateTime(_p15);
   if (Number.isNaN(_ms16) || _ms16 < -62167219200000 || _ms16 > 253402300799999) return false;
   try {
     if (!_CreateOrderV2_deps[0]!.call(undefined, _p11)) return false;
@@ -1322,8 +1318,7 @@ function _CreateOrderV2_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _cd33: unknown = new Date(_r32);
-  if (!(_cd33 instanceof Date)) return _FAIL;
-  const _ms34 = _cd33.getTime();
+  const _ms34 = _readDateTime(_cd33);
   if (Number.isNaN(_ms34) || _ms34 < -62167219200000 || _ms34 > 253402300799999) return _FAIL;
   const _r35 = _pl23 || Object.hasOwn(_o20, "page") ? _o20.page : undefined;
   let _df36: unknown;
@@ -1349,8 +1344,7 @@ function _CreateOrderV2_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _cd41: unknown = new Date(_r40);
-  if (!(_cd41 instanceof Date)) return _FAIL;
-  const _ms42 = _cd41.getTime();
+  const _ms42 = _readDateTime(_cd41);
   if (Number.isNaN(_ms42) || _ms42 < -62167219200000 || _ms42 > 253402300799999) return _FAIL;
   const _r43 = _o39.end;
   if (
@@ -1360,8 +1354,7 @@ function _CreateOrderV2_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _cd44: unknown = new Date(_r43);
-  if (!(_cd44 instanceof Date)) return _FAIL;
-  const _ms45 = _cd44.getTime();
+  const _ms45 = _readDateTime(_cd44);
   if (Number.isNaN(_ms45) || _ms45 < -62167219200000 || _ms45 > 253402300799999) return _FAIL;
   const _out46: Record<string, unknown> = { start: _cd41, end: _cd44 };
   try {
@@ -2546,7 +2539,8 @@ function _WebhookPayload_cold_4(v: unknown, path: (string | number)[], issues: _
 }
 
 function _WebhookPayload_cold_7(v: unknown, path: (string | number)[], issues: _Issue[]): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms33 = _readDateTime(v);
+  if (Number.isNaN(_ms33)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -2555,7 +2549,6 @@ function _WebhookPayload_cold_7(v: unknown, path: (string | number)[], issues: _
     });
     return false;
   }
-  const _ms33 = v.getTime();
   let _ok34 = true;
   if (_ms33 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
@@ -2888,8 +2881,7 @@ function _WebhookPayload_is_root(v: unknown): boolean {
   const _p2 = _o0.enabled;
   if (typeof _p2 !== "boolean") return false;
   const _p3 = _o0.publishDate;
-  if (!(_p3 instanceof Date)) return false;
-  const _ms4 = _p3.getTime();
+  const _ms4 = _readDateTime(_p3);
   if (Number.isNaN(_ms4) || _ms4 < -62167219200000 || _ms4 > 253402300799999) return false;
   const _p5 = _o0.retryCount;
   if (typeof _p5 !== "number" || !Number.isSafeInteger(_p5) || _p5 < 0 || _p5 > 10) return false;
@@ -2930,8 +2922,7 @@ function _WebhookPayload_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _cd16: unknown = new Date(_r15 + "T00:00:00.000Z");
-  if (!(_cd16 instanceof Date)) return _FAIL;
-  const _ms17 = _cd16.getTime();
+  const _ms17 = _readDateTime(_cd16);
   if (Number.isNaN(_ms17) || _ms17 < -62167219200000 || _ms17 > 253402300799999) return _FAIL;
   const _r18 = _o10.retryCount;
   if (typeof _r18 !== "string" || !_WebhookPayload_re0.test(_r18)) return _FAIL;
@@ -3062,10 +3053,9 @@ function _WebhookPayload_enc_root(v: unknown): unknown {
   const _ce50: unknown = _r49;
   if (!_isCoerceBoolWire(_ce50)) return _FAIL;
   const _r51 = _o47.publishDate;
-  if (!(_r51 instanceof Date)) return _FAIL;
-  const _ms52 = _r51.getTime();
+  const _ms52 = _readDateTime(_r51);
   if (Number.isNaN(_ms52) || _ms52 < -62167219200000 || _ms52 > 253402300799999) return _FAIL;
-  const _ce53: unknown = _r51.toISOString().slice(0, 10);
+  const _ce53: unknown = (_r51 as Date).toISOString().slice(0, 10);
   if (
     typeof _ce53 !== "string" ||
     !_WebhookPayload_fmt_iso_date.test(_ce53) ||

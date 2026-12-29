@@ -293,7 +293,10 @@ function diffPrimitives(pair: SameKindPair<PrimitiveKind>, loc: string, out: Sch
       compareMaxBound(pair.before.max, pair.after.max, loc, "max", out);
       return;
     case "literal":
-      if (pair.before.value !== pair.after.value) {
+      if (
+        pair.before.value !== pair.after.value &&
+        !(Number.isNaN(pair.before.value) && Number.isNaN(pair.after.value))
+      ) {
         out.push({
           severity: "breaking",
           path: loc,

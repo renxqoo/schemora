@@ -38,6 +38,13 @@ export {
   escStr,
   stringifyJsonWire,
   shareUnchanged,
+  readDateTime,
+  isRealMap,
+  isRealSet,
+  isRealUint8Array,
+  isRealBlob,
+  isRealFile,
+  toRecordKey,
 } from "./helpers.ts";
 export { setSafeProp } from "../core/utils.ts";
 export type { ErrResult, Issue, IssueCode, OkResult, PathSegment, Result } from "../core/result.ts";

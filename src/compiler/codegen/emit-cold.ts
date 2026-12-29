@@ -365,28 +365,19 @@ function emitResidualObjectColdSubFn(
 // distinct keys into the same key is the only remaining size failure.
 function emitColdKeyCount(
   ctx: EmitContext,
-  node: Extract<IRNode, { kind: "record" | "map" | "set" }>,
+  node: Extract<IRNode, { kind: "map" | "set" }>,
   expr: string,
   out: string[],
   ind: string,
   mode: "decode" | "encode",
   inLazy: boolean,
 ): void {
-  const min = node.kind === "record" ? node.minProps : node.min;
+  const min = node.min;
   const key = node.kind === "set" ? node.item : node.key;
-  if (node.kind !== "record" && (min === undefined || min <= 1)) return;
+  if (min === undefined || min <= 1) return;
   if (isNodePureIdentity(key, ctx.analyzed.lazyDefs, mode)) return;
   const fn = emitConvertSubFn(ctx, key, mode);
   const converted = `${fn}(k${ctx.subDepthArg(key, inLazy)})`;
-  if (node.kind === "record") {
-    const keys = ctx.v("_keys");
-    out.push(`${ind}const ${keys} = Object.keys(${expr});`);
-    const size = `new Set(${keys}.map(k => String(${converted}))).size`;
-    out.push(
-      `${ind}if (!${ctx.useHelper("checkRecordKeyCount")}(${keys}.length, ${size}, path, issues, ${min}, ${JSON.stringify(node.message)})) return false;`,
-    );
-    return;
-  }
   const mf = node.message !== undefined ? `, message: ${JSON.stringify(node.message)}` : "";
   out.push(
     `${ind}if (new Set(Array.from(${expr}.keys(), k => ${converted})).size < ${min}) { issues.push({path:[...path], code:"too_small", expected:">= ${min} items"${mf}}); return false; }`,
@@ -537,13 +528,13 @@ function emitColdLeaf(
       return;
     }
     case "date": {
+      const msVar = ctx.v("_ms");
+      out.push(`${ind}const ${msVar} = ${ctx.useHelper("readDateTime")}(${expr});`);
       out.push(
-        `${ind}if (!(${expr} instanceof Date) || Number.isNaN(${expr}.getTime())) { issues.push({ path: [...path], code: "invalid_type", expected: "Date", received: ${desc}(${expr})${mf} }); return false; }`,
+        `${ind}if (Number.isNaN(${msVar})) { issues.push({ path: [...path], code: "invalid_type", expected: "Date", received: ${desc}(${expr})${mf} }); return false; }`,
       );
       if (node.min !== undefined || node.max !== undefined) {
-        const msVar = ctx.v("_ms");
         const okVar = ctx.v("_ok");
-        out.push(`${ind}const ${msVar} = ${expr}.getTime();`);
         out.push(`${ind}let ${okVar} = true;`);
         if (node.min !== undefined) {
           out.push(
@@ -561,8 +552,9 @@ function emitColdLeaf(
     }
     case "blob": {
       const ctor = node.file ? "File" : "Blob";
+      const guard = ctx.useHelper(node.file ? "isRealFile" : "isRealBlob");
       out.push(
-        `${ind}if (typeof ${ctor} !== "function" || !(${expr} instanceof ${ctor})) { issues.push({ path: [...path], code: "invalid_type", expected: ${JSON.stringify(ctor)}, received: ${desc}(${expr})${mf} }); return false; }`,
+        `${ind}if (!${guard}(${expr})) { issues.push({ path: [...path], code: "invalid_type", expected: ${JSON.stringify(ctor)}, received: ${desc}(${expr})${mf} }); return false; }`,
       );
       if (node.minSize !== undefined || node.maxSize !== undefined || node.mime !== undefined) {
         const okVar = ctx.v("_ok");
@@ -590,7 +582,7 @@ function emitColdLeaf(
     }
     case "uint8array": {
       out.push(
-        `${ind}if (!(${expr} instanceof Uint8Array)) { issues.push({ path: [...path], code: "invalid_type", expected: "Uint8Array", received: ${desc}(${expr})${mf} }); return false; }`,
+        `${ind}if (!${ctx.useHelper("isRealUint8Array")}(${expr})) { issues.push({ path: [...path], code: "invalid_type", expected: "Uint8Array", received: ${desc}(${expr})${mf} }); return false; }`,
       );
       if (node.min !== undefined || node.max !== undefined) {
         const okVar = ctx.v("_ok");
@@ -796,16 +788,51 @@ function emitColdContainer(
           `${ind}if (${ks}.length > ${node.maxProps}) { issues.push({ path: [...path], code: "too_big", expected: "<= ${node.maxProps} keys"${mf} }); ${okVar} = false; }`,
         );
       }
-      out.push(
-        `${ind}for (let ${iVar} = 0; ${iVar} < ${ks}.length; ${iVar}++) { const ${k} = ${ks}[${iVar}]${ctx.tsTypes ? "!" : ""}; path.push(${k}); if (!${kFn}(${k}, path, issues${ctx.subDepthArg(node.key, inLazy)})) ${okVar} = false; if (!${vFn}(${objVar}[${k}], path, issues${ctx.subDepthArg(node.value, inLazy)})) ${okVar} = false; path.pop(); }`,
-      );
-      out.push(`${ind}if (!${okVar}) return false;`);
-      if (mode !== "domain") emitColdKeyCount(ctx, node, expr, out, ind, mode, inLazy);
+      const convertsKeys =
+        mode !== "domain" && !isNodePureIdentity(node.key, ctx.analyzed.lazyDefs, mode);
+      if (convertsKeys) {
+        const keyConvFn = emitConvertSubFn(ctx, node.key, mode);
+        const seen = ctx.v("_rseen");
+        const kOk = ctx.v("_kok");
+        const vOk = ctx.v("_vok");
+        const rawVar = ctx.v("_rkv");
+        const ksVar = ctx.v("_rks");
+        out.push(`${ind}const ${seen} = new Set${ctx.tsTypes ? "<string>" : ""}();`);
+        out.push(`${ind}for (let ${iVar} = 0; ${iVar} < ${ks}.length; ${iVar}++) {`);
+        out.push(`${ind}  const ${k} = ${ks}[${iVar}]${ctx.tsTypes ? "!" : ""};`);
+        out.push(`${ind}  path.push(${k});`);
+        out.push(
+          `${ind}  const ${kOk} = ${kFn}(${k}, path, issues${ctx.subDepthArg(node.key, inLazy)});`,
+        );
+        out.push(
+          `${ind}  const ${vOk} = ${vFn}(${objVar}[${k}], path, issues${ctx.subDepthArg(node.value, inLazy)});`,
+        );
+        out.push(`${ind}  if (${kOk} && ${vOk}) {`);
+        out.push(
+          `${ind}    const ${rawVar} = ${keyConvFn}(${k}${ctx.subDepthArg(node.key, inLazy)});`,
+        );
+        out.push(`${ind}    const ${ksVar} = ${ctx.useHelper("toRecordKey")}(${rawVar});`);
+        out.push(
+          `${ind}    if (${ksVar} === null) { issues.push({ path: [...path], code: "invalid_type", expected: "string", received: ${desc}(${rawVar}) }); ${okVar} = false; } else { ${seen}.add(${ksVar}); }`,
+        );
+        out.push(`${ind}  } else { ${okVar} = false; }`);
+        out.push(`${ind}  path.pop();`);
+        out.push(`${ind}}`);
+        out.push(`${ind}if (!${okVar}) return false;`);
+        out.push(
+          `${ind}if (!${ctx.useHelper("checkRecordKeyCount")}(${ks}.length, ${seen}.size, path, issues, ${node.minProps}, ${JSON.stringify(node.message)})) return false;`,
+        );
+      } else {
+        out.push(
+          `${ind}for (let ${iVar} = 0; ${iVar} < ${ks}.length; ${iVar}++) { const ${k} = ${ks}[${iVar}]${ctx.tsTypes ? "!" : ""}; path.push(${k}); if (!${kFn}(${k}, path, issues${ctx.subDepthArg(node.key, inLazy)})) ${okVar} = false; if (!${vFn}(${objVar}[${k}], path, issues${ctx.subDepthArg(node.value, inLazy)})) ${okVar} = false; path.pop(); }`,
+        );
+        out.push(`${ind}if (!${okVar}) return false;`);
+      }
       return;
     }
     case "map": {
       out.push(
-        `${ind}if (!(${expr} instanceof Map)) { issues.push({ path: [...path], code: "invalid_type", expected: "Map", received: ${desc}(${expr})${mf} }); return false; }`,
+        `${ind}if (!${ctx.useHelper("isRealMap")}(${expr})) { issues.push({ path: [...path], code: "invalid_type", expected: "Map", received: ${desc}(${expr})${mf} }); return false; }`,
       );
       const okVar = ctx.v("_ok");
       const idx = ctx.v("_mi");
@@ -834,7 +861,7 @@ function emitColdContainer(
     }
     case "set": {
       out.push(
-        `${ind}if (!(${expr} instanceof Set)) { issues.push({ path: [...path], code: "invalid_type", expected: "Set", received: ${desc}(${expr})${mf} }); return false; }`,
+        `${ind}if (!${ctx.useHelper("isRealSet")}(${expr})) { issues.push({ path: [...path], code: "invalid_type", expected: "Set", received: ${desc}(${expr})${mf} }); return false; }`,
       );
       const okVar = ctx.v("_ok");
       const idx = ctx.v("_si");

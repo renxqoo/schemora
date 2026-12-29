@@ -153,11 +153,8 @@ export function buildBlobConds(
 ): string[] {
   const fail = polarity === "fail";
   const neg = fail ? "!" : "";
-  const ctor = node.file ? "File" : "Blob";
-  const conds: string[] = [
-    `typeof ${ctor} ${fail ? "!==" : "==="} "function"`,
-    fail ? `!(${expr} instanceof ${ctor})` : `${expr} instanceof ${ctor}`,
-  ];
+  const guard = ctx.useHelper(node.file ? "isRealFile" : "isRealBlob");
+  const conds: string[] = [`${neg}${guard}(${expr})`];
   if (node.minSize !== undefined) conds.push(`${expr}.size ${fail ? "<" : ">="} ${node.minSize}`);
   if (node.maxSize !== undefined) conds.push(`${expr}.size ${fail ? ">" : "<="} ${node.maxSize}`);
   if (node.mime !== undefined) {
@@ -169,14 +166,14 @@ export function buildBlobConds(
 }
 
 export function buildUint8ArrayConds(
+  ctx: EmitContext,
   node: Uint8ArrayNode,
   expr: string,
   polarity: ConditionPolarity,
 ): string[] {
   const fail = polarity === "fail";
-  const conds: string[] = [
-    fail ? `!(${expr} instanceof Uint8Array)` : `${expr} instanceof Uint8Array`,
-  ];
+  const neg = fail ? "!" : "";
+  const conds: string[] = [`${neg}${ctx.useHelper("isRealUint8Array")}(${expr})`];
   if (node.min !== undefined) conds.push(`${expr}.byteLength ${fail ? "<" : ">="} ${node.min}`);
   if (node.max !== undefined) conds.push(`${expr}.byteLength ${fail ? ">" : "<="} ${node.max}`);
   return conds;
@@ -220,9 +217,8 @@ export function emitPrimitiveIsCheck(
       out.push(`${ind}if (${buildBigIntConds(node, expr, "fail").join(" || ")}) ${failStmt}`);
       return;
     case "date": {
-      out.push(`${ind}if (!(${expr} instanceof Date)) ${failStmt}`);
       const msVar = ctx.v("_ms");
-      out.push(`${ind}const ${msVar} = ${expr}.getTime();`);
+      out.push(`${ind}const ${msVar} = ${ctx.useHelper("readDateTime")}(${expr});`);
       out.push(`${ind}if (${buildDateBoundsConds(node, msVar, "fail").join(" || ")}) ${failStmt}`);
       return;
     }
@@ -230,7 +226,9 @@ export function emitPrimitiveIsCheck(
       out.push(`${ind}if (${buildBlobConds(ctx, node, expr, "fail").join(" || ")}) ${failStmt}`);
       return;
     case "uint8array":
-      out.push(`${ind}if (${buildUint8ArrayConds(node, expr, "fail").join(" || ")}) ${failStmt}`);
+      out.push(
+        `${ind}if (${buildUint8ArrayConds(ctx, node, expr, "fail").join(" || ")}) ${failStmt}`,
+      );
       return;
     case "symbol":
       out.push(`${ind}if (typeof ${expr} !== "symbol") ${failStmt}`);
@@ -274,11 +272,11 @@ export function emitFastLeafPassExpr(ctx: EmitContext, node: IRNode, expr: strin
       return buildBigIntConds(node, expr, "pass").join(" && ");
     case "date":
       if (node.min !== undefined || node.max !== undefined) return null;
-      return `${expr} instanceof Date && ${buildDateBoundsConds(node, `${expr}.getTime()`, "pass").join(" && ")}`;
+      return `!Number.isNaN(${ctx.useHelper("readDateTime")}(${expr}))`;
     case "blob":
       return buildBlobConds(ctx, node, expr, "pass").join(" && ");
     case "uint8array":
-      return buildUint8ArrayConds(node, expr, "pass").join(" && ");
+      return buildUint8ArrayConds(ctx, node, expr, "pass").join(" && ");
     case "literal":
       return node.value === undefined ? null : buildLiteralCond(node, expr, "pass");
     case "enum":

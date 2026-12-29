@@ -6,18 +6,59 @@ import {
   type JsonSchemaOptions,
 } from "../core/json-schema-types.ts";
 import { setSafeProp } from "../core/utils.ts";
-import type { IRNode, SchemaMeta } from "./ast.ts";
+import type { IRNode, SchemaMeta, TemplatePart } from "./ast.ts";
 import { getBuiltinCodecWireJsonSchema } from "./builtin-codecs.ts";
 import { BUILTIN_FORMAT_META } from "./format-patterns.ts";
 import { hasPropertyDefault, isUnconstrainedString } from "./properties.ts";
 import { escapeRegexLiteral, scopedPattern } from "./regex.ts";
 import type { AnySchema } from "./schema-types.ts";
+import { source as templatePartSource } from "./template-build.ts";
 
 export type { JsonSchemaObject, JsonSchemaOptions };
 
 const JSON_POINTER_TILDE_RE = /~/g;
 const JSON_POINTER_SLASH_RE = /\//g;
 const META_ONLY_KEYS = new Set(["$id", "title", "description", "examples", "deprecated"]);
+const UNSERIALIZABLE = Symbol("unserializable");
+const OMIT_PROP = Symbol("omit_prop");
+const DAG_INLINE_BUDGET = 1024;
+const NAMED_GROUP_TOK = /\\(?:k<([^>]+)>|[\s\S])|\[(?:\\[\s\S]|[^\]\\])*\]|\(\?<(?![=!])([^>]+)>/g;
+
+function disambiguateNamedGroups(src: string, used: Set<string>): string {
+  if (!src.includes("(?<")) return src;
+  const local = new Set<string>();
+  for (const m of src.matchAll(NAMED_GROUP_TOK)) if (m[2]) local.add(m[2]);
+  const renames = new Map<string, string>();
+  for (const name of local) {
+    if (!used.has(name)) {
+      used.add(name);
+      continue;
+    }
+    let n = 1;
+    while (used.has(`${name}_${n}`) || local.has(`${name}_${n}`)) n++;
+    const fresh = `${name}_${n}`;
+    renames.set(name, fresh);
+    used.add(fresh);
+  }
+  return renames.size === 0
+    ? src
+    : src.replace(NAMED_GROUP_TOK, (m, ref?: string, def?: string) =>
+        def && renames.has(def)
+          ? `(?<${renames.get(def)}>`
+          : ref && renames.has(ref)
+            ? `\\k<${renames.get(ref)}>`
+            : m,
+      );
+}
+
+function projectTemplatePattern(parts: readonly TemplatePart[]): string {
+  const used = new Set<string>();
+  return (
+    "^" +
+    parts.map((p) => templatePartSource(p, (s) => disambiguateNamedGroups(s, used))).join("") +
+    "$"
+  );
+}
 
 function escapeJsonPointerSegment(seg: string): string {
   return encodeURIComponent(
@@ -25,35 +66,171 @@ function escapeJsonPointerSegment(seg: string): string {
   );
 }
 
-function toJsonSafeDefault(value: unknown, seen = new WeakMap<object, unknown>()): unknown {
+function toJsonSafeLiteral(value: unknown): unknown {
   if (typeof value === "bigint") {
     const n = Number(value);
-    return Number.isFinite(n) ? n : value.toString();
-  }
-  if (value === null || typeof value !== "object") return value;
-  if (seen.has(value)) return seen.get(value);
-  if (Array.isArray(value)) {
-    const out: unknown[] = [];
-    seen.set(value, out);
-    for (let i = 0; i < value.length; i++) {
-      out.push(toJsonSafeDefault(value[i], seen));
-    }
-    return out;
-  }
-  const proto: unknown = Object.getPrototypeOf(value);
-  if (proto === Object.prototype || proto === null) {
-    const out: Record<string, unknown> = {};
-    seen.set(value, out);
-    for (const k of Object.keys(value)) {
-      setSafeProp(out, k, toJsonSafeDefault((value as Record<string, unknown>)[k], seen));
-    }
-    return out;
+    return Number.isSafeInteger(n) ? n : value.toString();
   }
   return value;
 }
 
+function toJsonSafeDefault(value: unknown, active = new Set<object>()): unknown {
+  if (typeof value === "bigint") {
+    const n = Number(value);
+    return Number.isSafeInteger(n) ? n : value.toString();
+  }
+  if (value === undefined || typeof value === "function" || typeof value === "symbol") {
+    return OMIT_PROP;
+  }
+  if (value === null || typeof value !== "object") return value;
+  if (active.has(value)) return UNSERIALIZABLE;
+  active.add(value);
+  try {
+    const maybeToJson = (value as { toJSON?: unknown }).toJSON;
+    if (typeof maybeToJson === "function") {
+      const converted: unknown = (maybeToJson as (this: unknown) => unknown).call(value);
+      if (converted === value) return UNSERIALIZABLE;
+      return toJsonSafeDefault(converted, active);
+    }
+    if (Array.isArray(value)) {
+      const out: unknown[] = [];
+      for (let i = 0; i < value.length; i++) {
+        const item = toJsonSafeDefault(value[i], active);
+        if (item === UNSERIALIZABLE) return UNSERIALIZABLE;
+        out.push(item === OMIT_PROP ? null : item);
+      }
+      return out;
+    }
+    const out: Record<string, unknown> = {};
+    for (const k of Object.keys(value)) {
+      const prop = toJsonSafeDefault((value as Record<string, unknown>)[k], active);
+      if (prop === UNSERIALIZABLE) return UNSERIALIZABLE;
+      if (prop !== OMIT_PROP) setSafeProp(out, k, prop);
+    }
+    return out;
+  } catch {
+    return UNSERIALIZABLE;
+  } finally {
+    active.delete(value);
+  }
+}
+
+function isHoistableKind(kind: IRNode["kind"]): boolean {
+  switch (kind) {
+    case "object":
+    case "array":
+    case "tuple":
+    case "record":
+    case "union":
+    case "xor":
+    case "conditional":
+    case "intersection":
+    case "nullable":
+    case "undefinable":
+    case "default":
+    case "codec":
+    case "transform":
+    case "optional":
+    case "catch":
+    case "readonly":
+    case "refine":
+      return true;
+    default:
+      return false;
+  }
+}
+
+function exportChildren(node: IRNode, side: "wire" | "domain"): readonly IRNode[] {
+  switch (node.kind) {
+    case "optional":
+    case "catch":
+    case "readonly":
+    case "default":
+    case "nullable":
+    case "undefinable":
+    case "refine":
+      return [node.inner];
+    case "object":
+      return node.props.map((p) => p.schema);
+    case "array":
+      return [node.item];
+    case "tuple":
+      return node.rest !== undefined ? [...node.items, node.rest] : node.items;
+    case "record":
+      return isUnconstrainedString(node.key) ? [node.value] : [node.key, node.value];
+    case "union":
+    case "xor":
+      return node.options;
+    case "conditional": {
+      const kids: IRNode[] = [node.condition];
+      if (node.thenBranch !== undefined) kids.push(node.thenBranch);
+      if (node.elseBranch !== undefined) kids.push(node.elseBranch);
+      return kids;
+    }
+    case "intersection":
+      return [node.left, node.right];
+    case "codec":
+      if (side === "wire" && node.builtin !== undefined) {
+        if (getBuiltinCodecWireJsonSchema(node.builtin) !== undefined) return [];
+      }
+      return [side === "wire" ? node.wire : node.domain];
+    case "transform":
+      return [side === "wire" ? node.inner : node.output];
+    default:
+      return [];
+  }
+}
+
+function collectSharedHoistTargets(root: IRNode, side: "wire" | "domain"): Set<IRNode> {
+  const sizes = new Map<IRNode, number>();
+  const inDegree = new Map<IRNode, number>();
+  const visited = new Set<IRNode>();
+  const roots: IRNode[] = [root];
+  const seenRoots = new Set<IRNode>([root]);
+
+  const measure = (node: IRNode): number => {
+    const cached = sizes.get(node);
+    if (cached !== undefined) return cached;
+    if (node.kind === "lazy") {
+      const target = node.getter().__ir;
+      if (!seenRoots.has(target)) {
+        seenRoots.add(target);
+        roots.push(target);
+      }
+      sizes.set(node, 1);
+      return 1;
+    }
+    sizes.set(node, 1);
+    const children = exportChildren(node, side);
+    let total = 1;
+    for (let i = 0; i < children.length; i++) {
+      const child = children[i]!;
+      inDegree.set(child, (inDegree.get(child) ?? 0) + 1);
+      total = Math.min(DAG_INLINE_BUDGET + 1, total + measure(child));
+    }
+    visited.add(node);
+    sizes.set(node, total);
+    return total;
+  };
+
+  let exceedsBudget = false;
+  for (let i = 0; i < roots.length; i++) {
+    if (measure(roots[i]!) > DAG_INLINE_BUDGET) exceedsBudget = true;
+  }
+  const hoisted = new Set<IRNode>();
+  if (!exceedsBudget) return hoisted;
+  for (const node of visited) {
+    if (node !== root && isHoistableKind(node.kind) && (inDegree.get(node) ?? 0) >= 2) {
+      hoisted.add(node);
+    }
+  }
+  return hoisted;
+}
+
 interface ExportState {
   readonly opts: Required<JsonSchemaOptions>;
+  readonly root: IRNode;
+  readonly hoisted: ReadonlySet<IRNode>;
   readonly defs: Record<string, JsonSchemaObject>;
   readonly defTargets: Map<string, IRNode>;
   readonly targetDefNames: WeakMap<IRNode, string>;
@@ -78,7 +255,12 @@ function applyMeta(out: JsonSchemaObject, meta?: SchemaMeta): JsonSchemaObject {
   if (meta.title !== undefined) target.title = meta.title;
   if (meta.description !== undefined) target.description = meta.description;
   if (meta.examples !== undefined && meta.examples.length > 0) {
-    target.examples = meta.examples.map((ex) => toJsonSafeDefault(ex));
+    const safeExamples: unknown[] = [];
+    for (const ex of meta.examples) {
+      const safe = toJsonSafeDefault(ex);
+      if (safe !== UNSERIALIZABLE && safe !== OMIT_PROP) safeExamples.push(safe);
+    }
+    if (safeExamples.length > 0) target.examples = safeExamples;
   }
   if (meta.deprecated === true) target.deprecated = true;
   return target;
@@ -98,6 +280,15 @@ function resolveDefName(baseId: string, target: IRNode, state: ExportState): str
 }
 
 function nodeToJsonSchema(node: IRNode, state: ExportState): JsonSchemaObject {
+  if (state.hoisted.has(node) && node !== state.root) {
+    const defName = resolveDefName("_shared", node, state);
+    if (!Object.hasOwn(state.defs, defName) && !state.visiting.has(defName)) {
+      state.visiting.add(defName);
+      setSafeProp(state.defs, defName, applyMeta(nodeToJsonSchemaCore(node, state), node.meta));
+      state.visiting.delete(defName);
+    }
+    return { $ref: `#/$defs/${escapeJsonPointerSegment(defName)}` };
+  }
   return applyMeta(nodeToJsonSchemaCore(node, state), node.meta);
 }
 
@@ -110,7 +301,11 @@ function nodeToJsonSchemaCore(node: IRNode, state: ExportState): JsonSchemaObjec
       if (node.max !== undefined) out.maxLength = node.max;
       const patterns: string[] = [];
       if (node.pattern !== undefined)
-        patterns.push("parts" in node.pattern ? node.pattern.source : scopedPattern(node.pattern));
+        patterns.push(
+          "parts" in node.pattern
+            ? projectTemplatePattern(node.pattern.parts)
+            : scopedPattern(node.pattern),
+        );
       if (node.startsWith !== undefined) patterns.push("^" + escapeRegexLiteral(node.startsWith));
       if (node.endsWith !== undefined) patterns.push(escapeRegexLiteral(node.endsWith) + "$");
       if (node.includes !== undefined) patterns.push(escapeRegexLiteral(node.includes));
@@ -122,6 +317,23 @@ function nodeToJsonSchemaCore(node: IRNode, state: ExportState): JsonSchemaObjec
       return out;
     }
     case "number": {
+      if (
+        node.min === Infinity ||
+        node.max === -Infinity ||
+        node.exclusiveMin === Infinity ||
+        node.exclusiveMax === -Infinity
+      ) {
+        return { not: {} };
+      }
+      if (
+        node.safeInt &&
+        ((node.min !== undefined && node.min > Number.MAX_SAFE_INTEGER) ||
+          (node.max !== undefined && node.max < Number.MIN_SAFE_INTEGER) ||
+          (node.exclusiveMin !== undefined && node.exclusiveMin >= Number.MAX_SAFE_INTEGER) ||
+          (node.exclusiveMax !== undefined && node.exclusiveMax <= Number.MIN_SAFE_INTEGER))
+      ) {
+        return { not: {} };
+      }
       const out: JsonSchemaObject = { type: node.int || node.safeInt ? "integer" : "number" };
       if (node.min !== undefined && Number.isFinite(node.min)) out.minimum = node.min;
       if (node.max !== undefined && Number.isFinite(node.max)) out.maximum = node.max;
@@ -159,11 +371,11 @@ function nodeToJsonSchemaCore(node: IRNode, state: ExportState): JsonSchemaObjec
       const out: JsonSchemaObject = { type: "integer" };
       if (node.min !== undefined) {
         const n = Number(node.min);
-        if (Number.isFinite(n)) out.minimum = n;
+        if (Number.isSafeInteger(n)) out.minimum = n;
       }
       if (node.max !== undefined) {
         const n = Number(node.max);
-        if (Number.isFinite(n)) out.maximum = n;
+        if (Number.isSafeInteger(n)) out.maximum = n;
       }
       return out;
     }
@@ -172,9 +384,9 @@ function nodeToJsonSchemaCore(node: IRNode, state: ExportState): JsonSchemaObjec
     case "symbol":
       return {};
     case "literal":
-      return { const: toJsonSafeDefault(node.value) };
+      return { const: toJsonSafeLiteral(node.value) };
     case "enum":
-      return { enum: node.values.map((v) => toJsonSafeDefault(v)) };
+      return { enum: node.values.map((v) => toJsonSafeLiteral(v)) };
     case "optional":
     case "catch":
     case "readonly":
@@ -182,7 +394,10 @@ function nodeToJsonSchemaCore(node: IRNode, state: ExportState): JsonSchemaObjec
     case "default": {
       const inner = nodeToJsonSchema(node.inner, state);
       if (!node.isFactory && node.defaultValue !== undefined) {
-        return { ...inner, default: toJsonSafeDefault(node.defaultValue) };
+        const safe = toJsonSafeDefault(node.defaultValue);
+        if (safe !== UNSERIALIZABLE && safe !== OMIT_PROP) {
+          return { ...inner, default: safe };
+        }
       }
       return inner;
     }
@@ -303,7 +518,11 @@ function nodeToJsonSchemaCore(node: IRNode, state: ExportState): JsonSchemaObjec
       const defName = resolveDefName(node.id, target, state);
       if (!Object.hasOwn(state.defs, defName) && !state.visiting.has(defName)) {
         state.visiting.add(defName);
-        setSafeProp(state.defs, defName, nodeToJsonSchema(target, state));
+        setSafeProp(
+          state.defs,
+          defName,
+          applyMeta(nodeToJsonSchemaCore(target, state), target.meta),
+        );
         state.visiting.delete(defName);
       }
       return { $ref: `#/$defs/${escapeJsonPointerSegment(defName)}` };
@@ -319,11 +538,14 @@ function nodeToJsonSchemaCore(node: IRNode, state: ExportState): JsonSchemaObjec
 }
 
 export function toJsonSchema(schema: AnySchema, options?: JsonSchemaOptions): JsonSchemaObject {
+  const side = options?.side ?? "wire";
   const state: ExportState = {
     opts: {
-      side: options?.side ?? "wire",
+      side,
       target: jsonTarget(options?.target ?? "draft-2020-12"),
     },
+    root: schema.__ir,
+    hoisted: collectSharedHoistTargets(schema.__ir, side),
     defs: {},
     defTargets: new Map(),
     targetDefNames: new WeakMap(),

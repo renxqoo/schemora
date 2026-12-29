@@ -3,7 +3,13 @@ import { objectBranch, unionDiscriminator } from "../../ir/discriminator.ts";
 import { acceptsNumber } from "../../ir/predicates.ts";
 import { acceptsString } from "../../ir/template-match.ts";
 import { isSafePlainKey } from "../../ir/properties.ts";
-import { testPredicate } from "../../runtime/helpers.ts";
+import {
+  isRealBlob,
+  isRealFile,
+  isRealUint8Array,
+  readDateTime,
+  testPredicate,
+} from "../../runtime/helpers.ts";
 import { matchesMime } from "../../runtime/mime.ts";
 import {
   type GuardFn,
@@ -334,8 +340,7 @@ function buildFastIs(node: IRNode): GuardFn | null {
     case "date": {
       const { min, max } = node;
       return (v) => {
-        if (!(v instanceof Date)) return false;
-        const ms = v.getTime();
+        const ms = readDateTime(v);
         return (
           !Number.isNaN(ms) &&
           (min === undefined || !(ms < min)) &&
@@ -346,22 +351,19 @@ function buildFastIs(node: IRNode): GuardFn | null {
     case "blob": {
       const { file, minSize, maxSize, mime } = node;
       return (v) => {
-        if (file) {
-          if (typeof File !== "function" || !(v instanceof File)) return false;
-        } else if (typeof Blob !== "function" || !(v instanceof Blob)) {
-          return false;
-        }
+        const blob = file ? (isRealFile(v) ? v : null) : isRealBlob(v) ? v : null;
+        if (blob === null) return false;
         return (
-          (minSize === undefined || !(v.size < minSize)) &&
-          (maxSize === undefined || !(v.size > maxSize)) &&
-          (mime === undefined || matchesMime(v.type, mime))
+          (minSize === undefined || !(blob.size < minSize)) &&
+          (maxSize === undefined || !(blob.size > maxSize)) &&
+          (mime === undefined || matchesMime(blob.type, mime))
         );
       };
     }
     case "uint8array": {
       const { min, max } = node;
       return (v) =>
-        v instanceof Uint8Array &&
+        isRealUint8Array(v) &&
         (min === undefined || !(v.byteLength < min)) &&
         (max === undefined || !(v.byteLength > max));
     }

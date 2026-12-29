@@ -10,6 +10,7 @@ import {
   describeType as _describeType,
   escStr as _escStr,
   extractDeps as _extractDeps,
+  readDateTime as _readDateTime,
   setSafeProp as _setSafeProp,
   shareUnchanged as _shareUnchanged,
   validateIsoDateTime as _validateIsoDateTime,
@@ -51,8 +52,7 @@ function _AllContainerCodec_own_0(o: _Obj): boolean {
 }
 
 function _AllContainerCodec_is_1(v: unknown): boolean {
-  if (!(v instanceof Date)) return false;
-  const _ms21 = v.getTime();
+  const _ms21 = _readDateTime(v);
   if (Number.isNaN(_ms21) || _ms21 < -62167219200000 || _ms21 > 253402300799999) return false;
   return true;
 }
@@ -70,8 +70,7 @@ function _AllContainerCodec_dec_3(v: unknown): unknown {
   )
     return _FAIL;
   const _cd58: unknown = new Date(v);
-  if (!(_cd58 instanceof Date)) return _FAIL;
-  const _ms59 = _cd58.getTime();
+  const _ms59 = _readDateTime(_cd58);
   if (Number.isNaN(_ms59) || _ms59 < -62167219200000 || _ms59 > 253402300799999) return _FAIL;
   return _cd58;
 }
@@ -93,7 +92,8 @@ function _AllContainerCodec_cold_6(
   path: (string | number)[],
   issues: _Issue[],
 ): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms66 = _readDateTime(v);
+  if (Number.isNaN(_ms66)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -102,7 +102,6 @@ function _AllContainerCodec_cold_6(
     });
     return false;
   }
-  const _ms66 = v.getTime();
   let _ok67 = true;
   if (_ms66 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
@@ -488,10 +487,9 @@ function _AllContainerCodec_cold_19(
 }
 
 function _AllContainerCodec_enc_22(v: unknown): unknown {
-  if (!(v instanceof Date)) return _FAIL;
-  const _ms129 = v.getTime();
+  const _ms129 = _readDateTime(v);
   if (Number.isNaN(_ms129) || _ms129 < -62167219200000 || _ms129 > 253402300799999) return _FAIL;
-  const _ce130: unknown = v.toISOString();
+  const _ce130: unknown = (v as Date).toISOString();
   if (
     typeof _ce130 !== "string" ||
     !_AllContainerCodec_fmt_iso_datetime.test(_ce130) ||
@@ -736,8 +734,7 @@ function _AllContainerCodec_is_root(v: unknown): boolean {
   const _pl2 = Object.getPrototypeOf(_o0) === Object.prototype;
   if (!_pl2 && !_AllContainerCodec_own_0(_o0)) return false;
   if (Array.isArray(_o0)) return false;
-  if (!(_p1 instanceof Date)) return false;
-  const _ms3 = _p1.getTime();
+  const _ms3 = _readDateTime(_p1);
   if (Number.isNaN(_ms3) || _ms3 < -62167219200000 || _ms3 > 253402300799999) return false;
   const _r5 = _pl2 ? _o0.optCodec : undefined;
   if (_r5 !== undefined || (_pl2 ? "optCodec" in _o0 : Object.hasOwn(_o0, "optCodec"))) {
@@ -751,8 +748,7 @@ function _AllContainerCodec_is_root(v: unknown): boolean {
   const _p7 = _o0.tupleCodec;
   if (!Array.isArray(_p7) || _p7.length < 2) return false;
   const _t8: unknown = _p7[0];
-  if (!(_t8 instanceof Date)) return false;
-  const _ms9 = _t8.getTime();
+  const _ms9 = _readDateTime(_t8);
   if (Number.isNaN(_ms9) || _ms9 < -62167219200000 || _ms9 > 253402300799999) return false;
   const _t10: unknown = _p7[1];
   if (typeof _t10 !== "bigint") return false;
@@ -797,8 +793,7 @@ function _AllContainerCodec_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _cd26: unknown = new Date(_r24);
-  if (!(_cd26 instanceof Date)) return _FAIL;
-  const _ms27 = _cd26.getTime();
+  const _ms27 = _readDateTime(_cd26);
   if (Number.isNaN(_ms27) || _ms27 < -62167219200000 || _ms27 > 253402300799999) return _FAIL;
   let _h29 = false;
   let _opt30: unknown;
@@ -835,8 +830,7 @@ function _AllContainerCodec_dec_root(v: unknown): unknown {
   )
     return _FAIL;
   const _cd40: unknown = new Date(_t39);
-  if (!(_cd40 instanceof Date)) return _FAIL;
-  const _ms41 = _cd40.getTime();
+  const _ms41 = _readDateTime(_cd40);
   if (Number.isNaN(_ms41) || _ms41 < -62167219200000 || _ms41 > 253402300799999) return _FAIL;
   _tup38[0] = _cd40;
   const _t42: unknown = _r37[1];
@@ -873,7 +867,7 @@ function _AllContainerCodec_dec_root(v: unknown): unknown {
       return _FAIL;
     }
     if (typeof _cd55 !== "bigint") return _FAIL;
-    _setSafeProp(_ro50, String(_k53), _cd55);
+    _setSafeProp(_ro50, _k53, _cd55);
   }
   const _r56 = _o23.unionCodec;
   let _ur57: unknown = _FAIL;
@@ -1023,10 +1017,9 @@ function _AllContainerCodec_enc_root(v: unknown): unknown {
   const _pl96 = Object.getPrototypeOf(_o94) === Object.prototype;
   if (!_pl96 && !_AllContainerCodec_own_0(_o94)) return _FAIL;
   if (Array.isArray(_o94)) return _FAIL;
-  if (!(_r95 instanceof Date)) return _FAIL;
-  const _ms97 = _r95.getTime();
+  const _ms97 = _readDateTime(_r95);
   if (Number.isNaN(_ms97) || _ms97 < -62167219200000 || _ms97 > 253402300799999) return _FAIL;
-  const _ce98: unknown = _r95.toISOString();
+  const _ce98: unknown = (_r95 as Date).toISOString();
   if (
     typeof _ce98 !== "string" ||
     !_AllContainerCodec_fmt_iso_datetime.test(_ce98) ||
@@ -1056,10 +1049,9 @@ function _AllContainerCodec_enc_root(v: unknown): unknown {
   if (!Array.isArray(_r108) || _r108.length < 2) return _FAIL;
   const _tup109 = new Array<unknown>(_r108.length);
   const _t110: unknown = _r108[0];
-  if (!(_t110 instanceof Date)) return _FAIL;
-  const _ms111 = _t110.getTime();
+  const _ms111 = _readDateTime(_t110);
   if (Number.isNaN(_ms111) || _ms111 < -62167219200000 || _ms111 > 253402300799999) return _FAIL;
-  const _ce112: unknown = _t110.toISOString();
+  const _ce112: unknown = (_t110 as Date).toISOString();
   if (
     typeof _ce112 !== "string" ||
     !_AllContainerCodec_fmt_iso_datetime.test(_ce112) ||
@@ -1091,7 +1083,7 @@ function _AllContainerCodec_enc_root(v: unknown): unknown {
     if (typeof _rv125 !== "bigint") return _FAIL;
     const _ce126: unknown = _rv125.toString();
     if (typeof _ce126 !== "string" || !_AllContainerCodec_re0.test(_ce126)) return _FAIL;
-    _setSafeProp(_ro121, String(_k124), _ce126);
+    _setSafeProp(_ro121, _k124, _ce126);
   }
   const _r127 = _o94.unionCodec;
   let _ur128: unknown = _FAIL;
@@ -4778,8 +4770,7 @@ function _RecursiveCodecTree_is_lazy_CodecTreeNode(v: unknown, _depth = 0): bool
   if (Array.isArray(_o0)) return false;
   if (typeof _p1 !== "bigint") return false;
   const _p2 = _o0.at;
-  if (!(_p2 instanceof Date)) return false;
-  const _ms3 = _p2.getTime();
+  const _ms3 = _readDateTime(_p2);
   if (Number.isNaN(_ms3) || _ms3 < -62167219200000 || _ms3 > 253402300799999) return false;
   const _p4 = _o0.children;
   if (!Array.isArray(_p4)) return false;
@@ -4814,8 +4805,7 @@ function _RecursiveCodecTree_dec_lazy_CodecTreeNode(v: unknown, _depth = 0): unk
   )
     return _FAIL;
   const _cd13: unknown = new Date(_r12);
-  if (!(_cd13 instanceof Date)) return _FAIL;
-  const _ms14 = _cd13.getTime();
+  const _ms14 = _readDateTime(_cd13);
   if (Number.isNaN(_ms14) || _ms14 < -62167219200000 || _ms14 > 253402300799999) return _FAIL;
   const _r15 = _o9.children;
   if (!Array.isArray(_r15)) return _FAIL;
@@ -4902,7 +4892,8 @@ function _RecursiveCodecTree_cold_5(
   issues: _Issue[],
   _depth = 0,
 ): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms27 = _readDateTime(v);
+  if (Number.isNaN(_ms27)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -4911,7 +4902,6 @@ function _RecursiveCodecTree_cold_5(
     });
     return false;
   }
-  const _ms27 = v.getTime();
   let _ok28 = true;
   if (_ms27 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });
@@ -5052,10 +5042,9 @@ function _RecursiveCodecTree_enc_lazy_CodecTreeNode(v: unknown, _depth = 0): unk
   const _ce36: unknown = _r35.toString();
   if (typeof _ce36 !== "string" || !_RecursiveCodecTree_re0.test(_ce36)) return _FAIL;
   const _r37 = _o34.at;
-  if (!(_r37 instanceof Date)) return _FAIL;
-  const _ms38 = _r37.getTime();
+  const _ms38 = _readDateTime(_r37);
   if (Number.isNaN(_ms38) || _ms38 < -62167219200000 || _ms38 > 253402300799999) return _FAIL;
-  const _ce39: unknown = _r37.toISOString();
+  const _ce39: unknown = (_r37 as Date).toISOString();
   if (
     typeof _ce39 !== "string" ||
     !_RecursiveCodecTree_fmt_iso_datetime.test(_ce39) ||
@@ -5137,7 +5126,8 @@ function _RecursiveCodecTree_coldEnc_12(
   issues: _Issue[],
   _depth = 0,
 ): boolean {
-  if (!(v instanceof Date) || Number.isNaN(v.getTime())) {
+  const _ms52 = _readDateTime(v);
+  if (Number.isNaN(_ms52)) {
     issues.push({
       path: [...path],
       code: "invalid_type",
@@ -5146,7 +5136,6 @@ function _RecursiveCodecTree_coldEnc_12(
     });
     return false;
   }
-  const _ms52 = v.getTime();
   let _ok53 = true;
   if (_ms52 < -62167219200000) {
     issues.push({ path: [...path], code: "too_small", expected: ">= 0000-01-01T00:00:00.000Z" });

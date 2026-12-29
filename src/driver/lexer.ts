@@ -57,6 +57,60 @@ type LexPrevKind =
 
 const ASI_BLOCKING_PREV_CHARS = new Set(["=", ",", ".", "?", ":", "+", "-", "*", "&", "|"]);
 
+const EXPR_START_BEFORE_LT = new Set([
+  "",
+  "=",
+  "(",
+  "[",
+  "{",
+  ",",
+  "?",
+  ":",
+  "=>",
+  "!",
+  "&",
+  "|",
+  "^",
+  "~",
+  "+",
+  "-",
+  "*",
+  "/",
+  "%",
+  "async",
+  "return",
+  "yield",
+  "await",
+  "typeof",
+  "void",
+  "throw",
+  "as",
+  "satisfies",
+]);
+
+const NON_GENERIC_VALUE_KEYWORDS = new Set(["true", "false", "null", "this", "super", "LIT"]);
+
+const TYPE_ARG_FOLLOWER_CHARS = new Set([
+  "(",
+  "[",
+  "`",
+  ".",
+  ",",
+  ";",
+  ")",
+  "}",
+  "]",
+  "|",
+  "&",
+  "?",
+  ":",
+  "!",
+]);
+
+export function isLineTerminatorCode(c: number): boolean {
+  return c === 10 || c === 13 || c === 0x2028 || c === 0x2029;
+}
+
 export function isIdentStart(c: number): boolean {
   return (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36;
 }
@@ -70,7 +124,17 @@ function isAsciiLetter(c: number): boolean {
 }
 
 export function isWhitespaceCode(c: number): boolean {
-  return c === 32 || c === 9 || c === 10 || c === 13 || c === 12 || c === 11 || c === 0xfeff;
+  return (
+    c === 32 ||
+    c === 9 ||
+    c === 10 ||
+    c === 13 ||
+    c === 12 ||
+    c === 11 ||
+    c === 0xfeff ||
+    c === 0x2028 ||
+    c === 0x2029
+  );
 }
 
 export function isHorizontalSpaceCode(c: number): boolean {
@@ -103,7 +167,7 @@ export function skipTrivia(src: string, start: number): number {
       const next = src.charCodeAt(i + 1);
       if (next === 47) {
         i += 2;
-        while (i < len && src.charCodeAt(i) !== 10) i++;
+        while (i < len && !isLineTerminatorCode(src.charCodeAt(i))) i++;
         continue;
       }
       if (next === 42) {
@@ -124,7 +188,7 @@ function scanRegexBodyEnd(src: string, slashIdx: number): number {
   let inClass = false;
   while (i < len) {
     const ch = src[i]!;
-    if (ch === "\n" || ch === "\r") return -1;
+    if (isLineTerminatorCode(ch.charCodeAt(0))) return -1;
     if (ch === "\\") {
       i += 2;
       continue;
@@ -226,7 +290,7 @@ function buildNonCodeMap(src: string): Map<number, number> {
       const next = src[i + 1];
       if (next === "/") {
         let j = i + 2;
-        while (j < len && src.charCodeAt(j) !== 10) j++;
+        while (j < len && !isLineTerminatorCode(src.charCodeAt(j))) j++;
         map.set(i, j);
         i = j;
         continue;
@@ -601,26 +665,221 @@ export function scanTypeAnnotationToEq(src: string, colonIdx: number): number {
   return -1;
 }
 
-/** Splits top-level comma-separated call arguments safely (respecting nesting, strings, regexes, comments). */
+function isValidTypeArgsContent(
+  src: string,
+  openIdx: number,
+  closeIdx: number,
+  allowTypeParamDefault: boolean,
+): boolean {
+  let paren = 0;
+  let brace = 0;
+  let bracket = 0;
+  let angle = 0;
+  let hasExtends = false;
+  let hasCondQuestion = false;
+
+  for (let i = openIdx + 1; i < closeIdx;) {
+    const skip = nonCodeEnd(src, i);
+    if (skip !== i) {
+      i = Math.min(skip, closeIdx);
+      continue;
+    }
+    const ch = src[i]!;
+    if (ch === "=" && src[i + 1] === ">") {
+      i += 2;
+      continue;
+    }
+    if (ch === "(") paren++;
+    else if (ch === ")") paren = Math.max(0, paren - 1);
+    else if (ch === "{") brace++;
+    else if (ch === "}") brace = Math.max(0, brace - 1);
+    else if (ch === "[") bracket++;
+    else if (ch === "]") bracket = Math.max(0, bracket - 1);
+    else if (ch === "<") angle++;
+    else if (ch === ">") angle = Math.max(0, angle - 1);
+    else if (paren === 0 && brace === 0 && bracket === 0 && angle === 0) {
+      const code = ch.charCodeAt(0);
+      if (isIdentStart(code)) {
+        const end = Math.min(readIdentEnd(src, i), closeIdx);
+        if (src.slice(i, end) === "extends") hasExtends = true;
+        i = end;
+        continue;
+      }
+      const next = src[i + 1];
+      if (ch === ",") {
+        hasExtends = false;
+        hasCondQuestion = false;
+      } else if (ch === "?") {
+        if (next === "?" || !hasExtends) return false;
+        hasCondQuestion = true;
+      } else if (ch === ":") {
+        if (!hasCondQuestion) return false;
+      } else if (ch === "=") {
+        if (next === "=" || !allowTypeParamDefault) return false;
+      } else if (
+        ch === ";" ||
+        ch === "+" ||
+        (ch === "!" && next === "=") ||
+        (ch === "&" && next === "&") ||
+        (ch === "|" && next === "|")
+      ) {
+        return false;
+      }
+    }
+    i++;
+  }
+
+  return true;
+}
+
+function skipHorizontalTrivia(src: string, start: number): number {
+  const len = src.length;
+  let i = start;
+  while (i < len) {
+    const ch = src[i]!;
+    const code = ch.charCodeAt(0);
+    if (code !== 13 && isHorizontalSpaceCode(code)) {
+      i++;
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "/") {
+      i += 2;
+      while (i < len && !isLineTerminatorCode(src.charCodeAt(i))) i++;
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "*") {
+      i += 2;
+      while (i < len && !(src[i] === "*" && src[i + 1] === "/")) i++;
+      i = i < len ? i + 2 : len;
+      continue;
+    }
+    break;
+  }
+  return i;
+}
+
+/**
+ * If `ltIdx` starts a valid TypeScript generic type-argument or type-parameter list `<...>`,
+ * returns the index immediately after the matching `>`; otherwise returns `-1`.
+ */
+export function trySkipGenericArgs(src: string, ltIdx: number, lastToken: string): number {
+  if (src[ltIdx + 1] === "<" || src[ltIdx + 1] === "=") return -1;
+  const isExprStart = EXPR_START_BEFORE_LT.has(lastToken);
+  const canHaveTypeArgs =
+    isExprStart ||
+    lastToken === ")" ||
+    lastToken === "]" ||
+    (lastToken.length > 0 &&
+      isIdentStart(lastToken.charCodeAt(0)) &&
+      !NON_GENERIC_VALUE_KEYWORDS.has(lastToken));
+  if (!canHaveTypeArgs) return -1;
+
+  const closeIdx = findMatchingTypeArgsClose(src, ltIdx);
+  if (closeIdx === -1) return -1;
+  if (src[closeIdx + 1] === "=" && src[closeIdx + 2] !== ">") return -1;
+  if (!isValidTypeArgsContent(src, ltIdx, closeIdx, isExprStart)) return -1;
+
+  if (isExprStart) return closeIdx + 1;
+
+  const afterGt = skipHorizontalTrivia(src, closeIdx + 1);
+  if (afterGt >= src.length || isLineTerminatorCode(src.charCodeAt(afterGt))) return closeIdx + 1;
+  const nextCh = src[afterGt]!;
+  if (
+    TYPE_ARG_FOLLOWER_CHARS.has(nextCh) ||
+    (nextCh === "=" && (src[afterGt + 1] === "=" || src[afterGt + 1] === ">")) ||
+    matchKeywordAt(src, afterGt, "as") ||
+    matchKeywordAt(src, afterGt, "satisfies")
+  ) {
+    return closeIdx + 1;
+  }
+
+  return -1;
+}
+
+/** Splits top-level comma-separated call arguments safely (respecting nesting, TS generics, strings, regexes, comments). */
 export function splitTopLevelArgs(argBody: string): string[] {
   const args: string[] = [];
   let depth = 0;
   let start = 0;
+  let lastToken = "";
   const len = argBody.length;
-  for (let i = 0; i < len; i++) {
+  for (let i = 0; i < len;) {
+    const code = argBody.charCodeAt(i);
+    if (isWhitespaceCode(code)) {
+      i++;
+      continue;
+    }
     const skip = nonCodeEnd(argBody, i);
     if (skip !== i) {
-      i = skip - 1;
+      const ch = argBody[i]!;
+      if (!(ch === "/" && (argBody[i + 1] === "/" || argBody[i + 1] === "*"))) {
+        lastToken = "LIT";
+      }
+      i = skip;
       continue;
     }
     const ch = argBody[i]!;
-    if (ch === "(" || ch === "[" || ch === "{") depth++;
-    else if (ch === ")" || ch === "]" || ch === "}") depth = Math.max(0, depth - 1);
-    else if (ch === "," && depth === 0) {
+    if (ch === "=" && argBody[i + 1] === ">") {
+      lastToken = "=>";
+      i += 2;
+      continue;
+    }
+    if (ch === "<" && depth === 0) {
+      const afterGeneric = trySkipGenericArgs(argBody, i, lastToken);
+      if (afterGeneric !== -1) {
+        lastToken = ">";
+        i = afterGeneric;
+        continue;
+      }
+    }
+    if (ch === "(" || ch === "[" || ch === "{") {
+      depth++;
+      lastToken = ch;
+      i++;
+      continue;
+    }
+    if (ch === ")" || ch === "]" || ch === "}") {
+      depth = Math.max(0, depth - 1);
+      lastToken = ch;
+      i++;
+      continue;
+    }
+    if (ch === "," && depth === 0) {
       const seg = argBody.slice(start, i).trim();
       if (seg.length > 0) args.push(seg);
       start = i + 1;
+      lastToken = ",";
+      i++;
+      continue;
     }
+    if (isIdentStart(code)) {
+      const idEnd = readIdentEnd(argBody, i);
+      lastToken = argBody.slice(i, idEnd);
+      i = idEnd;
+      continue;
+    }
+    if (code >= 48 && code <= 57) {
+      let numEnd = i + 1;
+      while (numEnd < len) {
+        const nc = argBody.charCodeAt(numEnd);
+        if (
+          (nc >= 48 && nc <= 57) ||
+          nc === 95 ||
+          nc === 46 ||
+          (nc >= 65 && nc <= 90) ||
+          (nc >= 97 && nc <= 122)
+        ) {
+          numEnd++;
+        } else {
+          break;
+        }
+      }
+      lastToken = "LIT";
+      i = numEnd;
+      continue;
+    }
+    lastToken = ch;
+    i++;
   }
   const tail = argBody.slice(start).trim();
   if (tail.length > 0) args.push(tail);

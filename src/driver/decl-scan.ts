@@ -4,12 +4,14 @@ import {
   isAsiBoundary,
   isHorizontalSpaceCode,
   isIdentStart,
+  isLineTerminatorCode,
   matchKeywordAt,
   nonCodeEnd,
   readIdentEnd,
   scanStringLiteralEnd,
   scanTypeAnnotationToEq,
   skipTrivia,
+  trySkipGenericArgs,
 } from "./lexer.ts";
 import type { CompileCallSite, ModuleImport } from "./source-scan.ts";
 
@@ -33,55 +35,6 @@ const RETURN_TYPE_BRACE_PREV_TOKENS = new Set([
   "infer",
   "is",
   "asserts",
-]);
-
-const EXPR_START_BEFORE_LT = new Set([
-  "=",
-  "(",
-  "[",
-  "{",
-  ",",
-  "?",
-  ":",
-  "=>",
-  "!",
-  "&",
-  "|",
-  "^",
-  "~",
-  "+",
-  "-",
-  "*",
-  "/",
-  "%",
-  "async",
-  "return",
-  "yield",
-  "await",
-  "typeof",
-  "void",
-  "throw",
-  "as",
-  "satisfies",
-]);
-
-const NON_GENERIC_VALUE_KEYWORDS = new Set(["true", "false", "null", "this", "super", "LIT"]);
-
-const TYPE_ARG_FOLLOWER_CHARS = new Set([
-  "(",
-  "[",
-  "`",
-  ".",
-  ",",
-  ";",
-  ")",
-  "}",
-  "]",
-  "|",
-  "&",
-  "?",
-  ":",
-  "!",
 ]);
 
 function skipPatternDefaultExpr(
@@ -363,113 +316,6 @@ export function findClassBodyBrace(
   return null;
 }
 
-function isValidTypeArgsContent(
-  src: string,
-  openIdx: number,
-  closeIdx: number,
-  allowTypeParamDefault: boolean,
-): boolean {
-  let paren = 0;
-  let brace = 0;
-  let bracket = 0;
-
-  for (let i = openIdx + 1; i < closeIdx;) {
-    const skip = nonCodeEnd(src, i);
-    if (skip !== i) {
-      i = Math.min(skip, closeIdx);
-      continue;
-    }
-    const ch = src[i]!;
-    if (ch === "=" && src[i + 1] === ">") {
-      i += 2;
-      continue;
-    }
-    if (ch === "(") paren++;
-    else if (ch === ")") paren = Math.max(0, paren - 1);
-    else if (ch === "{") brace++;
-    else if (ch === "}") brace = Math.max(0, brace - 1);
-    else if (ch === "[") bracket++;
-    else if (ch === "]") bracket = Math.max(0, bracket - 1);
-    else if (paren === 0 && brace === 0 && bracket === 0) {
-      const next = src[i + 1];
-      if (ch === "=") {
-        if (next === "=" || !allowTypeParamDefault) return false;
-      } else if (
-        ch === ";" ||
-        ch === "+" ||
-        (ch === "!" && next === "=") ||
-        (ch === "&" && next === "&") ||
-        (ch === "|" && next === "|") ||
-        (ch === "?" && next === "?")
-      ) {
-        return false;
-      }
-    }
-    i++;
-  }
-
-  return true;
-}
-
-function skipHorizontalTrivia(src: string, start: number): number {
-  const len = src.length;
-  let i = start;
-  while (i < len) {
-    const ch = src[i]!;
-    if (isHorizontalSpaceCode(ch.charCodeAt(0))) {
-      i++;
-      continue;
-    }
-    if (ch === "/" && src[i + 1] === "/") {
-      i += 2;
-      while (i < len && src[i] !== "\n") i++;
-      continue;
-    }
-    if (ch === "/" && src[i + 1] === "*") {
-      i += 2;
-      while (i < len && !(src[i] === "*" && src[i + 1] === "/")) i++;
-      i = i < len ? i + 2 : len;
-      continue;
-    }
-    break;
-  }
-  return i;
-}
-
-function trySkipConstGenericArgs(src: string, ltIdx: number, lastToken: string): number {
-  if (src[ltIdx + 1] === "<" || src[ltIdx + 1] === "=") return -1;
-  const isExprStart = EXPR_START_BEFORE_LT.has(lastToken);
-  const canHaveTypeArgs =
-    isExprStart ||
-    lastToken === ")" ||
-    lastToken === "]" ||
-    (lastToken.length > 0 &&
-      isIdentStart(lastToken.charCodeAt(0)) &&
-      !NON_GENERIC_VALUE_KEYWORDS.has(lastToken));
-  if (!canHaveTypeArgs) return -1;
-
-  const closeIdx = findMatchingTypeArgsClose(src, ltIdx);
-  if (closeIdx === -1) return -1;
-  if (src[closeIdx + 1] === "=") return -1;
-  if (!isValidTypeArgsContent(src, ltIdx, closeIdx, isExprStart)) return -1;
-
-  if (isExprStart) return closeIdx + 1;
-
-  const afterGt = skipHorizontalTrivia(src, closeIdx + 1);
-  if (afterGt >= src.length || src[afterGt] === "\n") return closeIdx + 1;
-  const nextCh = src[afterGt]!;
-  if (
-    TYPE_ARG_FOLLOWER_CHARS.has(nextCh) ||
-    (nextCh === "=" && src[afterGt + 1] === "=") ||
-    matchKeywordAt(src, afterGt, "as") ||
-    matchKeywordAt(src, afterGt, "satisfies")
-  ) {
-    return closeIdx + 1;
-  }
-
-  return -1;
-}
-
 function tryScanConstStatement(
   src: string,
   constKeywordStart: number,
@@ -505,12 +351,17 @@ function tryScanConstStatement(
     while (j < len) {
       const c = src[j]!;
       const code = c.charCodeAt(0);
-      if (isHorizontalSpaceCode(code)) {
+      if (
+        code === 10 ||
+        code === 0x2028 ||
+        code === 0x2029 ||
+        (code === 13 && src[j + 1] !== "\n")
+      ) {
+        if (bDepth === 0 && isAsiBoundary(src, j, lastSig)) break;
         j++;
         continue;
       }
-      if (c === "\n") {
-        if (bDepth === 0 && isAsiBoundary(src, j, lastSig)) break;
+      if (isHorizontalSpaceCode(code)) {
         j++;
         continue;
       }
@@ -530,7 +381,7 @@ function tryScanConstStatement(
         continue;
       }
       if (c === "<" && bDepth === 0) {
-        const afterGeneric = trySkipConstGenericArgs(src, j, lastToken);
+        const afterGeneric = trySkipGenericArgs(src, j, lastToken);
         if (afterGeneric !== -1) {
           lastSig = ">";
           lastToken = ">";
@@ -718,11 +569,8 @@ export function extractTopLevelDecls(
 
   for (let i = 0; i < len;) {
     const ch = src[i]!;
-    if (isHorizontalSpaceCode(ch.charCodeAt(0))) {
-      i++;
-      continue;
-    }
-    if (ch === "\n") {
+    const code = ch.charCodeAt(0);
+    if (isLineTerminatorCode(code) && !(code === 13 && src[i + 1] === "\n")) {
       if (
         depth === 0 &&
         parenDepth === 0 &&
@@ -731,6 +579,10 @@ export function extractTopLevelDecls(
       ) {
         atStmtStart = true;
       }
+      i++;
+      continue;
+    }
+    if (isHorizontalSpaceCode(code)) {
       i++;
       continue;
     }

@@ -4,7 +4,15 @@ import { acceptsNumber } from "../ir/predicates.ts";
 import { acceptsString } from "../ir/template-match.ts";
 import { hasPropertyDefault } from "../ir/properties.ts";
 import { hasUniqueItems } from "../runtime/equality.ts";
-import { testPredicate } from "../runtime/helpers.ts";
+import {
+  isRealBlob,
+  isRealFile,
+  isRealMap,
+  isRealSet,
+  isRealUint8Array,
+  readDateTime,
+  testPredicate,
+} from "../runtime/helpers.ts";
 import { matchesMime } from "../runtime/mime.ts";
 import { declaredKeys, eventBranch, eventDispatch, testRefinement } from "./dispatch.ts";
 
@@ -30,26 +38,28 @@ export function refIsNode(
       return true;
     }
     case "date": {
-      if (!(value instanceof Date)) return false;
-      const ms = value.getTime();
+      const ms = readDateTime(value);
       if (Number.isNaN(ms)) return false;
       if (node.min !== undefined && ms < node.min) return false;
       if (node.max !== undefined && ms > node.max) return false;
       return true;
     }
     case "blob": {
-      if (node.file) {
-        if (typeof File !== "function" || !(value instanceof File)) return false;
-      } else if (typeof Blob !== "function" || !(value instanceof Blob)) {
-        return false;
-      }
-      if (node.minSize !== undefined && value.size < node.minSize) return false;
-      if (node.maxSize !== undefined && value.size > node.maxSize) return false;
-      if (node.mime !== undefined && !matchesMime(value.type, node.mime)) return false;
+      const blob = node.file
+        ? isRealFile(value)
+          ? value
+          : null
+        : isRealBlob(value)
+          ? value
+          : null;
+      if (blob === null) return false;
+      if (node.minSize !== undefined && blob.size < node.minSize) return false;
+      if (node.maxSize !== undefined && blob.size > node.maxSize) return false;
+      if (node.mime !== undefined && !matchesMime(blob.type, node.mime)) return false;
       return true;
     }
     case "uint8array": {
-      if (!(value instanceof Uint8Array)) return false;
+      if (!isRealUint8Array(value)) return false;
       if (node.min !== undefined && value.byteLength < node.min) return false;
       if (node.max !== undefined && value.byteLength > node.max) return false;
       return true;
@@ -153,7 +163,7 @@ export function refIsNode(
       return true;
     }
     case "map": {
-      if (!(value instanceof Map)) return false;
+      if (!isRealMap(value)) return false;
       if (node.min !== undefined && value.size < node.min) return false;
       if (node.max !== undefined && value.size > node.max) return false;
       for (const [k, v] of value.entries()) {
@@ -163,7 +173,7 @@ export function refIsNode(
       return true;
     }
     case "set": {
-      if (!(value instanceof Set)) return false;
+      if (!isRealSet(value)) return false;
       if (node.min !== undefined && value.size < node.min) return false;
       if (node.max !== undefined && value.size > node.max) return false;
       for (const item of value.values()) {

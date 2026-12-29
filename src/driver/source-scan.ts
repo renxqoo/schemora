@@ -5,6 +5,7 @@ import {
   findMatchingTypeArgsClose,
   isAsiBoundary,
   isIdentStart,
+  isLineTerminatorCode,
   isWhitespaceCode,
   matchKeywordAt,
   nonCodeEnd,
@@ -263,11 +264,39 @@ export function moduleFacts(src: string): {
   const len = src.length;
   let braceDepth = 0;
   let prevWasMemberDot = false;
+  const templateBraceDepths: number[] = [];
+
+  const scanTemplateChunk = (startIdx: number): number => {
+    let j = startIdx;
+    while (j < len) {
+      if (src[j] === "\\") {
+        j += 2;
+        continue;
+      }
+      if (src[j] === "$" && src[j + 1] === "{") {
+        templateBraceDepths.push(braceDepth);
+        braceDepth++;
+        return j + 2;
+      }
+      if (src[j] === "`") {
+        return j + 1;
+      }
+      j++;
+    }
+    return len;
+  };
 
   for (let i = 0; i < len;) {
     const ch = src[i]!;
     if (isWhitespaceCode(ch.charCodeAt(0))) {
       i++;
+      continue;
+    }
+    // Descend into template `${...}` interpolations so mutations like `\`${(cfg.min = 10)}\``
+    // are never missed by top-level write analysis.
+    if (ch === "`") {
+      prevWasMemberDot = false;
+      i = scanTemplateChunk(i + 1);
       continue;
     }
     const end = nonCodeEnd(src, i);
@@ -288,6 +317,14 @@ export function moduleFacts(src: string): {
     if (ch === "}") {
       braceDepth = Math.max(0, braceDepth - 1);
       prevWasMemberDot = false;
+      if (
+        templateBraceDepths.length > 0 &&
+        templateBraceDepths[templateBraceDepths.length - 1] === braceDepth
+      ) {
+        templateBraceDepths.pop();
+        i = scanTemplateChunk(i + 1);
+        continue;
+      }
       i++;
       continue;
     }
@@ -464,9 +501,11 @@ export function findCompileCalls(src: string, bindings: ImportCompileBindings): 
 
   for (let i = 0; i < len;) {
     const ch = src[i]!;
-    if (isWhitespaceCode(ch.charCodeAt(0))) {
+    const code = ch.charCodeAt(0);
+    if (isWhitespaceCode(code)) {
       if (
-        ch === "\n" &&
+        isLineTerminatorCode(code) &&
+        !(code === 13 && src[i + 1] === "\n") &&
         activeVarDeclBraceDepth === braceDepth &&
         parenDepth === 0 &&
         bracketDepth === 0 &&
